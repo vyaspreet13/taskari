@@ -822,6 +822,27 @@
   @media (max-width: 520px) {
     .char-icon-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  /* === V16 POST-RUN TIER STAMP === */
+  .tier-stamp {
+    display: inline-block;
+    font-family: 'Bungee', sans-serif;
+    font-size: 1.05rem;
+    padding: 5px 14px;
+    border: 3.5px dashed var(--ink);
+    border-radius: 8px;
+    transform: rotate(-3deg);
+    margin: 4px 0 8px;
+    letter-spacing: 0.06em;
+  }
+  .tier-S { background: #fbe192; color: #7a4b00; border-color: #7a4b00; }
+  .tier-A { background: #c8f0d8; color: #145a32; border-color: #145a32; }
+  .tier-B { background: #f8d4d1; color: #922b21; border-color: #922b21; }
+  .tier-tagline {
+    font-family: 'Shrikhand', 'Bungee', serif;
+    font-size: 1.2rem;
+    color: var(--crimson);
+    margin-bottom: 6px;
+  }
 </style>
 </head>
 <body>
@@ -1038,18 +1059,117 @@
   function isTutorialDone() { return localStorage.getItem(LS_TUT_DONE) === '1' || getLocalRuns().length > 0; }
   function markTutorialDone() { localStorage.setItem(LS_TUT_DONE, '1'); }
 
-  // === FULLY INTERCONNECTED CAT DILR DAILY PUZZLE ENGINE (V5) ===
+  // === V16 TOUGHENED CAT DILR + EXACT 2 S / 3 A / 4 B DAILY SOLVER ===
+  function simulateTopRoutes(puz) {
+    const { maalMap, pareshLaneLeg1, hotDestId, crackdown, twist, startRokda } = puz;
+    const hotDest = DESTINATIONS.find(d => d.id === hotDestId);
+    const items = MAAL_LIST.map(m => ({ ...m, cost: maalMap[m.id].cost, value: maalMap[m.id].value }));
+
+    // Generate unique 3-item (and 2-item) bag combinations within startRokda
+    const bags = [];
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const b2 = [items[i], items[j]];
+        const c2 = b2[0].cost + b2[1].cost;
+        if (c2 <= startRokda) bags.push(b2);
+        for (let k = j + 1; k < items.length; k++) {
+          const b3 = [items[i], items[j], items[k]];
+          const c3 = c2 + b3[2].cost;
+          if (c3 <= startRokda) bags.push(b3);
+        }
+      }
+    }
+
+    const routes = [];
+    const seen = new Set();
+
+    for (const bag of bags) {
+      const bagCost = bag.reduce((s, x) => s + x.cost, 0);
+      const bagHeat = bag.reduce((s, x) => s + x.heat, 0);
+      const remRokda = startRokda - bagCost;
+      const hasFielding = bag.some(x => crackdown.includes(x.id));
+
+      for (const dest of DESTINATIONS) {
+        const l1Trans = TRANSPORTS.filter(t => {
+          if (twist.id === 'strike' && t.id === 'ferry') return false;
+          if (t.waterOnly && !dest.water) return false;
+          if (t.cost > remRokda) return false;
+          return true;
+        });
+
+        for (const t1 of l1Trans) {
+          const extraC = (twist.id === 'monsoon' && t1.lane === 'road') ? 1 : 0;
+          const chaal1 = t1.chaal + extraC;
+          let h1 = Math.max(0, bagHeat + dest.heatMod + t1.heat);
+          if (twist.id === 'quiet' && t1.lane === 'railwater') h1 = Math.max(0, h1 - 1);
+          if (t1.id === 'local' && bag.some(x => x.id === 'tapes')) h1 += 1;
+          const cop1 = pareshLaneLeg1 === t1.lane ? 'paresh' : 'tawde';
+          if (cop1 === 'paresh' && bag.some(x => x.id === 'ghoda')) continue;
+
+          // Best Leg 2 transport for holding bag
+          const l2Trans = TRANSPORTS.filter(t => {
+            if (t.waterOnly && !dest.water) return false;
+            return t.cost <= (remRokda - t1.cost);
+          });
+          if (!l2Trans.length) continue;
+
+          const t2 = l2Trans.reduce((best, cur) => (cur.chaal < best.chaal || (cur.chaal === best.chaal && cur.heat < best.heat)) ? cur : best, l2Trans[0]);
+          const totalChaal = chaal1 + t2.chaal;
+          const totalHeat = Math.min(5, h1 + t2.heat);
+
+          // Hold-the-bag score
+          let expiredCount = 0;
+          let bagVal = 0;
+          for (const x of bag) {
+            const exp = x.chaal < 99 && totalChaal > x.chaal;
+            if (exp) { expiredCount += 1; bagVal += Math.round(x.value * 0.45); }
+            else bagVal += x.value;
+          }
+          const riskBonus = Math.min(0.2, totalHeat * 0.04);
+          const freshBonus = expiredCount === 0 ? 0.1 : 0;
+          const mult = Math.min(1.5, 1.2 + riskBonus + freshBonus);
+          const cashLeft = Math.max(0, remRokda - t1.cost - t2.cost);
+          const holdPenalty = hasFielding ? 180 : 0;
+          const holdPayout = Math.round(bagVal * mult) + cashLeft - holdPenalty;
+
+          const sig = `${bag.map(x=>x.id).sort().join('+')}|${dest.id}|${t1.id}|${t2.id}`;
+          if (!seen.has(sig)) {
+            seen.add(sig);
+            routes.push({ sig, payout: holdPayout });
+          }
+        }
+      }
+    }
+
+    routes.sort((a, b) => b.payout - a.payout);
+    // Exact multiplicity anchors:
+    // Top 2 distinct payouts => S-tier
+    // Next 3 distinct payouts => A-tier
+    // Next 4 distinct payouts => B-tier
+    const uniquePayouts = [];
+    for (const rt of routes) {
+      if (!uniquePayouts.includes(rt.payout)) uniquePayouts.push(rt.payout);
+      if (uniquePayouts.length >= 12) break;
+    }
+
+    const sCut = uniquePayouts[1] ?? 3200; // 2nd best distinct route
+    const aCut = uniquePayouts[4] ?? 2800; // 5th best distinct route
+    const bCut = uniquePayouts[8] ?? 2400; // 9th best distinct route
+
+    return { sCut, aCut, bCut, topPayouts: uniquePayouts.slice(0, 9) };
+  }
+
   function buildDailyPuzzle(dateStr, seedPrefix = 'TASKARI-DAILY-') {
     const rng = mulberry32(hashStr(seedPrefix + dateStr));
     const pareshLaneLeg1 = rng() < 0.5 ? 'road' : 'railwater';
     const tawdeLaneLeg1 = pareshLaneLeg1 === 'road' ? 'railwater' : 'road';
     const hotDest = DESTINATIONS[Math.floor(rng() * DESTINATIONS.length)];
 
-    // Daily-shifted Maal prices & payouts so every day feels fresh
+    // Daily-shifted Maal prices & payouts
     const maalMap = {};
     MAAL_LIST.forEach(m => {
-      const costShift = Math.floor(rng() * 3) * 10 - 10; // -10, 0, +10
-      const valShift = Math.floor(rng() * 5) * 20 - 40;  // -40 .. +40
+      const costShift = Math.floor(rng() * 3) * 10 - 10;
+      const valShift = Math.floor(rng() * 5) * 20 - 40;
       maalMap[m.id] = {
         cost: Math.max(30, m.cost + costShift),
         value: Math.max(200, m.value + valShift)
@@ -1057,14 +1177,12 @@
     });
 
     const startRokda = 680 + Math.floor(rng() * 4) * 30;
-    const targetRokda = 2950 + Math.floor(rng() * 4) * 100;
 
-    // Daily Twist adds tactical complexity without locking out free will
     const twists = [
-      { id: 'monsoon', name: 'Monsoon Surge', text: 'Rain flooded the tar—Road tickets burn +1 extra Chaal today, making perishable runs tighter.' },
-      { id: 'strike', name: 'Harbour Strike', text: 'Padlocks on the jetty—Harbour Ferry is shut on Pehla Padaav today, pushing water-route smugglers onto the Local Train.' },
-      { id: 'hafta', name: 'Tight Ledger', text: 'The thulla raised his hafta (+10% bribe cut)—greasing palms eats deeper into your payout.' },
-      { id: 'quiet', name: 'Quiet Tracks', text: 'Signals are dead—Rail & Water runs cooler (-1 Heat on your Leg 1 ticket), tempting bolder cargo.' }
+      { id: 'monsoon', name: 'Monsoon Surge', text: 'Tar is flooded—Road tickets burn +1 extra Chaal today.' },
+      { id: 'strike', name: 'Harbour Strike', text: 'Jetty is chained—Harbour Ferry is locked on Pehla Padaav.' },
+      { id: 'hafta', name: 'Tight Ledger', text: 'The thulla raised his hafta (+10% bribe cut).' },
+      { id: 'quiet', name: 'Quiet Tracks', text: 'Signals are dark—Rail & Water runs -1 Heat on Leg 1.' }
     ];
     const twist = twists[Math.floor(rng() * twists.length)];
 
@@ -1077,39 +1195,30 @@
     const pairCost = maalMap[xItem.id].cost + maalMap[yItem.id].cost;
     const pairHeat = xItem.heat + yItem.heat;
 
-    // Hot Seth buyers (Clue 2)
+    // Hot Seth buyers — toughened clue uses a tighter range & indirect phrasing
     const b1 = MAAL_LIST.find(m => m.id === hotDest.buys[0]);
     const b2 = MAAL_LIST.find(m => m.id === hotDest.buys[1]);
     const buySum = maalMap[b1.id].value + maalMap[b2.id].value;
-    const zeroHeatBuy = (b1.heat === 0 || b2.heat === 0) ? 'one carries 0 Heat' : 'neither carries 0 Heat';
+    const buyLow = Math.floor((buySum - 40) / 10) * 10;
+    const buyHigh = Math.ceil((buySum + 40) / 10) * 10;
+    const zeroHeatBuy = (b1.heat === 0 || b2.heat === 0) ? 'at least one slips past at 0 Heat' : 'both bring heat to the table';
 
     const clue1 = pareshLaneLeg1 === 'road'
-      ? 'The thulla who takes setting refused any ticket with 0 Heat and 3 Chaal. No Ferry crosses the honest mammu on Pehla Padaav.'
-      : 'Only rubber tires can buy silence with rokda today. The honest mammu holds the lane where steel meets salt water.';
+      ? 'Only the lane where salt meets steel opens for setting today; the ticket that takes 0 Heat and 3 Chaal walks straight into the honest mammu.'
+      : 'If it runs on rubber, rokda can hush it on Pehla Padaav. The mammu with the clean badge owns the tracks and the tide.';
 
-    const clue2 = `One Stop #1 buyer pays +20% on two items totaling ₹${buySum} in today's base Payout; ${zeroHeatBuy}, and his shop sits ${hotDest.water ? 'by the tide' : 'deep inland'}.`;
+    const clue2 = `One Stop #1 buyer adds +20% on a pair whose base payouts sit between ₹${buyLow} and ₹${buyHigh}; ${zeroHeatBuy}, and his shutters open ${hotDest.water ? 'to the sea breeze' : 'inland off the harbour'}.`;
 
-    const expiryLabel = xIsPerish ? 'both spoil on a slow run' : 'neither has an expiry clock';
-    const clue3 = `Cops set tight fielding on X and Y—X is one of Clue 2's items, ${expiryLabel}, neither is a khota sikka, and together they total ₹${pairCost} Cost / ${pairHeat} Heat.`;
+    const expiryLabel = xIsPerish ? 'both go bad if you drag your feet' : 'neither ticks down on the clock';
+    const clue3 = `Fielding is locked on X and Y—X comes from that hot buyer's pair, ${expiryLabel}, neither is a khota sikka, and together they cost ₹${pairCost} for ${pairHeat} Heat.`;
 
-    let twistAdvice = '';
-    if (twist.id === 'monsoon') {
-      twistAdvice = pareshLaneLeg1 === 'road'
-        ? 'Tar is slow AND honest today—steel/water buys you time if you can handle the thulla.'
-        : 'Tar takes +1 Chaal today—check your expiry math before packing perishables for Tawde\'s road.';
-    } else if (twist.id === 'strike') {
-      twistAdvice = 'With the Ferry locked, only the Local Train touches Rail & Water—watch the extra Heat if you carry bootleg reels.';
-    } else if (twist.id === 'hafta') {
-      twistAdvice = 'A heavier bribe cut makes dodging the hot mammu or packing cooler cargo pay off harder.';
-    } else {
-      twistAdvice = 'Cooler tracks invite heavier iron—remember who waits at the end of the line.';
-    }
-    const clue4 = `${twist.name} — ${twist.text} ${twistAdvice}`;
+    const clue4 = `${twist.name} — ${twist.text} Factor that into your Leg 1 ticket and whether you hold or offload before the beat swap.`;
 
-    return {
+    const puz = {
       date: dateStr,
       startRokda,
-      targetRokda,
+      targetRokda: 2950,
+      tierCuts: { sCut: 3200, aCut: 2800, bCut: 2400 },
       pareshLaneLeg1,
       tawdeLaneLeg1,
       crackdown: [xItem.id, yItem.id],
@@ -1124,6 +1233,11 @@
         ['⚡ Twist', '🚋 Transport']
       ]
     };
+
+    const solved = simulateTopRoutes(puz);
+    puz.tierCuts = { sCut: solved.sCut, aCut: solved.aCut, bCut: solved.bCut };
+    puz.targetRokda = solved.aCut; // A-tier floor = winning target
+    return puz;
   }
 
   function getMaalStats(id) {
@@ -1912,14 +2026,15 @@
         }).join(' ')
       : `<span class="mono" style="font-size:0.78rem;">No new Sikke this run.</span>`;
 
-    const shareText = `TASKARI · ${puz.date}\n${r.won ? 'SHABAASH CHHOTE!' : 'TADIPAAR!'} (${r.tryNum}/3)\nPayout: ₹${r.finalPayout} / ₹${puz.targetRokda}\nSikke: ${r.earnedSikke.length}`;
+    const shareText = `TASKARI · ${puz.date}\n${r.tier}-TIER · "${r.tierMessage}" (${r.tryNum}/3)\nPayout: ₹${r.finalPayout} / ₹${puz.targetRokda}\nSikke: ${r.earnedSikke.length}`;
 
     return `
       ${renderTopNav(isTut ? 'TRAINING RESULT' : 'RUN RESULT')}
       <div class="panel ${r.won ? 'panel-mustard' : 'panel-crimson'}" style="text-align:center;">
         ${animHtml}
         <div class="display slam-title" style="font-size:1.65rem;">${r.won ? 'SHABAASH CHHOTE!' : 'TADIPAAR!'}</div>
-        <div style="font-weight:700;margin:4px 0 8px;">${r.won ? 'Naaji Kaftaan is impressed.' : 'Kya gunda banega re tu?'}</div>
+        <div class="tier-stamp ${r.tier === 'S' ? 'tier-S' : (r.tier === 'A' ? 'tier-A' : 'tier-B')}">${r.tier === 'S' ? 'S-TIER' : (r.tier === 'A' ? 'A-TIER' : (r.tier === 'B' ? 'B-TIER' : 'TADIPAAR'))}</div>
+        <div class="tier-tagline">"${r.tierMessage || 'those are rookie numbers'}"</div>
         <div class="mono" style="font-size:0.86rem;font-weight:700;">
           Final Payout: ₹${r.finalPayout} / Target: ₹${puz.targetRokda} ${r.multiplier > 1 ? `(${r.multiplier.toFixed(2)}x bonus)` : ''}
         </div>
@@ -2097,7 +2212,7 @@
         r.usedShaanR1 = false;
         r.leg = legNum;
         r.phase = 'nakabandi';
-        startNakabandiTimer(60);
+        startNakabandiTimer(50);
         render();
         return;
       }
@@ -2127,8 +2242,8 @@
         else match -= 1;
       }
 
-      let chance = isParesh ? 0.38 : 0.50;
-      chance += match * 0.22;
+      let chance = isParesh ? 0.32 : 0.44;
+      chance += match * 0.20;
 
       if (r.bluffRound === 2) {
         if (r.coverStory === storyId) {
@@ -2159,7 +2274,7 @@
 
       if (r.bluffRound < 2) {
         r.bluffRound += 1;
-        startNakabandiTimer(r.r1Passed ? 45 : 30);
+        startNakabandiTimer(r.r1Passed ? 35 : 25);
         render();
       } else {
         const cleared = isParesh ? (r.bluffWon >= 2) : (r.bluffWon >= 1 && r.heat < 5);
@@ -2200,7 +2315,7 @@
           r.r1Passed = true;
           if (!isParesh) r.bribeQuote = Math.round((r.bribeQuote * 1.2) / 10) * 10;
           r.bluffRound += 1;
-          startNakabandiTimer(45);
+          startNakabandiTimer(35);
           render();
         } else {
           showToast('Shaanpati cleared the checkpoint!');
@@ -2276,7 +2391,21 @@
     }
     r.multiplier = mult;
     r.finalPayout = Math.round(bagTotal * mult) + Math.max(0, r.rokda);
-    r.won = !forceLoss && r.finalPayout >= puz.targetRokda;
+    const cuts = puz.tierCuts || { sCut: puz.targetRokda + 350, aCut: puz.targetRokda, bCut: Math.max(0, puz.targetRokda - 350) };
+    const cleanInterrogation = !r.usedShaanR1 && !r.usedBribe && r.confiscated.length === 0;
+    let tier = 'C';
+    if (!forceLoss && r.finalPayout >= cuts.sCut && cleanInterrogation) {
+      tier = 'S';
+    } else if (!forceLoss && r.finalPayout >= cuts.aCut) {
+      tier = 'A';
+    } else if (!forceLoss && r.finalPayout >= cuts.bCut) {
+      tier = 'B';
+    }
+    r.tier = tier;
+    r.tierMessage = tier === 'S'
+      ? 'bohot badhiya'
+      : (tier === 'A' ? 'you can do better' : 'those are rookie numbers');
+    r.won = !forceLoss && (tier === 'S' || tier === 'A');
 
     const reasons = [];
     if (r.confiscated.length) reasons.push(`Seized: ${r.confiscated.map(id=>MAAL_LIST.find(m=>m.id===id).name).join(', ')}.`);
