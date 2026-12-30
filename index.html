@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>TASKARI — 1970s Bombay Daily Smuggling Puzzle</title>
+<title>TASKARI</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@700&family=Rozha+One&family=Shrikhand&family=Space+Grotesk:wght@500;700&display=swap');
 
@@ -41,19 +41,14 @@
   .app {
     max-width: 960px;
     margin: 0 auto;
-    padding: 14px 14px 40px;
+    padding: 14px 14px 44px;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
   }
 
-  .display {
-    font-family: 'Bungee', Impact, sans-serif;
-    letter-spacing: 0.03em;
-  }
-  .mono {
-    font-family: 'IBM Plex Mono', monospace;
-  }
+  .display { font-family: 'Bungee', Impact, sans-serif; letter-spacing: 0.03em; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
 
   .topbar {
     display: flex;
@@ -74,7 +69,7 @@
     border-radius: 10px;
     box-shadow: var(--shadow-sm);
     cursor: pointer;
-    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -82,7 +77,7 @@
   }
   .btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 3px 3px 0px var(--ink); }
   .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0px 0px 0px var(--ink); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
   .btn-primary { background: var(--mustard); }
   .btn-danger { background: var(--crimson); color: #fff; }
   .btn-teal { background: var(--teal); color: #fff; }
@@ -121,7 +116,6 @@
     max-width: 680px;
     width: 100%;
     text-align: center;
-    position: relative;
   }
   .logo-title {
     font-family: 'Shrikhand', 'Bungee', Impact, serif;
@@ -147,39 +141,11 @@
     border-top: 2.5px dashed rgba(26,20,18,0.35);
     margin-top: 6px;
   }
-  .script-hindi {
-    font-family: 'Rozha One', serif;
-    font-size: clamp(1.35rem, 4.5vw, 1.85rem);
-    color: var(--ink);
-    letter-spacing: 0.04em;
-    line-height: 1.1;
-  }
-  .script-urdu {
-    font-family: 'Noto Nastaliq Urdu', serif;
-    font-size: clamp(1.2rem, 4.2vw, 1.7rem);
-    color: var(--ink);
-    line-height: 1.65;
-    direction: rtl;
-  }
-  .script-star {
-    color: var(--crimson);
-    font-size: 1rem;
-    opacity: 0.9;
-  }
-  .tagline {
-    font-weight: 700;
-    font-size: clamp(1rem, 3.2vw, 1.2rem);
-    max-width: 500px;
-    margin: 0 auto 20px;
-    color: var(--ink);
-  }
-  .alias-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    max-width: 360px;
-  }
+  .script-hindi { font-family: 'Rozha One', serif; font-size: clamp(1.35rem, 4.5vw, 1.85rem); color: var(--ink); letter-spacing: 0.04em; line-height: 1.1; }
+  .script-urdu { font-family: 'Noto Nastaliq Urdu', serif; font-size: clamp(1.2rem, 4.2vw, 1.7rem); color: var(--ink); line-height: 1.65; direction: rtl; }
+  .script-star { color: var(--crimson); font-size: 1rem; }
+  .tagline { font-weight: 700; font-size: clamp(1rem, 3.2vw, 1.2rem); max-width: 500px; margin: 0 auto 20px; }
+  .alias-form { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
   .alias-input {
     font-family: 'IBM Plex Mono', monospace;
     font-size: 1rem;
@@ -193,11 +159,7 @@
   }
 
   /* Hub Menu */
-  .hub-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-  }
+  .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
   .hub-card {
     text-align: left;
     background: var(--paper);
@@ -216,42 +178,8 @@
   .hub-card p { margin: 0; font-size: 0.88rem; color: #463a35; font-weight: 600; }
   .hub-card.hero { background: var(--mustard); grid-column: 1 / -1; }
 
-  /* Character Roster Cards (Training Screen) */
-  .roster-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-    gap: 10px;
-  }
-  .roster-card {
-    background: #fffdf5;
-    border: 3px solid var(--ink);
-    border-radius: 12px;
-    box-shadow: var(--shadow-sm);
-    padding: 10px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-  }
-  .roster-card h4 {
-    font-family: 'Bungee', sans-serif;
-    font-size: 0.82rem;
-    margin: 0 0 3px;
-  }
-  .roster-card p {
-    margin: 0;
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #3d312c;
-    line-height: 1.28;
-  }
-
-  /* Status HUD */
-  .hud {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 8px;
-    margin-bottom: 12px;
-  }
+  /* HUD & Persistent Jhola Tray */
+  .hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-bottom: 10px; }
   .hud-item {
     background: var(--paper);
     border: 2.5px solid var(--ink);
@@ -262,8 +190,49 @@
     flex-direction: column;
     gap: 3px;
   }
-  .hud-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; opacity: 0.72; }
+  .hud-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; opacity: 0.72; }
   .hud-val { font-family: 'Bungee', sans-serif; font-size: 0.95rem; }
+
+  .jhola-tray {
+    background: #fff3c4;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .jhola-chip {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .jhola-chip.tool { background: #d6ebe9; }
+  .jhola-chip.urgent { background: #f8d4d1; border-color: var(--crimson); }
+
+  /* Character Roster Cards */
+  .roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
+  .roster-card {
+    background: #fffdf5;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .roster-card h4 { font-family: 'Bungee', sans-serif; font-size: 0.82rem; margin: 0 0 3px; }
+  .roster-card p { margin: 0; font-size: 0.74rem; font-weight: 600; color: #3d312c; line-height: 1.28; }
 
   /* Pips */
   .pips { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -272,18 +241,9 @@
   .pip.heat.filled { background: var(--crimson); }
   .pip-sm { width: 9px; height: 9px; border-width: 1.8px; }
 
-  /* Card Grids */
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 10px;
-  }
-  .card-grid-wide {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-    gap: 10px;
-  }
-
+  /* Cards */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .card-grid-wide { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
   .tcard {
     background: #fffdf5;
     border: 3px solid var(--ink);
@@ -294,43 +254,18 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
     position: relative;
     text-align: left;
   }
   .tcard:hover:not(.disabled) { transform: translate(-1px, -2px); box-shadow: 4px 4px 0px var(--ink); }
   .tcard.selected { background: #fde598; box-shadow: 0 0 0 3px var(--teal), 4px 4px 0px var(--ink); }
   .tcard.recommended { box-shadow: 0 0 0 3px var(--emerald), 4px 4px 0px var(--ink); }
-  .tcard.crackdown { border-color: var(--crimson); }
-  .tcard.disabled { opacity: 0.45; cursor: not-allowed; }
-
-  .tcard-art {
-    width: 100%;
-    height: 62px;
-    border: 2px solid var(--ink);
-    border-radius: 8px;
-    background: #f0e6cc;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .tcard-title {
-    font-family: 'Bungee', sans-serif;
-    font-size: 0.84rem;
-    line-height: 1.18;
-    word-break: normal;
-    overflow-wrap: break-word;
-    white-space: normal;
-  }
-  .tcard-meta {
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #3d312c;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
+  .tcard.disabled { opacity: 0.42; cursor: not-allowed; }
+  .tcard-art { width: 100%; height: 62px; border: 2px solid var(--ink); border-radius: 8px; background: #f0e6cc; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .tcard-title { font-family: 'Bungee', sans-serif; font-size: 0.84rem; line-height: 1.18; }
+  .tcard-meta { font-size: 0.74rem; font-weight: 600; color: #3d312c; display: flex; flex-direction: column; gap: 3px; }
+  .ticket { border-style: dashed; border-width: 3px; background: #fff6dc; }
 
   .badge {
     font-family: 'IBM Plex Mono', monospace;
@@ -367,32 +302,18 @@
   .char-avatar.cop-corrupt { background: #f2cf9e; }
   .char-avatar.kingpin { background: #e8c7c4; }
 
-  .tip-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.86rem; font-weight: 600; }
-  .tip-list li { margin-bottom: 4px; }
+  .tip-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; font-weight: 600; }
+  .tip-list li { margin-bottom: 5px; }
 
-  .ticket { border-style: dashed; border-width: 3px; background: #fff6dc; }
-  .cop-tag {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    font-size: 0.62rem;
-    padding: 2px 5px;
-    border-radius: 5px;
-    border: 2px solid var(--ink);
-    font-family: 'IBM Plex Mono', monospace;
-    font-weight: 700;
-  }
-  .cop-paresh { background: var(--crimson); color: #fff; }
-  .cop-tawde { background: var(--mustard); color: var(--ink); }
-
+  /* End-of-Run Character Animation Stage */
   .end-stage {
     display: flex;
     justify-content: center;
     align-items: flex-end;
     gap: 18px;
-    padding: 18px 10px 8px;
-    min-height: 150px;
-    background: linear-gradient(180deg, rgba(230,168,23,0.16) 0%, rgba(255,248,231,0) 100%);
+    padding: 20px 10px 10px;
+    min-height: 155px;
+    background: linear-gradient(180deg, rgba(230,168,23,0.18) 0%, rgba(255,248,231,0) 100%);
     border: 3px solid var(--ink);
     border-radius: 12px;
     margin-bottom: 12px;
@@ -401,7 +322,7 @@
   @keyframes bounceHappy { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
   @keyframes shakeCaught { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-2deg); } 75% { transform: translateX(5px) rotate(2deg); } }
   @keyframes floatCoin { 0% { transform: translateY(0) scale(0.9); opacity: 0.9; } 50% { transform: translateY(-14px) scale(1.1); opacity: 1; } 100% { transform: translateY(0) scale(0.9); opacity: 0.9; } }
-  .anim-happy { animation: bounceHappy 1.4s ease-in-out infinite; }
+  .anim-happy { animation: bounceHappy 1.3s ease-in-out infinite; }
   .anim-caught { animation: shakeCaught 0.65s ease-in-out infinite; }
   .anim-coin { animation: floatCoin 1.2s ease-in-out infinite; }
 
@@ -412,16 +333,7 @@
   tr:nth-child(even) td { background: #f8efd4; }
 
   .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .tab {
-    font-family: 'Bungee', sans-serif;
-    font-size: 0.78rem;
-    padding: 7px 12px;
-    border: 2.5px solid var(--ink);
-    border-radius: 8px;
-    background: #fff;
-    cursor: pointer;
-    box-shadow: var(--shadow-sm);
-  }
+  .tab { font-family: 'Bungee', sans-serif; font-size: 0.78rem; padding: 7px 12px; border: 2.5px solid var(--ink); border-radius: 8px; background: #fff; cursor: pointer; box-shadow: var(--shadow-sm); }
   .tab.active { background: var(--teal); color: #fff; }
 
   .sikke-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
@@ -460,9 +372,7 @@
 
 <script>
 (() => {
-  // === BACKEND CONFIG ===
   const KHATA_URL = 'https://script.google.com/macros/s/AKfycby1w8QQhpWhz3ZgvdLjsMlfTSbahwULGhsL-n8TkGLm0e-zRX2TljvP5pYsbES9SOWY/exec';
-
   const LS_ALIAS = 'taskari_alias_v1';
   const LS_RUNS = 'taskari_runs_v1';
   const LS_SIKKE = 'taskari_sikke_v1';
@@ -474,10 +384,7 @@
   }
   function hashStr(str) {
     let h = 2166136261 >>> 0;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
   function mulberry32(a) {
@@ -489,14 +396,12 @@
     };
   }
 
-  // === CHARACTER ART & DESCRIPTIONS ===
+  // === CHARACTER ART (Rubber-Hose Vintage SVG) ===
   const SVG_CHARS = {
     naaji: `<svg viewBox="0 0 80 80" width="58" height="58">
       <rect width="80" height="80" fill="#e8c7c4"/>
       <circle cx="40" cy="40" r="24" fill="#d99f77" stroke="#1a1412" stroke-width="4"/>
       <path d="M18 28 Q40 12 62 28 L64 34 L16 34 Z" fill="#1a1412"/>
-      <path d="M22 44 Q32 38 37 44 Q32 49 22 44 Z" fill="#1a1412"/>
-      <path d="M43 44 Q52 38 58 44 Q52 49 43 44 Z" fill="#1a1412"/>
       <rect x="24" y="34" width="12" height="8" rx="3" fill="#1a1412"/>
       <rect x="44" y="34" width="12" height="8" rx="3" fill="#1a1412"/>
       <path d="M36 37 H44" stroke="#1a1412" stroke-width="3"/>
@@ -510,7 +415,6 @@
       <circle cx="32" cy="42" r="3.5" fill="#1a1412"/>
       <circle cx="48" cy="42" r="3.5" fill="#1a1412"/>
       <path d="M30 52 Q40 58 50 50" fill="none" stroke="#1a1412" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M62 24 L74 16" stroke="#1a1412" stroke-width="3"/>
     </svg>`,
     paresh: `<svg viewBox="0 0 80 80" width="58" height="58">
       <rect width="80" height="80" fill="#d4e8e6"/>
@@ -533,11 +437,12 @@
     </svg>`
   };
 
+  // Spoiler-free Character Descriptions (no multiplier giveaway)
   const CHARACTER_CARDS = [
-    { id: 'naaji', name: 'Naaji Kaftaan', role: 'Kingpin', cls: 'kingpin', badge: 'badge-ink', desc: 'Waits at Crawford Market. Pays the full haul—plus a 1.2x–1.5x bonus if you hold your bag.' },
-    { id: 'munna', name: 'Munna Khabri', role: 'Informant', cls: '', badge: 'badge-gold', desc: 'Feeds daily intel on crackdowns and patrols. Pops up with "Bachke Chhote!" when heat climbs.' },
-    { id: 'paresh', name: 'Paresh Pandu', role: 'Honest Cop', cls: 'cop-honest', badge: 'badge-red', desc: 'Zero tolerance. Bribes backfire and trigger confiscation. Bluff or mask your maal to slip past.' },
-    { id: 'tawde', name: 'Thulla Tawde', role: 'Corrupt Cop', cls: 'cop-corrupt', badge: 'badge-teal', desc: 'Loves a cut. Accepts dynamic Kharcha-paani scaled to your bag value and Heat.' }
+    { id: 'naaji', name: 'Naaji Kaftaan', role: 'Kingpin', cls: 'kingpin', badge: 'badge-ink', desc: 'Runs the final table at Crawford Market. Bring the right haul intact, and he makes it worth your neck.' },
+    { id: 'munna', name: 'Munna Khabri', role: 'Informant', cls: '', badge: 'badge-gold', desc: 'Hears whispers from the docks before the ink dries. Piece his clues together—he won\'t spell it out for you.' },
+    { id: 'paresh', name: 'Paresh Pandu', role: 'Honest Cop', cls: 'cop-honest', badge: 'badge-red', desc: 'By-the-book badge with a long memory. Slip up at his nakabandi and you\'re walking out lighter.' },
+    { id: 'tawde', name: 'Thulla Tawde', role: 'Corrupt Cop', cls: 'cop-corrupt', badge: 'badge-teal', desc: 'Patrols the same streets, plays a different game. Everything has a price if you can stomach it.' }
   ];
 
   function maalSVG(id) {
@@ -576,38 +481,38 @@
       marine: `<svg viewBox="0 0 80 50" width="66" height="40"><path d="M8 40 Q40 16 72 40" stroke="#1a1412" stroke-width="4" fill="none"/><circle cx="24" cy="24" r="4" fill="#e6a817"/><circle cx="40" cy="16" r="4" fill="#e6a817"/><circle cx="56" cy="24" r="4" fill="#e6a817"/></svg>`,
       chor: `<svg viewBox="0 0 80 50" width="66" height="40"><rect x="16" y="16" width="48" height="24" fill="#e6a817" stroke="#1a1412" stroke-width="3"/><path d="M12 16 L40 6 L68 16 Z" fill="#c9332b" stroke="#1a1412" stroke-width="3"/></svg>`,
       dadar: `<svg viewBox="0 0 80 50" width="66" height="40"><rect x="14" y="20" width="52" height="20" fill="#d99f77" stroke="#1a1412" stroke-width="3"/><rect x="24" y="10" width="32" height="10" fill="#176b68" stroke="#1a1412" stroke-width="3"/></svg>`,
-      dharavi: `<svg viewBox="0 0 80 50" width="66" height="40"><rect x="12" y="24" width="24" height="16" fill="#c9332b" stroke="#1a1412" stroke-width="3"/><rect x="38" y="16" width="28" height="24" fill="#2d3033" stroke="#1a1412" stroke-width="3"/></svg>`,
-      crawford: `<svg viewBox="0 0 80 50" width="66" height="40"><rect x="18" y="22" width="44" height="20" fill="#e6a817" stroke="#1a1412" stroke-width="3"/><path d="M32 22 V10 L40 4 L48 10 V22 Z" fill="#c9332b" stroke="#1a1412" stroke-width="3"/></svg>`
+      dharavi: `<svg viewBox="0 0 80 50" width="66" height="40"><rect x="12" y="24" width="24" height="16" fill="#c9332b" stroke="#1a1412" stroke-width="3"/><rect x="38" y="16" width="28" height="24" fill="#2d3033" stroke="#1a1412" stroke-width="3"/></svg>`
     };
     return map[id] || '';
   }
 
-  // === GAME DATA ===
+  // === DATA ===
   const MAAL_LIST = [
-    { id: 'ghoda', name: 'Ghoda', cost: 280, value: 1550, heat: 4, chaal: 99, tag: 'EXTREME', desc: 'Massive haul. Triggers Paresh Pandu on his lane unless masked.' },
-    { id: 'kasturi', name: 'Kasturi Gold', cost: 220, value: 1150, heat: 3, chaal: 99, tag: 'HIGH HEAT', desc: 'Heavy payout, but draws serious cop eyes.' },
-    { id: 'saffron', name: 'Irani Saffron', cost: 160, value: 980, heat: 1, chaal: 2, tag: 'FAST RUN', desc: 'High payout, low heat. Drops value if you arrive late.' },
-    { id: 'watches', name: 'Radium Watches', cost: 130, value: 850, heat: 2, chaal: 99, tag: 'BALANCED', desc: 'Reliable mid-tier haul with manageable heat.' },
-    { id: 'attar', name: 'Attar-e-Khas', cost: 110, value: 820, heat: 0, chaal: 2, tag: 'STEALTH', desc: 'Zero heat cover—just move fast before it spoils.' },
-    { id: 'tapes', name: 'Chakkar Tapes', cost: 90, value: 720, heat: 2, chaal: 3, tag: 'RAIL HOT', desc: 'Light payout; adds +1 extra Heat on the Local Train.' },
-    { id: 'masala', name: 'Masala Dabba', cost: 40, value: 260, heat: 0, chaal: 99, tag: 'DECOY', desc: 'Low value, zero heat. Smart pawn to offload at Pehla Padaav.' }
+    { id: 'ghoda', name: 'Ghoda', cost: 280, value: 1550, heat: 4, chaal: 99, tag: 'EXTREME', desc: 'Massive haul. Triggers Paresh Pandu on his lane unless masked.', clue: 'cold iron with a loud bark' },
+    { id: 'kasturi', name: 'Kasturi Gold', cost: 220, value: 1150, heat: 3, chaal: 99, tag: 'HIGH HEAT', desc: 'Heavy payout, but draws serious cop eyes.', clue: 'heavy yellow bricks' },
+    { id: 'saffron', name: 'Irani Saffron', cost: 160, value: 980, heat: 1, chaal: 2, tag: 'FAST RUN', desc: 'High payout, low heat. Drops value if you arrive late.', clue: 'crimson spice from the Gulf' },
+    { id: 'watches', name: 'Radium Watches', cost: 130, value: 850, heat: 2, chaal: 99, tag: 'BALANCED', desc: 'Reliable mid-tier haul with manageable heat.', clue: 'glowing dials that tick' },
+    { id: 'attar', name: 'Attar-e-Khas', cost: 110, value: 820, heat: 0, chaal: 2, tag: 'STEALTH', desc: 'Zero heat cover—just move fast before it spoils.', clue: 'bottled smoke and jasmine' },
+    { id: 'tapes', name: 'Chakkar Tapes', cost: 90, value: 720, heat: 2, chaal: 3, tag: 'RAIL HOT', desc: 'Light payout; adds +1 extra Heat on the Local Train.', clue: 'bootleg reels from abroad' },
+    { id: 'masala', name: 'Masala Dabba', cost: 40, value: 260, heat: 0, chaal: 99, tag: 'DECOY', desc: 'Low value, zero heat. Smart pawn to offload at Pehla Padaav.', clue: 'a harmless kitchen tin' }
   ];
 
+  // ALL Shaanpati cards are strictly ONE-TIME USE (consumed when triggered)
   const SHAANPATI_POOL = [
-    { id: 'manifest', name: 'Fake Manifest', cost: 200, desc: '-1 Heat at checkpoint' },
-    { id: 'tipoff', name: 'Decoy Tip-Off', cost: 240, desc: 'Bluff +1 round advantage' },
-    { id: 'cooler', name: 'Cooler Box', cost: 180, desc: 'Perishables +1 Chaal' },
-    { id: 'switch', name: 'Back-Alley Switch', cost: 220, desc: 'Blocks 1 confiscation' },
-    { id: 'kurta', name: 'Babu Kurta', cost: 170, desc: 'Roadways -1 Heat' },
-    { id: 'dockpass', name: 'Port Pass', cost: 190, desc: 'Water/Rail -1 Heat' }
+    { id: 'manifest', name: 'Fake Manifest', cost: 200, desc: '1× Use: -1 Heat & shields Ghoda at 1 checkpoint.' },
+    { id: 'tipoff', name: 'Decoy Tip-Off', cost: 240, desc: '1× Use: Boosts 1 Nakabandi bluff round.' },
+    { id: 'cooler', name: 'Cooler Box', cost: 180, desc: '1× Use: Saves 1 perishable from spoiling.' },
+    { id: 'switch', name: 'Back-Alley Switch', cost: 220, desc: '1× Use: Blocks 1 confiscation.' },
+    { id: 'kurta', name: 'Babu Kurta', cost: 170, desc: '1× Use: -1 Heat on 1 Roadways leg.' },
+    { id: 'dockpass', name: 'Port Pass', cost: 190, desc: '1× Use: -1 Heat on 1 Rail/Water leg.' }
   ];
 
   const DESTINATIONS = [
-    { id: 'sassoon', name: 'Sassoon Dock', water: true, perk: 'Buys Gold & Saffron', buys: ['kasturi', 'saffron'], market: ['dockpass', 'cooler'], heatMod: 0 },
-    { id: 'marine', name: 'Marine Drive', water: true, perk: 'Buys Attar & Watches', buys: ['attar', 'watches'], market: ['kurta', 'manifest'], heatMod: 0 },
-    { id: 'chor', name: 'Chor Bazaar', water: false, perk: '-1 Heat · Buys Watches & Tapes', buys: ['watches', 'tapes'], market: ['switch', 'tipoff'], heatMod: -1 },
-    { id: 'dadar', name: 'Dadar Yard', water: false, perk: 'Buys Saffron & Tapes', buys: ['saffron', 'tapes'], market: ['cooler', 'manifest'], heatMod: 0 },
-    { id: 'dharavi', name: 'Dharavi Depot', water: false, perk: 'Buys Ghoda & Masala', buys: ['ghoda', 'masala'], market: ['switch', 'kurta'], heatMod: 1 }
+    { id: 'sassoon', name: 'Sassoon Dock', water: true, perk: 'Buys Gold & Saffron', buys: ['kasturi', 'saffron'], market: ['dockpass', 'cooler'], heatMod: 0, clue: 'fishy air down by the trawlers' },
+    { id: 'marine', name: 'Marine Drive', water: true, perk: 'Buys Attar & Watches', buys: ['attar', 'watches'], market: ['kurta', 'manifest'], heatMod: 0, clue: 'lamps along the sea wall' },
+    { id: 'chor', name: 'Chor Bazaar', water: false, perk: '-1 Heat · Buys Watches & Tapes', buys: ['watches', 'tapes'], market: ['switch', 'tipoff'], heatMod: -1, clue: 'the scrap lanes that buy anything' },
+    { id: 'dadar', name: 'Dadar Yard', water: false, perk: 'Buys Saffron & Tapes', buys: ['saffron', 'tapes'], market: ['cooler', 'manifest'], heatMod: 0, clue: 'the noisy central junction' },
+    { id: 'dharavi', name: 'Dharavi Depot', water: false, perk: 'Buys Ghoda & Masala', buys: ['ghoda', 'masala'], market: ['switch', 'kurta'], heatMod: 1, clue: 'the cramped leather alleys' }
   ];
 
   const TRANSPORTS = [
@@ -630,17 +535,17 @@
   ];
 
   const GLOSSARY = [
-    ['Pehla Padaav', 'First leg out of Ballard Pier. Sell smart or hold tight.'],
-    ['Dusra Padaav', 'Final dash to Naaji Kaftaan at Crawford Market.'],
+    ['Pehla Padaav', 'First leg out of Ballard Pier.'],
+    ['Dusra Padaav', 'Final dash to Crawford Market.'],
     ['Chaal', 'Time pips ticking away. Too slow and perishables spoil.'],
     ['Heat', 'Cop attention pips. High Heat triggers roadblocks.'],
     ['Nakabandi Puchhtaach', 'Roadblock grilling. Bluff Paresh, grease Tawde, or lose your maal.'],
     ['Kharcha-paani', 'Live cash bribe scaled to your bag. Works on Tawde, backfires on Paresh.'],
-    ['Shaanpati', 'Paid street-smart tools bought before or between legs.'],
+    ['Shaanpati', 'Single-use street tools consumed the moment they trigger.'],
     ['Sikke', 'Eight hidden brass tokens earned for clever runs.']
   ];
 
-  // === STORAGE HELPERS ===
+  // === STORAGE ===
   function getAlias() { return localStorage.getItem(LS_ALIAS) || ''; }
   function setAlias(name) { localStorage.setItem(LS_ALIAS, name.trim()); }
   function getLocalRuns() { try { return JSON.parse(localStorage.getItem(LS_RUNS) || '[]'); } catch { return []; } }
@@ -650,6 +555,7 @@
   function getDailyState(dateStr) { try { return JSON.parse(localStorage.getItem(LS_DAILY_PREFIX + dateStr) || 'null'); } catch { return null; } }
   function saveDailyState(dateStr, st) { localStorage.setItem(LS_DAILY_PREFIX + dateStr, JSON.stringify(st)); }
 
+  // === CRYPTIC DAILY PUZZLE ===
   function buildDailyPuzzle(dateStr) {
     const rng = mulberry32(hashStr('TASKARI-' + dateStr));
     const pareshLaneLeg1 = rng() < 0.5 ? 'road' : 'railwater';
@@ -658,9 +564,16 @@
     const c1 = crackPool[Math.floor(rng() * crackPool.length)];
     let c2 = crackPool[Math.floor(rng() * crackPool.length)];
     if (c2 === c1) c2 = crackPool[(crackPool.indexOf(c1) + 1) % crackPool.length];
+    const m1 = MAAL_LIST.find(m => m.id === c1);
+    const m2 = MAAL_LIST.find(m => m.id === c2);
     const startRokda = 680 + Math.floor(rng() * 4) * 30;
-    const targetRokda = 2850 + Math.floor(rng() * 4) * 100;
+    const targetRokda = 2950 + Math.floor(rng() * 4) * 100;
     const hotDest = DESTINATIONS[Math.floor(rng() * DESTINATIONS.length)];
+
+    const patrolClue = pareshLaneLeg1 === 'road'
+      ? 'Honest boots are squeaking near the cab stands today. Steel tracks smell like cheap chai.'
+      : 'Strict whistles are echoing off the iron tracks and jetty today. Asphalt looks greasy.';
+
     return {
       date: dateStr,
       startRokda,
@@ -670,10 +583,9 @@
       crackdown: [c1, c2],
       hotDestId: hotDest.id,
       tips: [
-        `Paresh Pandu is holding ${pareshLaneLeg1 === 'road' ? 'Roadways (Cab/Bus/Walk)' : 'Rail & Water (Local/Ferry)'} on Pehla Padaav.`,
-        `Crackdown alert: cops seize ${MAAL_LIST.find(m=>m.id===c1).name} or ${MAAL_LIST.find(m=>m.id===c2).name} if Nakabandi fails.`,
-        `${hotDest.name} pays +20% bonus on matching maal during Pehla Padaav.`,
-        `Skip selling at Pehla Padaav to earn a 1.2x–1.5x Hold-the-Bag multiplier at Crawford.`
+        patrolClue,
+        `Docks are twitchy—anything like ${m1.clue} or ${m2.clue} goes straight in the locker if grilled.`,
+        `Rumour says ${hotDest.clue} is paying sweeter than usual on the first stop.`
       ]
     };
   }
@@ -681,12 +593,7 @@
   async function postKhata(payload) {
     saveLocalRun(payload);
     try {
-      await fetch(KHATA_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload)
-      });
+      await fetch(KHATA_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
       return true;
     } catch { return false; }
   }
@@ -717,8 +624,20 @@
     el.textContent = msg;
     el.style.display = 'block';
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    state.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
   }
+
+  function consumeShaan(id, msg) {
+    const idx = state.run.shaanpati.indexOf(id);
+    if (idx >= 0) {
+      state.run.shaanpati.splice(idx, 1);
+      if (msg) showToast(msg);
+      return true;
+    }
+    return false;
+  }
+
+  function hasShaan(id) { return state.run.shaanpati.includes(id); }
 
   function startNewRun(mode) {
     state.mode = mode;
@@ -733,9 +652,9 @@
           crackdown: ['tapes', 'watches'],
           hotDestId: 'chor',
           tips: [
-            'Training: Paresh patrols Roadways in Pehla Padaav; Tawde patrols Rail/Water.',
-            'Chor Bazaar gives -1 Heat and buys Radium Watches & Chakkar Tapes.',
-            'Try holding everything or selling 1 item — both teach the risk/reward loop.'
+            'Training clue: honest boots on asphalt today; greased palms on rail and water.',
+            'Word is out: glowing dials and bootleg reels are getting locked up on failure.',
+            'The scrap lanes are quiet and paying sweeter on stop one.'
           ]
         }
       : state.puzzle;
@@ -773,6 +692,7 @@
       bribeQuote: 0,
       bluffRound: 1,
       bluffWon: 0,
+      lastBluffAction: null,
       won: false,
       finalPayout: 0,
       multiplier: 1,
@@ -797,7 +717,30 @@
     return puz.pareshLaneLeg1 === lane ? 'tawde' : 'paresh';
   }
 
-  function hasShaan(id) { return state.run.shaanpati.includes(id); }
+  // Always-visible Jhola (Bag) Tray during the run
+  function renderJholaTray() {
+    const r = state.run;
+    const maalChips = r.bag.map(id => {
+      const m = MAAL_LIST.find(x => x.id === id);
+      const rem = m.chaal < 99 ? (m.chaal - r.chaalUsed) : null;
+      const urgent = rem !== null && rem <= 1;
+      const tag = rem === null ? '' : (rem < 0 ? ' · SPOILED' : ` · ${rem}C left`);
+      return `<span class="jhola-chip ${urgent ? 'urgent' : ''}">📦 ${m.name}${tag}</span>`;
+    }).join('');
+
+    const shaanChips = r.shaanpati.map(sid => {
+      const s = SHAANPATI_POOL.find(x => x.id === sid);
+      return `<span class="jhola-chip tool">🃏 ${s.name} (1×)</span>`;
+    }).join('');
+
+    return `
+      <div class="jhola-tray">
+        <span class="badge badge-ink">JHOLA (${r.bag.length}/3)</span>
+        ${maalChips || '<span class="mono" style="font-size:0.72rem;">Empty</span>'}
+        ${shaanChips}
+      </div>
+    `;
+  }
 
   function render() {
     const root = document.getElementById('app');
@@ -849,39 +792,19 @@
       </div>
       <div class="hub-grid">
         <button class="hub-card hero" onclick="window.TASKARI.start('daily')">
-          <div class="row-between">
-            <h3>AAJ KA DHANDA</h3>
-            <span class="badge badge-red">${statusText}</span>
-          </div>
+          <div class="row-between"><h3>AAJ KA DHANDA</h3><span class="badge badge-red">${statusText}</span></div>
           <p>Today's run.</p>
         </button>
-        <button class="hub-card" onclick="window.TASKARI.start('tutorial')">
-          <h3>DHANDE KA TRAINING</h3>
-          <p>Learn the ropes.</p>
-        </button>
-        <button class="hub-card" onclick="window.TASKARI.openScreen('kitaab')">
-          <h3>KITAAB</h3>
-          <p>Your record.</p>
-        </button>
-        <button class="hub-card" onclick="window.TASKARI.openKhata()">
-          <h3>KHATA</h3>
-          <p>Who's on top.</p>
-        </button>
-        <button class="hub-card" onclick="window.TASKARI.openScreen('boli')">
-          <h3>BOLI</h3>
-          <p>Street talk.</p>
-        </button>
+        <button class="hub-card" onclick="window.TASKARI.start('tutorial')"><h3>DHANDE KA TRAINING</h3><p>Learn the ropes.</p></button>
+        <button class="hub-card" onclick="window.TASKARI.openScreen('kitaab')"><h3>KITAAB</h3><p>Your record.</p></button>
+        <button class="hub-card" onclick="window.TASKARI.openKhata()"><h3>KHATA</h3><p>Who's on top.</p></button>
+        <button class="hub-card" onclick="window.TASKARI.openScreen('boli')"><h3>BOLI</h3><p>Street talk.</p></button>
       </div>
     `;
   }
 
   function renderTopNav(title) {
-    return `
-      <div class="topbar">
-        <button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button>
-        <span class="badge badge-ink">${title}</span>
-      </div>
-    `;
+    return `<div class="topbar"><button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button><span class="badge badge-ink">${title}</span></div>`;
   }
 
   function renderCharacterRoster() {
@@ -895,12 +818,7 @@
         </div>
       </div>
     `).join('');
-    return `
-      <div class="panel panel-teal">
-        <div class="section-title">MEET THE CREW &amp; COPS</div>
-        <div class="roster-grid">${cards}</div>
-      </div>
-    `;
+    return `<div class="panel panel-teal"><div class="section-title">THE CREW &amp; COPS</div><div class="roster-grid">${cards}</div></div>`;
   }
 
   function renderGame() {
@@ -917,6 +835,7 @@
         <div class="hud-item"><span class="hud-label">Chaal</span><span>${renderPips(r.chaalUsed, r.maxChaal, 'chaal')}</span></div>
         <div class="hud-item"><span class="hud-label">Heat</span><span>${renderPips(r.heat, 5, 'heat')}</span></div>
       </div>
+      ${r.phase !== 'loadout' ? renderJholaTray() : ''}
     `;
 
     if (danger) {
@@ -945,19 +864,17 @@
     const isTut = state.mode === 'tutorial';
     const tipsHtml = puz.tips.map(t => `<li>${t}</li>`).join('');
     const intelHtml = r.intel.length
-      ? `<div class="panel panel-crimson" style="padding:10px;"><strong>Previous Try Intel:</strong><ul class="tip-list">${r.intel.map(i=>`<li>${i}</li>`).join('')}</ul></div>`
+      ? `<div class="panel panel-crimson" style="padding:10px;"><strong>Previous Try Notes:</strong><ul class="tip-list">${r.intel.map(i=>`<li>${i}</li>`).join('')}</ul></div>`
       : '';
 
     const maalCards = MAAL_LIST.map(m => {
       const sel = r.bag.includes(m.id);
-      const isCrack = puz.crackdown.includes(m.id);
       const canAfford = r.rokda >= m.cost;
       const disabled = !sel && (r.bag.length >= 3 || !canAfford);
-      const expiryTxt = m.chaal < 99 ? `${m.chaal + (hasShaan('cooler') ? 1 : 0)} Chaal` : 'No Expiry';
+      const expiryTxt = m.chaal < 99 ? `${m.chaal} Chaal` : 'No Expiry';
       return `
-        <button class="tcard ${sel ? 'selected' : ''} ${isCrack ? 'crackdown' : ''} ${disabled ? 'disabled' : ''}"
+        <button class="tcard ${sel ? 'selected' : ''} ${disabled ? 'disabled' : ''}"
           onclick="window.TASKARI.toggleMaal('${m.id}')">
-          ${isCrack ? `<span class="cop-tag cop-paresh">SEIZE</span>` : ''}
           <div class="tcard-title">${m.name}</div>
           <div class="tcard-art">${maalSVG(m.id)}</div>
           <div class="tcard-meta">
@@ -977,10 +894,7 @@
       return `
         <button class="tcard ${sel ? 'selected' : ''} ${!sel && !canAfford ? 'disabled' : ''}"
           onclick="window.TASKARI.toggleShaan('${s.id}')">
-          <div class="row-between">
-            <span class="tcard-title">${s.name}</span>
-            <span class="badge badge-gold">₹${s.cost}</span>
-          </div>
+          <div class="row-between"><span class="tcard-title">${s.name}</span><span class="badge badge-gold">₹${s.cost}</span></div>
           <div class="tcard-meta">${s.desc}</div>
         </button>
       `;
@@ -991,7 +905,7 @@
       <div class="panel panel-mustard char-strip">
         <div class="char-avatar">${SVG_CHARS.munna}</div>
         <div>
-          <div class="display" style="font-size:0.86rem;">MUNNA KHABRI'S TIPS</div>
+          <div class="display" style="font-size:0.86rem;">MUNNA KHABRI'S WHISPERS</div>
           <ul class="tip-list">${tipsHtml}</ul>
         </div>
       </div>
@@ -1001,12 +915,10 @@
         <div class="card-grid">${maalCards}</div>
       </div>
       <div class="panel">
-        <div class="section-title">2. BUY SHAANPATI (OPTIONAL)</div>
+        <div class="section-title">2. ONE-TIME SHAANPATI (OPTIONAL)</div>
         <div class="card-grid-wide">${shaanCards}</div>
         <div class="actions">
-          <button class="btn btn-primary" ${r.bag.length === 0 ? 'disabled' : ''} onclick="window.TASKARI.goLeg1()">
-            START PEHLA PADAAV →
-          </button>
+          <button class="btn btn-primary" ${r.bag.length === 0 ? 'disabled' : ''} onclick="window.TASKARI.goLeg1()">START PEHLA PADAAV →</button>
         </div>
       </div>
     `;
@@ -1014,23 +926,17 @@
 
   function renderLeg1() {
     const r = state.run;
-    const puz = state.activePuzzle;
     const isTut = state.mode === 'tutorial';
 
     const destCards = DESTINATIONS.map(d => {
       const sel = r.selectedDest === d.id;
       const rec = isTut && d.id === 'chor';
-      const hot = d.id === puz.hotDestId;
       return `
         <button class="tcard ${sel ? 'selected' : ''} ${rec ? 'recommended' : ''}"
           onclick="window.TASKARI.pickDest('${d.id}')">
-          ${hot ? `<span class="cop-tag cop-tawde">+20%</span>` : ''}
           <div class="tcard-art">${destSVG(d.id)}</div>
           <div class="tcard-title">${d.name}</div>
-          <div class="tcard-meta">
-            <span>${d.perk}</span>
-            <span>${d.water ? 'Ferry OK' : 'Road / Rail'}</span>
-          </div>
+          <div class="tcard-meta"><span>${d.perk}</span><span>${d.water ? 'Ferry OK' : 'Road / Rail'}</span></div>
         </button>
       `;
     }).join('');
@@ -1039,11 +945,9 @@
     const transCards = TRANSPORTS.map(t => {
       const blocked = (t.waterOnly && destObj && !destObj.water) || r.rokda < t.cost;
       const sel = r.selectedTransport === t.id;
-      const cop = currentCopForLane(t.lane, 1);
       return `
         <button class="tcard ticket ${sel ? 'selected' : ''} ${blocked ? 'disabled' : ''}"
           onclick="window.TASKARI.pickTransport('${t.id}')">
-          <span class="cop-tag ${cop === 'paresh' ? 'cop-paresh' : 'cop-tawde'}">${cop === 'paresh' ? 'PARESH' : 'TAWDE'}</span>
           <div class="tcard-art">${transportSVG(t.id)}</div>
           <div class="tcard-title">${t.name}</div>
           <div class="tcard-meta">
@@ -1058,20 +962,13 @@
     return `
       <div class="panel panel-teal">
         <div class="display" style="font-size:0.95rem;">PEHLA PADAAV · BALLARD PIER → STOP 1</div>
-        <div style="font-size:0.82rem;font-weight:600;margin-top:4px;">Pick your first stop and transport ticket. Cops patrol the lane you choose.</div>
+        <div style="font-size:0.82rem;font-weight:600;margin-top:4px;">Trust Munna's clues. Pick your stop and ticket carefully.</div>
       </div>
-      <div class="panel">
-        <div class="section-title">CHOOSE DESTINATION</div>
-        <div class="card-grid">${destCards}</div>
-      </div>
+      <div class="panel"><div class="section-title">CHOOSE DESTINATION</div><div class="card-grid">${destCards}</div></div>
       <div class="panel">
         <div class="section-title">CHOOSE TRANSPORT TICKET</div>
         <div class="card-grid">${transCards}</div>
-        <div class="actions">
-          <button class="btn btn-primary" ${!r.selectedDest || !r.selectedTransport ? 'disabled' : ''} onclick="window.TASKARI.travelLeg(1)">
-            ROLL OUT →
-          </button>
-        </div>
+        <div class="actions"><button class="btn btn-primary" ${!r.selectedDest || !r.selectedTransport ? 'disabled' : ''} onclick="window.TASKARI.travelLeg(1)">ROLL OUT →</button></div>
       </div>
     `;
   }
@@ -1092,6 +989,7 @@
             <div class="display" style="font-size:1rem;">NAKABANDI PUCHHTAACH</div>
             <div class="badge badge-ink" style="margin:4px 0;">${copName} · ROUND ${r.bluffRound}/2</div>
             <div style="font-size:0.86rem;font-weight:700;">${quote}</div>
+            ${r.lastBluffAction ? `<div class="mono" style="font-size:0.72rem;margin-top:4px;color:var(--crimson);">Repeating the same story raises suspicion!</div>` : ''}
           </div>
         </div>
         <div class="actions">
@@ -1118,10 +1016,7 @@
         <div class="tcard">
           <div class="tcard-title">${m.name}</div>
           <div class="tcard-art">${maalSVG(id)}</div>
-          <div class="tcard-meta">
-            <span>${wants ? 'Local Buyer Wants It' : 'Quick Dump'}</span>
-            <span>Offer: <strong>₹${salePrice}</strong> (-1 Heat)</span>
-          </div>
+          <div class="tcard-meta"><span>${wants ? 'Local Buyer Wants It' : 'Quick Dump'}</span><span>Offer: <strong>₹${salePrice}</strong> (-1 Heat)</span></div>
           <button class="btn btn-sm btn-primary" onclick="window.TASKARI.sellAtStop('${id}', ${salePrice})">SELL</button>
         </div>
       `;
@@ -1134,34 +1029,22 @@
         <div class="tcard">
           <div class="tcard-title">${s.name}</div>
           <div class="tcard-meta">${s.desc}</div>
-          <button class="btn btn-sm btn-teal" ${owned || r.rokda < s.cost ? 'disabled' : ''} onclick="window.TASKARI.buyMarketShaan('${sid}')">
-            ${owned ? 'OWNED' : `BUY ₹${s.cost}`}
-          </button>
+          <button class="btn btn-sm btn-teal" ${owned || r.rokda < s.cost ? 'disabled' : ''} onclick="window.TASKARI.buyMarketShaan('${sid}')">${owned ? 'OWNED' : `BUY ₹${s.cost}`}</button>
         </div>
       `;
     }).join('');
 
+    // No multiplier giveaway!
     return `
       <div class="panel panel-mustard">
         <div class="display" style="font-size:0.95rem;">STOPOVER: ${dest.name.toUpperCase()}</div>
-        <div style="font-size:0.82rem;font-weight:700;margin:4px 0 8px;">
-          Pehla Padaav clear! Hold everything to unlock a <strong>1.2x–1.5x Crawford Multiplier</strong>.
-        </div>
-        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:0.8rem;font-weight:700;">
-          <span>Chaal: ${renderPips(r.chaalUsed, r.maxChaal, 'chaal')}</span>
-          <span>Heat: ${renderPips(r.heat, 5, 'heat')}</span>
-        </div>
+        <div style="font-size:0.82rem;font-weight:700;margin-top:4px;">Crawford Market is one leg away. Offload here to cool your Heat—or push your luck straight to Naaji.</div>
       </div>
-      <div class="panel">
-        <div class="section-title">LOCAL BUYER (OPTIONAL)</div>
-        <div class="card-grid">${bagCards || '<div class="mono">Bag empty!</div>'}</div>
-      </div>
+      <div class="panel"><div class="section-title">LOCAL BUYER (OPTIONAL)</div><div class="card-grid">${bagCards || '<div class="mono">Bag empty!</div>'}</div></div>
       <div class="panel">
         <div class="section-title">${dest.name.toUpperCase()} SHAANPATI MARKET</div>
         <div class="card-grid-wide">${marketCards}</div>
-        <div class="actions">
-          <button class="btn btn-primary" onclick="window.TASKARI.goLeg2()">ONWARD TO DUSRA PADAAV →</button>
-        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="window.TASKARI.goLeg2()">ONWARD TO DUSRA PADAAV →</button></div>
       </div>
     `;
   }
@@ -1169,15 +1052,12 @@
   function renderLeg2() {
     const r = state.run;
     const dest = DESTINATIONS.find(d => d.id === r.selectedDest);
-
     const transCards = TRANSPORTS.map(t => {
       const blocked = (t.waterOnly && !dest.water) || r.rokda < t.cost;
       const sel = r.selectedTransport === t.id;
-      const cop = currentCopForLane(t.lane, 2);
       return `
         <button class="tcard ticket ${sel ? 'selected' : ''} ${blocked ? 'disabled' : ''}"
           onclick="window.TASKARI.pickTransport('${t.id}')">
-          <span class="cop-tag ${cop === 'paresh' ? 'cop-paresh' : 'cop-tawde'}">${cop === 'paresh' ? 'PARESH' : 'TAWDE'}</span>
           <div class="tcard-art">${transportSVG(t.id)}</div>
           <div class="tcard-title">${t.name}</div>
           <div class="tcard-meta">
@@ -1192,16 +1072,12 @@
     return `
       <div class="panel panel-teal">
         <div class="display" style="font-size:0.95rem;">DUSRA PADAAV · ${dest.name.toUpperCase()} → CRAWFORD MARKET</div>
-        <div style="font-size:0.82rem;font-weight:700;margin-top:4px;">Cops just ROTATED lanes! Pick carefully for the final run to Naaji Kaftaan.</div>
+        <div style="font-size:0.82rem;font-weight:700;margin-top:4px;">Word is the cops swapped beats while you stopped. Pick your final ticket carefully.</div>
       </div>
       <div class="panel">
         <div class="section-title">CHOOSE FINAL TRANSPORT TICKET</div>
         <div class="card-grid">${transCards}</div>
-        <div class="actions">
-          <button class="btn btn-primary" ${!r.selectedTransport ? 'disabled' : ''} onclick="window.TASKARI.travelLeg(2)">
-            DELIVER TO NAAJI →
-          </button>
-        </div>
+        <div class="actions"><button class="btn btn-primary" ${!r.selectedTransport ? 'disabled' : ''} onclick="window.TASKARI.travelLeg(2)">DELIVER TO NAAJI →</button></div>
       </div>
     `;
   }
@@ -1213,16 +1089,17 @@
     const daily = !isTut ? getDailyState(puz.date) : null;
     const canRetry = !isTut && daily && !daily.finished && !r.won;
 
+    // Animated SHABAASH CHHOTE / TADIPAAR character stage
     const animHtml = r.won
       ? `<div class="end-stage">
            <div class="anim-coin" style="font-size:1.8rem;">🪙</div>
-           <div class="anim-happy char-avatar kingpin" style="width:92px;height:92px;">${SVG_CHARS.naaji}</div>
+           <div class="anim-happy char-avatar kingpin" style="width:94px;height:94px;">${SVG_CHARS.naaji}</div>
            <div class="anim-coin" style="font-size:1.8rem;animation-delay:0.4s;">🪙</div>
          </div>`
       : `<div class="end-stage">
-           <div class="anim-caught char-avatar cop-honest" style="width:76px;height:76px;">${SVG_CHARS.paresh}</div>
-           <div class="anim-caught char-avatar kingpin" style="width:84px;height:84px;animation-delay:0.2s;">${SVG_CHARS.naaji}</div>
-           <div class="anim-caught char-avatar cop-corrupt" style="width:76px;height:76px;animation-delay:0.35s;">${SVG_CHARS.tawde}</div>
+           <div class="anim-caught char-avatar cop-honest" style="width:78px;height:78px;">${SVG_CHARS.paresh}</div>
+           <div class="anim-caught char-avatar kingpin" style="width:86px;height:86px;animation-delay:0.2s;">${SVG_CHARS.naaji}</div>
+           <div class="anim-caught char-avatar cop-corrupt" style="width:78px;height:78px;animation-delay:0.35s;">${SVG_CHARS.tawde}</div>
          </div>`;
 
     const sikkeHtml = r.earnedSikke.length
@@ -1232,7 +1109,7 @@
         }).join(' ')
       : `<span class="mono" style="font-size:0.78rem;">No new Sikke this run.</span>`;
 
-    const shareText = `TASKARI · ${puz.date}\n${r.won ? 'SHABAASH CHHOTE!' : 'TADIPAAR!'} (${r.tryNum}/3)\nPayout: ₹${r.finalPayout} / ₹${puz.targetRokda}\nMultiplier: ${r.multiplier.toFixed(2)}x\nSikke: ${r.earnedSikke.length}`;
+    const shareText = `TASKARI · ${puz.date}\n${r.won ? 'SHABAASH CHHOTE!' : 'TADIPAAR!'} (${r.tryNum}/3)\nPayout: ₹${r.finalPayout} / ₹${puz.targetRokda}\nSikke: ${r.earnedSikke.length}`;
 
     return `
       ${renderTopNav(isTut ? 'TRAINING RESULT' : 'RUN RESULT')}
@@ -1241,7 +1118,7 @@
         <div class="display" style="font-size:1.5rem;">${r.won ? 'SHABAASH CHHOTE!' : 'TADIPAAR!'}</div>
         <div style="font-weight:700;margin:4px 0 8px;">${r.won ? 'Naaji Kaftaan is impressed.' : 'Kya gunda banega re tu?'}</div>
         <div class="mono" style="font-size:0.86rem;font-weight:700;">
-          Final Payout: ₹${r.finalPayout} / Target: ₹${puz.targetRokda} (${r.multiplier.toFixed(2)}x Hold Bonus)
+          Final Payout: ₹${r.finalPayout} / Target: ₹${puz.targetRokda} ${r.multiplier > 1 ? `(${r.multiplier.toFixed(2)}x bonus)` : ''}
         </div>
         ${r.postMortem ? `<div class="panel" style="margin-top:10px;text-align:left;font-size:0.84rem;font-weight:600;">${r.postMortem}</div>` : ''}
         <div style="margin-top:10px;">${sikkeHtml}</div>
@@ -1262,16 +1139,15 @@
     const today = todayKey();
     let bodyHtml = '';
 
-    if (state.khataLoading) {
-      bodyHtml = `<div class="mono">Pulling Khata from Crawford ledger...</div>`;
-    } else if (state.khataTab === 'today') {
+    if (state.khataLoading) bodyHtml = `<div class="mono">Pulling Khata from Crawford ledger...</div>`;
+    else if (state.khataTab === 'today') {
       const todays = rows.filter(r => String(r.date).slice(0,10) === today)
         .sort((a,b) => (b.won - a.won) || (a.tries - b.tries) || (b.rokda - a.rokda));
       bodyHtml = todays.length
         ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Alias</th><th>Status</th><th>Tries</th><th>Rokda</th><th>Sikke</th></tr></thead><tbody>
           ${todays.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${r.alias}</strong></td><td>${r.won?'WIN':'LOSS'}</td><td>${r.tries}/3</td><td>₹${r.rokda}</td><td>${(r.sikke||[]).length}</td></tr>`).join('')}
           </tbody></table></div>`
-        : `<div class="mono">No runs logged for ${today} yet. Be the first!</div>`;
+        : `<div class="mono">No runs logged for ${today} yet.</div>`;
     } else {
       const map = {};
       rows.forEach(r => {
@@ -1315,94 +1191,51 @@
         <div style="font-size:0.78rem;font-weight:600;margin-top:4px;">${s.desc}</div>
       </div>
     `).join('');
-
-    const hist = runs.slice().reverse().slice(0, 12).map(r =>
-      `<tr><td>${r.date}</td><td>${r.won?'WIN':'LOSS'}</td><td>${r.tries}/3</td><td>₹${r.rokda}</td></tr>`
-    ).join('');
-
+    const hist = runs.slice().reverse().slice(0, 12).map(r => `<tr><td>${r.date}</td><td>${r.won?'WIN':'LOSS'}</td><td>${r.tries}/3</td><td>₹${r.rokda}</td></tr>`).join('');
     return `
       ${renderTopNav('KITAAB · RECORD')}
-      <div class="panel">
-        <div class="section-title">SIKKE (${earned.size}/${SIKKE_LIST.length})</div>
-        <div class="sikke-grid">${sikkeCards}</div>
-      </div>
-      <div class="panel">
-        <div class="section-title">RECENT RUNS</div>
-        ${hist ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Tries</th><th>Rokda</th></tr></thead><tbody>${hist}</tbody></table></div>` : '<div class="mono">No runs recorded yet.</div>'}
-      </div>
+      <div class="panel"><div class="section-title">SIKKE (${earned.size}/${SIKKE_LIST.length})</div><div class="sikke-grid">${sikkeCards}</div></div>
+      <div class="panel"><div class="section-title">RECENT RUNS</div>${hist ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Tries</th><th>Rokda</th></tr></thead><tbody>${hist}</tbody></table></div>` : '<div class="mono">No runs yet.</div>'}</div>
     `;
   }
 
   function renderBoli() {
-    return `
-      ${renderTopNav('BOLI · STREET TALK')}
-      <div class="panel">
-        <div class="section-title">BOMBAY SLANG GLOSSARY</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
-            <tbody>${GLOSSARY.map(([t,d])=>`<tr><td><strong>${t}</strong></td><td>${d}</td></tr>`).join('')}</tbody>
-          </table>
-        </div>
-      </div>
-    `;
+    return `${renderTopNav('BOLI · STREET TALK')}<div class="panel"><div class="section-title">BOMBAY SLANG GLOSSARY</div><div class="table-wrap"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>${GLOSSARY.map(([t,d])=>`<tr><td><strong>${t}</strong></td><td>${d}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
 
   // === ACTIONS ===
   window.TASKARI = {
     lockAlias() {
-      const inp = document.getElementById('aliasInput');
-      const v = (inp ? inp.value : '').trim();
+      const v = (document.getElementById('aliasInput')?.value || '').trim();
       if (!v) return showToast('Naam daal chhote!');
-      setAlias(v);
-      state.screen = 'hub';
-      render();
+      setAlias(v); state.screen = 'hub'; render();
     },
     openScreen(scr) { state.screen = scr; render(); },
-    async openKhata() {
-      state.screen = 'khata';
-      state.khataLoading = true;
-      render();
-      state.khataData = await fetchKhata();
-      state.khataLoading = false;
-      render();
-    },
+    async openKhata() { state.screen = 'khata'; state.khataLoading = true; render(); state.khataData = await fetchKhata(); state.khataLoading = false; render(); },
     setKhataTab(tab) { state.khataTab = tab; render(); },
     start(mode) { startNewRun(mode); },
     toggleMaal(id) {
       const r = state.run;
       const m = MAAL_LIST.find(x => x.id === id);
       const idx = r.bag.indexOf(id);
-      if (idx >= 0) {
-        r.bag.splice(idx, 1);
-        r.rokda += m.cost;
-      } else if (r.bag.length >= 3) {
-        showToast('Bag full! Max 3 Maal.');
-      } else if (r.rokda < m.cost) {
-        showToast('Rokda kam hai!');
-      } else {
-        r.bag.push(id);
-        r.rokda -= m.cost;
-      }
+      if (idx >= 0) { r.bag.splice(idx, 1); r.rokda += m.cost; }
+      else if (r.bag.length >= 3) showToast('Bag full! Max 3 Maal.');
+      else if (r.rokda < m.cost) showToast('Rokda kam hai!');
+      else { r.bag.push(id); r.rokda -= m.cost; }
       render();
     },
     toggleShaan(id) {
       const r = state.run;
       const s = SHAANPATI_POOL.find(x => x.id === id);
       const idx = r.shaanpati.indexOf(id);
-      if (idx >= 0) {
-        r.shaanpati.splice(idx, 1);
-        r.rokda += s.cost;
-      } else if (r.rokda >= s.cost) {
-        r.shaanpati.push(id);
-        r.rokda -= s.cost;
-      } else showToast('Rokda kam hai!');
+      if (idx >= 0) { r.shaanpati.splice(idx, 1); r.rokda += s.cost; }
+      else if (r.rokda >= s.cost) { r.shaanpati.push(id); r.rokda -= s.cost; }
+      else showToast('Rokda kam hai!');
       render();
     },
     goLeg1() {
       const r = state.run;
       r.heat = r.bag.reduce((sum, id) => sum + MAAL_LIST.find(m=>m.id===id).heat, 0);
-      if (hasShaan('manifest')) r.heat = Math.max(0, r.heat - 1);
       r.phase = 'leg1';
       render();
     },
@@ -1415,22 +1248,25 @@
       r.rokda -= t.cost;
       r.chaalUsed += t.chaal;
       let laneHeat = t.heat;
-      if (t.lane === 'road' && hasShaan('kurta')) laneHeat = Math.max(0, laneHeat - 1);
-      if (t.lane === 'railwater' && hasShaan('dockpass')) laneHeat = Math.max(0, laneHeat - 1);
+
+      // ONE-TIME-USE Shaanpati triggers
+      if (t.lane === 'road' && consumeShaan('kurta', 'Babu Kurta used (-1 Heat) — discarded!')) laneHeat = Math.max(0, laneHeat - 1);
+      if (t.lane === 'railwater' && consumeShaan('dockpass', 'Port Pass used (-1 Heat) — discarded!')) laneHeat = Math.max(0, laneHeat - 1);
       if (t.id === 'local' && r.bag.includes('tapes')) laneHeat += 1;
       if (legNum === 1 && dest) r.heat = Math.max(0, r.heat + dest.heatMod);
       r.heat = Math.min(5, r.heat + laneHeat);
 
       const cop = currentCopForLane(t.lane, legNum);
-      const triggersCop = r.heat >= 3 || (cop === 'paresh' && r.bag.includes('ghoda') && !hasShaan('manifest'));
+      let ghodaTrigger = cop === 'paresh' && r.bag.includes('ghoda');
+      if (ghodaTrigger && consumeShaan('manifest', 'Fake Manifest masked your Ghoda — discarded!')) ghodaTrigger = false;
 
-      if (triggersCop) {
+      if (r.heat >= 3 || ghodaTrigger) {
         const bagVal = r.bag.reduce((s,id)=>s+MAAL_LIST.find(m=>m.id===id).value, 0);
-        const rnd = 0.14 + Math.random() * 0.12;
         r.copMeeting = cop;
-        r.bribeQuote = Math.max(120, Math.round((bagVal * rnd + r.heat * 40) / 10) * 10);
+        r.bribeQuote = Math.max(150, Math.round((bagVal * (0.16 + Math.random()*0.12) + r.heat*45)/10)*10);
         r.bluffRound = 1;
         r.bluffWon = 0;
+        r.lastBluffAction = null;
         r.leg = legNum;
         r.phase = 'nakabandi';
         render();
@@ -1445,23 +1281,41 @@
 
       if (act === 'bribe') {
         if (isParesh) {
-          showToast('Paresh bhadek gaya! Bribe backfired!');
+          r.heat = Math.min(5, r.heat + 1);
+          showToast('Paresh bhadek gaya! Heat +1 & crackdown!');
           confiscateCrackdown();
           return advanceAfterNakabandi();
         }
         r.rokda -= r.bribeQuote;
         r.usedBribe = true;
-        showToast(`Kharcha-paani diya (₹${r.bribeQuote}). Tawde ne aankh band kar li.`);
+        showToast(`Kharcha-paani diya (₹${r.bribeQuote}). Tawde ne rasta diya.`);
         return advanceAfterNakabandi();
       }
 
-      const chance = act === 'bluff' ? (hasShaan('tipoff') ? 0.72 : 0.52) : (hasShaan('manifest') ? 0.75 : 0.55);
-      if (Math.random() < chance) { r.bluffWon += 1; showToast('Sahi baat! Cop halka pad gaya.'); }
-      else showToast('Shaq gehra hua...');
+      // Stricter bluff odds + anti-spam penalty + one-time Shaanpati consumption
+      let chance = isParesh ? (act === 'bluff' ? 0.36 : 0.42) : (act === 'bluff' ? 0.46 : 0.44);
+      if (r.lastBluffAction === act) chance -= 0.28; // anti-spam!
+      if (act === 'bluff' && consumeShaan('tipoff', 'Decoy Tip-Off used — discarded!')) chance += 0.30;
+      if (act === 'cover' && consumeShaan('manifest', 'Fake Manifest used — discarded!')) chance += 0.28;
+      chance = Math.max(0.12, Math.min(0.88, chance));
+      r.lastBluffAction = act;
 
-      if (r.bluffRound < 2) { r.bluffRound += 1; render(); }
-      else {
-        if (r.bluffWon >= 1) showToast('Bach gaya chhote! Nakabandi clear.');
+      const passed = Math.random() < chance;
+      if (passed) {
+        r.bluffWon += 1;
+        showToast('Sahi baat! Cop halka pad gaya.');
+      } else {
+        r.heat = Math.min(5, r.heat + 1); // +1 Heat on failed bluff round!
+        showToast('Shaq gehra hua! Heat +1.');
+      }
+
+      if (r.bluffRound < 2) {
+        r.bluffRound += 1;
+        render();
+      } else {
+        // Must pass BOTH rounds against Paresh, or at least 1 + Heat < 5 against Tawde
+        const cleared = isParesh ? (r.bluffWon >= 2) : (r.bluffWon >= 1 && r.heat < 5);
+        if (cleared) showToast('Bach gaya chhote! Nakabandi clear.');
         else confiscateCrackdown();
         advanceAfterNakabandi();
       }
@@ -1482,12 +1336,7 @@
     buyMarketShaan(sid) {
       const r = state.run;
       const s = SHAANPATI_POOL.find(x => x.id === sid);
-      if (r.rokda >= s.cost && !r.shaanpati.includes(sid)) {
-        r.rokda -= s.cost;
-        r.shaanpati.push(sid);
-        showToast(`Le liya: ${s.name}`);
-        render();
-      }
+      if (r.rokda >= s.cost && !r.shaanpati.includes(sid)) { r.rokda -= s.cost; r.shaanpati.push(sid); showToast(`Le liya: ${s.name}`); render(); }
     },
     goLeg2() { state.run.selectedTransport = null; state.run.phase = 'leg2'; render(); },
     copyShare(txt) { navigator.clipboard?.writeText(txt).then(() => showToast('Share text copied!')); }
@@ -1495,11 +1344,7 @@
 
   function confiscateCrackdown() {
     const r = state.run;
-    if (hasShaan('switch')) {
-      r.shaanpati = r.shaanpati.filter(s => s !== 'switch');
-      showToast('Back-Alley Switch saved your maal!');
-      return;
-    }
+    if (consumeShaan('switch', 'Back-Alley Switch saved your maal — discarded!')) return;
     const target = r.bag.find(id => state.activePuzzle.crackdown.includes(id));
     if (target) {
       r.bag = r.bag.filter(id => id !== target);
@@ -1520,18 +1365,20 @@
     const r = state.run;
     const puz = state.activePuzzle;
     const isTut = state.mode === 'tutorial';
-    const coolerBonus = hasShaan('cooler') ? 1 : 0;
 
     let bagTotal = 0;
     const expired = [];
     r.bag.forEach(id => {
       const m = MAAL_LIST.find(x => x.id === id);
-      const isExpired = m.chaal < 99 && r.chaalUsed > (m.chaal + coolerBonus);
+      let isExpired = m.chaal < 99 && r.chaalUsed > m.chaal;
+      // One-time Cooler Box saves 1 perishable
+      if (isExpired && consumeShaan('cooler', `Cooler Box saved ${m.name} — discarded!`)) isExpired = false;
       if (isExpired) { expired.push(m.name); bagTotal += Math.round(m.value * 0.45); }
       else bagTotal += m.value;
     });
     r.expiredItems = expired;
 
+    // Hidden Hold-the-Bag multiplier (not spoiled beforehand)
     let mult = 1;
     if (!r.soldInLeg1 && r.bag.length > 0) {
       const riskBonus = Math.min(0.2, r.heat * 0.04);
@@ -1543,9 +1390,9 @@
     r.won = r.finalPayout >= puz.targetRokda;
 
     const reasons = [];
-    if (r.confiscated.length) reasons.push(`Seized at Nakabandi: ${r.confiscated.map(id=>MAAL_LIST.find(m=>m.id===id).name).join(', ')}.`);
-    if (expired.length) reasons.push(`Spoiled on route: ${expired.join(', ')}.`);
-    if (!r.won) reasons.push(`Short by ₹${puz.targetRokda - r.finalPayout}. Try holding your bag for the 1.2x–1.5x bonus or dodging the hot cop lane.`);
+    if (r.confiscated.length) reasons.push(`Seized: ${r.confiscated.map(id=>MAAL_LIST.find(m=>m.id===id).name).join(', ')}.`);
+    if (expired.length) reasons.push(`Spoiled: ${expired.join(', ')}.`);
+    if (!r.won) reasons.push(`Short by ₹${puz.targetRokda - r.finalPayout}.`);
     r.postMortem = reasons.join(' ');
 
     const sikke = [];
