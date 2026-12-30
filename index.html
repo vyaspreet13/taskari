@@ -659,7 +659,7 @@
   .murdle-cell.state-yes { background: #c8f0d8; color: var(--emerald); }
   .murdle-cell.state-no { background: #f8d4d1; color: var(--crimson); }
 
-  /* Floating Rokda / Jhola / Shaanpati Dock */
+  /* Collapsible Floating Widget (Jhola + Rokda + Shaanpati + Deduce Grid) */
   .floating-dock {
     position: fixed;
     bottom: 10px;
@@ -667,16 +667,61 @@
     transform: translateX(-50%);
     width: calc(100% - 20px);
     max-width: 920px;
-    background: rgba(26, 20, 18, 0.96);
+    background: rgba(26, 20, 18, 0.97);
     color: #fff8e7;
     border: 3px solid var(--mustard);
     border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.38);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
     padding: 8px 12px;
     z-index: 900;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+  .floating-dock.minimized {
+    width: auto;
+    min-width: 240px;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .dock-header-btn {
+    background: var(--mustard);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    cursor: pointer;
+    box-shadow: 1px 2px 0px #000;
+  }
+  .dock-header-btn.alt {
+    background: var(--paper);
+  }
+  .dock-header-btn.active {
+    background: var(--teal);
+    color: #fff;
+  }
+  .dock-drawer {
+    background: var(--paper);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 10px;
+    max-height: 52vh;
+    overflow-y: auto;
+  }
+  .dock-drawer .panel-teal {
+    margin: 0;
+    box-shadow: none;
+    border-width: 2px;
+    padding: 10px;
+  }
+  .dock-toggle-group {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
   }
   .dock-top {
     display: flex;
@@ -731,6 +776,52 @@
     border-radius: 6px;
     text-transform: uppercase;
   }
+  /* Clickable Tutorial Character Icons & Expandable Rundown */
+  .char-icon-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .char-icon-btn {
+    background: #fffdf5;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 8px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    text-align: center;
+  }
+  .char-icon-btn:hover { transform: translate(-1px, -2px); box-shadow: 4px 4px 0px var(--ink); }
+  .char-icon-btn.active { background: #fbe192; box-shadow: 0 0 0 3px var(--teal), 4px 4px 0px var(--ink); }
+  .char-icon-name {
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.7rem;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .char-expand-card {
+    margin-top: 12px;
+    background: #fffdf5;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: pageTurnIn 0.2s ease-out both;
+  }
+  .char-expand-card h4 { font-family: 'Bungee', sans-serif; font-size: 0.92rem; margin: 0 0 4px; }
+  .char-expand-card p { margin: 0; font-size: 0.84rem; font-weight: 600; color: #3d312c; line-height: 1.35; }
+  @media (max-width: 520px) {
+    .char-icon-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
@@ -744,6 +835,7 @@
   const LS_RUNS = 'taskari_runs_v1';
   const LS_SIKKE = 'taskari_sikke_v1';
   const LS_DAILY_PREFIX = 'taskari_daily_v1_';
+  const LS_TUT_DONE = 'taskari_tut_done_v1';
 
   function todayKey() {
     const d = new Date();
@@ -806,7 +898,7 @@
 
   // Spoiler-free Character Descriptions (no multiplier giveaway)
   const CHARACTER_CARDS = [
-    { id: 'naaji', name: 'Naaji Kaftaan', role: 'Kingpin', cls: 'kingpin', badge: 'badge-ink', desc: 'Runs the final table at Crawford Market. Bring the right haul intact, and he makes it worth your neck.' },
+    { id: 'naaji', name: 'Naaji Kaftaan', role: 'Smuggling Kingpin · Tera Baap', cls: 'kingpin', badge: 'badge-ink', desc: 'Smuggling kingpin and tera baap. Runs the final table at Crawford Market—bring the right haul intact, and he makes it worth your neck.' },
     { id: 'munna', name: 'Munna Khabri', role: 'Informant', cls: '', badge: 'badge-gold', desc: 'Hears whispers from the docks before the ink dries. Piece his clues together—he won\'t spell it out for you.' },
     { id: 'paresh', name: 'Paresh Pandu', role: 'Honest Cop', cls: 'cop-honest', badge: 'badge-red', desc: 'By-the-book badge with a long memory. Slip up at his nakabandi and you\'re walking out lighter.' },
     { id: 'tawde', name: 'Thulla Tawde', role: 'Corrupt Cop', cls: 'cop-corrupt', badge: 'badge-teal', desc: 'Patrols the same streets, plays a different game. Everything has a price if you can stomach it.' }
@@ -922,6 +1014,8 @@
     ['Khota Sikka', 'A decoy or low-value piece (like Masala Dabba) used to cool Heat.'],
     ['Peti', 'A fat payout or stack of cash waiting with the right buyer.'],
     ['Tadipaar', 'Run out of town. What happens when you fail the target or time runs out.'],
+    ['Khabri Parchhi', 'Torn informant slips with today\'s street tips on cops, buyers, and fielding.'],
+    ['Hisab-Kitaab', 'Your rough math and deduction grid—cross off hot maal, cops, and stops.'],
     ['Sikke', 'Eight hidden brass tokens earned for clever or gutsy runs.']
   ];
 
@@ -941,6 +1035,8 @@
   function addEarnedSikke(list) { const cur = new Set(getEarnedSikke()); list.forEach(s => cur.add(s)); localStorage.setItem(LS_SIKKE, JSON.stringify([...cur])); }
   function getDailyState(dateStr) { try { return JSON.parse(localStorage.getItem(LS_DAILY_PREFIX + dateStr) || 'null'); } catch { return null; } }
   function saveDailyState(dateStr, st) { localStorage.setItem(LS_DAILY_PREFIX + dateStr, JSON.stringify(st)); }
+  function isTutorialDone() { return localStorage.getItem(LS_TUT_DONE) === '1' || getLocalRuns().length > 0; }
+  function markTutorialDone() { localStorage.setItem(LS_TUT_DONE, '1'); }
 
   // === FULLY INTERCONNECTED CAT DILR DAILY PUZZLE ENGINE (V5) ===
   function buildDailyPuzzle(dateStr, seedPrefix = 'TASKARI-DAILY-') {
@@ -1070,6 +1166,9 @@
     checkedClues: {},
     murdle: {},
     murdleTab: 'maal',
+    dockOpen: false,
+    dockTab: 'jhola',
+    selectedChar: null,
     shakeNow: false
   };
 
@@ -1141,7 +1240,13 @@
       : state.puzzle;
 
     let daily = null;
-    if (!isTut) {
+    if (isTut) {
+      markTutorialDone();
+    } else {
+      if (!isTutorialDone()) {
+        showToast('Pehle Dhande Ka Training khatam kar chhote!');
+        return;
+      }
       daily = getDailyState(puz.date) || { date: puz.date, triesUsed: 0, finished: false, lastResult: null, intel: [] };
       if (daily.finished) {
         state.run = daily.lastResult;
@@ -1205,6 +1310,9 @@
   // Always-visible Jhola (Bag) Tray during the run
   function renderFloatingDock() {
     const r = state.run;
+    const isOpen = !!state.dockOpen;
+    const dTab = state.dockTab || 'jhola';
+
     const maalChips = r.bag.map(id => {
       const m = MAAL_LIST.find(x => x.id === id);
       const rem = m.chaal < 99 ? (m.chaal - r.chaalUsed) : null;
@@ -1214,19 +1322,47 @@
     }).join('');
     const shaanChips = r.shaanpati.map(sid => {
       const s = SHAANPATI_POOL.find(x => x.id === sid);
-      return `<span class="dock-chip tool">🃏 ${s.name}</span>`;
+      return `<span class="dock-chip tool">🃏 ${s.name} (1×)</span>`;
     }).join('');
+
+    if (!isOpen) {
+      return `
+        <div class="floating-dock minimized">
+          <div class="dock-top" style="gap:10px;">
+            <span class="dock-rokda">₹${r.rokda}</span>
+            <span style="font-size:0.72rem;">📦 ${r.bag.length}/3 · 🃏 ${r.shaanpati.length}</span>
+            <div class="dock-toggle-group">
+              <button class="dock-header-btn" onclick="window.TASKARI.openDock('jhola')">JHOLA</button>
+              <button class="dock-header-btn alt" onclick="window.TASKARI.openDock('grid')">HISAB</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const bodyHtml = dTab === 'jhola'
+      ? `
+        <div style="font-size:0.76rem;font-weight:700;margin-bottom:6px;" class="mono">
+          ROKDA: ₹${r.rokda} &nbsp;|&nbsp; HEAT: ${r.heat}/5 &nbsp;|&nbsp; CHAAL: ${r.chaalUsed}/${r.maxChaal}
+        </div>
+        <div class="dock-chips">
+          ${maalChips || '<span style="font-size:0.75rem;opacity:0.7;">Jhola empty — pack your Maal.</span>'}
+          ${shaanChips}
+        </div>
+      `
+      : renderMurdleGrid();
+
     return `
       <div class="floating-dock">
         <div class="dock-top">
-          <span class="dock-rokda">ROKDA: ₹${r.rokda}</span>
-          <span>JHOLA: ${r.bag.length}/3</span>
-          <span>HEAT: ${r.heat}/5</span>
+          <span class="dock-rokda">₹${r.rokda}</span>
+          <div class="dock-toggle-group">
+            <button class="dock-header-btn ${dTab==='jhola'?'active':'alt'}" onclick="window.TASKARI.openDock('jhola')">📦 JHOLA (${r.bag.length}/3)</button>
+            <button class="dock-header-btn ${dTab==='grid'?'active':'alt'}" onclick="window.TASKARI.openDock('grid')">▦ HISAB-KITAAB</button>
+            <button class="dock-header-btn" onclick="window.TASKARI.closeDock()">HIDE ✕</button>
+          </div>
         </div>
-        <div class="dock-chips">
-          ${maalChips || '<span style="font-size:0.68rem;opacity:0.75;">Bag empty — pick your Maal</span>'}
-          ${shaanChips}
-        </div>
+        <div class="dock-drawer">${bodyHtml}</div>
       </div>
     `;
   }
@@ -1292,14 +1428,14 @@
         <div class="mono" style="font-size:0.78rem;font-weight:700;">Crawford target today: ₹${state.puzzle.targetRokda}</div>
       </div>
       ${(() => {
-        const isNewPlayer = getLocalRuns().length === 0;
+        const isNewPlayer = !isTutorialDone();
         const trainCard = `<button class="hub-card ${isNewPlayer ? 'training-pop' : ''}" onclick="window.TASKARI.start('tutorial')">
-          <div class="row-between"><h3>DHANDE KA TRAINING</h3>${isNewPlayer ? '<span class="badge badge-green">START HERE · NEW PLAYER</span>' : ''}</div>
+          <div class="row-between"><h3>DHANDE KA TRAINING</h3>${isNewPlayer ? '<span class="badge badge-green">REQUIRED FIRST · NEW PLAYER</span>' : ''}</div>
           <p>Same rules as today's run, with helpful highlights so you learn fast.</p>
         </button>`;
-        const dailyCard = `<button class="hub-card hero" onclick="window.TASKARI.start('daily')">
-          <div class="row-between"><h3>AAJ KA DHANDA</h3><span class="badge badge-red">${statusText}</span></div>
-          <p>Today's run.</p>
+        const dailyCard = `<button class="hub-card hero" ${isNewPlayer ? 'disabled style="opacity:0.5;cursor:not-allowed;filter:grayscale(0.35);"' : ''} onclick="window.TASKARI.start('daily')">
+          <div class="row-between"><h3>AAJ KA DHANDA</h3><span class="badge ${isNewPlayer ? 'badge-ink' : 'badge-red'}">${isNewPlayer ? '🔒 LOCKED · DO TRAINING' : statusText}</span></div>
+          <p>${isNewPlayer ? 'Finish Dhande Ka Training once to unlock today\'s run.' : 'Today\'s run.'}</p>
         </button>`;
         return `<div class="hub-grid">
           ${isNewPlayer ? trainCard + dailyCard : dailyCard + trainCard}
@@ -1316,17 +1452,37 @@
   }
 
   function renderCharacterRoster() {
-    const cards = CHARACTER_CARDS.map(c => `
-      <div class="roster-card">
+    const activeId = state.selectedChar;
+    const icons = CHARACTER_CARDS.map(c => `
+      <button class="char-icon-btn ${activeId === c.id ? 'active' : ''}" onclick="window.TASKARI.selectChar('${c.id}')">
         <div class="char-avatar ${c.cls}">${SVG_CHARS[c.id]}</div>
-        <div>
-          <h4>${c.name}</h4>
-          <span class="badge ${c.badge}" style="margin-bottom:4px;">${c.role}</span>
-          <p>${c.desc}</p>
-        </div>
-      </div>
+        <div class="char-icon-name">${c.name}</div>
+      </button>
     `).join('');
-    return `<div class="panel panel-teal"><div class="section-title">THE CREW &amp; COPS</div><div class="roster-grid">${cards}</div></div>`;
+
+    const sel = CHARACTER_CARDS.find(c => c.id === activeId);
+    const expandHtml = sel
+      ? `
+        <div class="char-expand-card">
+          <div class="char-avatar ${sel.cls}">${SVG_CHARS[sel.id]}</div>
+          <div style="flex:1;">
+            <div class="row-between">
+              <h4>${sel.name}</h4>
+              <span class="badge ${sel.badge}">${sel.role}</span>
+            </div>
+            <p style="margin-top:4px;">${sel.desc}</p>
+          </div>
+        </div>
+      `
+      : `<div class="mono" style="font-size:0.72rem;margin-top:8px;opacity:0.78;">Tap any icon to see who's who.</div>`;
+
+    return `
+      <div class="panel panel-teal">
+        <div class="section-title">THE CREW &amp; COPS</div>
+        <div class="char-icon-row">${icons}</div>
+        ${expandHtml}
+      </div>
+    `;
   }
 
   function renderGame() {
@@ -1394,7 +1550,7 @@
     }).join('');
     return `
       <div class="panel panel-teal">
-        <div class="section-title">DEDUCE PAD (TAP TO TICK ✓ / CROSS ✗)</div>
+        <div class="section-title">HISAB-KITAAB (TAP TO TICK ✓ / CROSS ✗)</div>
         <div class="tabs" style="margin-bottom:6px;">
           <button class="tab ${tab==='maal'?'active':''}" onclick="window.TASKARI.setMurdleTab('maal')">📦 MAAL</button>
           <button class="tab ${tab==='dest'?'active':''}" onclick="window.TASKARI.setMurdleTab('dest')">📍 STOPS</button>
@@ -1423,12 +1579,12 @@
       : '';
     return `
       <div class="page-turn">
-        ${renderPageStepper(0, 5, 'PAGE 1 OF 5 · KHABRI CLUES & DEDUCE')}
+        ${renderPageStepper(0, 5, 'PAGE 1 OF 5 · KHABRI PARCHHI & HISAB-KITAAB')}
         ${isTut ? renderCharacterRoster() : ''}
         <div class="panel panel-mustard char-strip">
           <div class="char-avatar">${SVG_CHARS.munna}</div>
           <div style="flex:1;">
-            <div class="display" style="font-size:0.86rem;">MUNNA KHABRI'S WHISPERS</div>
+            <div class="display" style="font-size:0.86rem;">KHABRI PARCHHI</div>
             <div class="clue-slips">${tipsHtml}</div>
           </div>
         </div>
@@ -1481,7 +1637,7 @@
           <div class="card-grid">${maalCards}</div>
         </div>
         <div class="actions" style="justify-content:space-between;">
-          <button class="btn" onclick="window.TASKARI.setPhase('clues')">← BACK TO CLUES</button>
+          <button class="btn" onclick="window.TASKARI.setPhase('clues')">← BACK TO PARCHHI</button>
           <button class="btn btn-primary" ${r.bag.length === 0 ? 'disabled' : ''} onclick="window.TASKARI.setPhase('shaan')">TURN PAGE: SHAANPATI →</button>
         </div>
       </div>
@@ -1874,6 +2030,9 @@
     setPhase(p) { state.run.phase = p; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); },
     setMurdleTab(t) { state.murdleTab = t; render(); },
     cycleMurdle(key) { state.murdle[key] = ((state.murdle[key] || 0) + 1) % 3; render(); },
+    openDock(tab) { state.dockOpen = true; state.dockTab = tab; render(); },
+    closeDock() { state.dockOpen = false; render(); },
+    selectChar(id) { state.selectedChar = (state.selectedChar === id) ? null : id; render(); },
     start(mode) { startNewRun(mode); },
     toggleMaal(id) {
       const r = state.run;
