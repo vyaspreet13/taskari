@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>TASKARI — 1970s Bombay Daily Smuggling Puzzle</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@700&family=Rozha+One&family=Shrikhand&family=Space+Grotesk:wght@500;700&display=swap');
 
   :root {
     --cream: #f6eed6;
@@ -117,34 +117,72 @@
   }
   .logo-box {
     background: var(--mustard);
-    border: 4px solid var(--ink);
-    border-radius: 20px;
-    box-shadow: 8px 8px 0px var(--ink);
-    padding: 20px 28px 18px;
-    margin-bottom: 18px;
-    transform: rotate(-1.5deg);
-    max-width: 520px;
+    border: 4.5px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 8px 10px 0px var(--ink);
+    padding: 18px 32px 16px;
+    margin-bottom: 22px;
+    transform: rotate(-1.8deg);
+    max-width: 680px;
     width: 100%;
+    text-align: center;
+    position: relative;
   }
   .logo-title {
-    font-family: 'Bungee', Impact, sans-serif;
-    font-size: clamp(2.4rem, 9vw, 4.2rem);
-    line-height: 0.95;
+    font-family: 'Shrikhand', 'Bungee', Impact, serif;
+    font-size: clamp(2.9rem, 10.5vw, 4.9rem);
+    line-height: 0.96;
+    letter-spacing: 0.04em;
     color: var(--crimson);
-    text-shadow: 3px 3px 0px var(--ink);
+    -webkit-text-stroke: 2px var(--ink);
+    text-shadow:
+      2px 2px 0px #fff8e7,
+      4px 4px 0px var(--ink),
+      6px 6px 0px var(--ink),
+      8px 8px 0px rgba(26,20,18,0.22);
     margin: 4px 0 6px;
+    transform: skewX(-4deg);
+  }
+  .logo-scripts {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 6px;
+    border-top: 2.5px dashed rgba(26,20,18,0.35);
+    margin-top: 6px;
+  }
+  .script-hindi {
+    font-family: 'Rozha One', serif;
+    font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+    color: var(--ink);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+  .script-urdu {
+    font-family: 'Noto Nastaliq Urdu', serif;
+    font-size: clamp(1.2rem, 4.2vw, 1.7rem);
+    color: var(--ink);
+    line-height: 1.65;
+    direction: rtl;
+  }
+  .script-star {
+    color: var(--crimson);
+    font-size: 1rem;
+    opacity: 0.9;
   }
   .logo-sub {
     font-family: 'IBM Plex Mono', monospace;
     font-weight: 700;
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
+    font-size: 0.76rem;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     background: var(--ink);
     color: var(--mustard);
     display: inline-block;
-    padding: 3px 10px;
-    border-radius: 6px;
+    padding: 5px 14px;
+    border-radius: 8px;
+    margin-bottom: 4px;
   }
   .tagline {
     font-weight: 700;
@@ -918,8 +956,12 @@
     return `
       <div class="welcome-wrap">
         <div class="logo-box">
-          <div class="logo-sub">1970s Bombay Daily</div>
           <div class="logo-title">TASKARI</div>
+          <div class="logo-scripts">
+            <span class="script-hindi">तस्करी</span>
+            <span class="script-star">✦</span>
+            <span class="script-urdu">تسکری</span>
+          </div>
         </div>
         <p class="tagline">Maal chhupa, Chaal sambhal aur rokda kamaa. Pakda gaya toh seedha tadipaar.</p>
         <div class="alias-form">
