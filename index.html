@@ -843,6 +843,16 @@
     color: var(--crimson);
     margin-bottom: 6px;
   }
+  .murdle-row-name { font-weight: 800; font-size: 0.76rem; color: var(--ink); }
+  .murdle-row-sub {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: #5b4942;
+    margin-top: 2px;
+    line-height: 1.25;
+  }
 </style>
 </head>
 <body>
@@ -1642,17 +1652,32 @@
     const tab = state.murdleTab || 'maal';
     let rows = [], cols = [];
     if (tab === 'maal') {
-      rows = MAAL_LIST.map(m => [m.id, m.name]);
+      rows = MAAL_LIST.map(base => {
+        const m = getMaalStats(base.id);
+        const exp = m.chaal < 99 ? `${m.chaal}C` : 'No Exp';
+        const sub = `₹${m.cost} cost · ₹${m.value} pay · ${m.heat}H · ${exp}`;
+        return [m.id, m.name, sub];
+      });
       cols = [['carry','Pack'], ['field','Fielding'], ['avoid','Avoid']];
     } else if (tab === 'dest') {
-      rows = DESTINATIONS.map(d => [d.id, d.name]);
+      rows = DESTINATIONS.map(d => {
+        const loc = d.water ? 'Water' : 'Inland';
+        const buys = d.buys.map(id => (MAAL_LIST.find(x => x.id === id) || {}).name || id).join(', ');
+        const hMod = d.heatMod === 0 ? '0H' : (d.heatMod > 0 ? `+${d.heatMod}H` : `${d.heatMod}H`);
+        const sub = `${loc} · Buys: ${buys} · ${hMod}`;
+        return [d.id, d.name, sub];
+      });
       cols = [['hot','Hot +20%'], ['safe','Safe'], ['skip','Skip']];
     } else {
-      rows = TRANSPORTS.map(t => [t.id, t.name]);
+      rows = TRANSPORTS.map(t => {
+        const lane = t.lane === 'road' ? 'Road' : 'Rail/Water';
+        const sub = `${lane} · ₹${t.cost} · ${t.chaal}C · ${t.heat}H${t.waterOnly ? ' · Water' : ''}`;
+        return [t.id, t.name, sub];
+      });
       cols = [['paresh','Paresh'], ['tawde','Tawde'], ['pick','Pick']];
     }
     const header = cols.map(([,lbl]) => `<th>${lbl}</th>`).join('');
-    const body = rows.map(([rid, rname]) => {
+    const body = rows.map(([rid, rname, rsub]) => {
       const cells = cols.map(([cid]) => {
         const key = `${tab}:${rid}:${cid}`;
         const val = state.murdle[key] || 0; // 0 empty, 1 ✓, 2 ✗
@@ -1660,7 +1685,7 @@
         const cls = val === 1 ? 'state-yes' : (val === 2 ? 'state-no' : '');
         return `<td class="murdle-cell ${cls}" onclick="window.TASKARI.cycleMurdle('${key}')">${sym}</td>`;
       }).join('');
-      return `<tr><td class="row-label">${rname}</td>${cells}</tr>`;
+      return `<tr><td class="row-label"><span class="murdle-row-name">${rname}</span><span class="murdle-row-sub">${rsub}</span></td>${cells}</tr>`;
     }).join('');
     return `
       <div class="panel panel-teal">
@@ -1671,7 +1696,7 @@
           <button class="tab ${tab==='trans'?'active':''}" onclick="window.TASKARI.setMurdleTab('trans')">👮 COPS / ROUTES</button>
         </div>
         <div class="murdle-wrap">
-          <table class="murdle-table"><thead><tr><th>Item</th>${header}</tr></thead><tbody>${body}</tbody></table>
+          <table class="murdle-table"><thead><tr><th>Item &amp; Stats</th>${header}</tr></thead><tbody>${body}</tbody></table>
         </div>
       </div>
     `;
