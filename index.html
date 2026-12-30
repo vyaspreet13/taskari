@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Taskari</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:ital,wght@0,500;0,700;0,800;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --paper: #F4E9CD;
+      --paper-dark: #E5D4AE;
+      --cream: #FFF8E7;
+      --ink: #181410;
+      --teal: #1D7874;
+      --olive: #4E6E3A;
+      --green-pip: #2E9B5F;
+      --mustard: #E8A838;
+      --vermilion: #D64933;
+      --red-pip: #D64933;
+      --cobalt: #2B4C7E;
+      --shadow-sm: 3px 3px 0px #181410;
+      --shadow-md: 4px 4px 0px #181410;
+      --shadow-lg: 6px 6px 0px #181410;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(24, 20, 16, 0.11) 1.3px, transparent 1.3px),
+        radial-gradient(rgba(232, 168, 56, 0.25) 1.2px, transparent 1.2px);
+      background-size: 16px 16px, 32px 32px;
+      background-position: 0 0, 8px 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .font-display {
+      font-family: 'Bungee', cursive;
+      letter-spacing: 0.02em;
+    }
+
+    .ink-card {
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow-md);
+      background: var(--cream);
+      border-radius: 16px;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .ink-btn {
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
+      font-family: 'Bungee', cursive;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .ink-btn:hover:not(:disabled) { transform: translate(-2px, -2px) scale(1.02); box-shadow: 5px 5px 0px var(--ink); }
+    .ink-btn:active:not(:disabled) { transform: translate(2px, 2px) scale(0.97); box-shadow: 1px 1px 0px var(--ink); }
+    .ink-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+
+    /* =========================================================================
+       COLLECTIBLE TABLETOP PLAYING CARD STYLES
+       ========================================================================= */
+    .play-card {
+      position: relative;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px var(--ink);
+      padding: 6px;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .play-card-inner {
+      border: 2px dotted rgba(24, 20, 16, 0.35);
+      border-radius: 9px;
+      padding: 6px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background-image: radial-gradient(rgba(232, 168, 56, 0.16) 1.5px, transparent 1.5px);
+      background-size: 9px 9px;
+    }
+    .play-card:hover:not(:disabled) {
+      transform: translateY(-4px) rotate(-0.8deg);
+      box-shadow: 7px 7px 0px var(--ink);
+    }
+    .play-card.selected {
+      background: #FFF0B8;
+      box-shadow: 0 0 0 3px var(--mustard), 6px 6px 0px var(--ink);
+      transform: translateY(-3px) rotate(0.5deg);
+    }
+    .play-card:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+    .play-card-selected-stamp {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--vermilion);
+      color: var(--cream);
+      border: 2px solid var(--ink);
+      font-family: 'Bungee', cursive;
+      font-size: 8px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transform: rotate(6deg);
+      box-shadow: 2px 2px 0 var(--ink);
+      z-index: 4;
+    }
+    .art-window {
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      background: #F4E9CD;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 5px 0;
+      box-shadow: inset 0 2px 0 rgba(24,20,16,0.08);
+    }
+
+    /* Postcard / Ticket side notches for Destination & Transport cards */
+    .ticket-card {
+      position: relative;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 6px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .ticket-card::before, .ticket-card::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      transform: translateY(-50%);
+      z-index: 3;
+    }
+    .ticket-card::before { left: -7px; }
+    .ticket-card::after { right: -7px; }
+    .ticket-card:hover:not(:disabled) {
+      transform: translateY(-3px) rotate(0.6deg);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .ticket-card.selected {
+      background: #FFF0B8;
+      box-shadow: 0 0 0 3px var(--mustard), 6px 6px 0 var(--ink);
+    }
+    .ticket-card:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.45); }
+
+    /* Colored Chaal (Green) & Heat (Red) Pips */
+    .pip-row { display: inline-flex; align-items: center; gap: 3px; }
+    .pip {
+      width: 11px; height: 11px; border-radius: 9999px;
+      border: 2px solid #181410; display: inline-block;
+    }
+    .pip-dark-bg { border-color: #FFF8E7; }
+    .pip-chaal-on { background-color: var(--green-pip); }
+    .pip-chaal-off { background-color: transparent; opacity: 0.3; }
+    .pip-heat-on { background-color: var(--red-pip); }
+    .pip-heat-off { background-color: transparent; opacity: 0.3; }
+
+    /* Animations */
+    @keyframes hoseBob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
+    @keyframes hoseSquash { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.04, 0.96); } }
+    @keyframes hoseWave { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(9deg); } }
+    @keyframes stampSlam {
+      0% { transform: scale(2.2) rotate(-12deg); opacity: 0; }
+      65% { transform: scale(0.95) rotate(-3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+    }
+    @keyframes screenPop { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(214, 73, 51, 0.8), 4px 4px 0 #181410; }
+      50% { box-shadow: 0 0 0 7px rgba(214, 73, 51, 0), 4px 4px 0 #181410; }
+    }
+    @keyframes badgeGlow {
+      0%, 100% { filter: drop-shadow(0 0 0px rgba(232, 168, 56, 0)); }
+      50% { filter: drop-shadow(0 0 7px rgba(232, 168, 56, 0.8)); }
+    }
+    @keyframes toastPop { 0% { opacity: 0; transform: translateY(14px) scale(0.92); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(92vh) rotate(540deg) scale(0.6); opacity: 0; }
+    }
+
+    .anim-bob { animation: hoseBob 2.8s ease-in-out infinite; }
+    .anim-squash { transform-origin: bottom center; animation: hoseSquash 2.2s ease-in-out infinite; }
+    .anim-wave { transform-origin: 18% 55%; animation: hoseWave 1.9s ease-in-out infinite; }
+    .anim-stamp { animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-rec { animation: pulseRec 1.5s infinite; }
+    .anim-badge-glow { animation: badgeGlow 2.4s ease-in-out infinite; }
+    .screen-active { animation: screenPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .anim-toast { animation: toastPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .badge-locked { filter: grayscale(1) contrast(0.75) opacity(0.45); }
+
+    .confetti-piece {
+      position: fixed; width: 10px; height: 10px; border: 2px solid var(--ink);
+      pointer-events: none; z-index: 120; animation: confettiFall 1.8s ease-in forwards;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+  </style>
+</head>
+<body class="p-2 sm:p-3 md:p-4">
+
+  <!-- MINIMAL GLOBAL BAR (NO DUPLICATE TASKARI BANNER) -->
+  <div class="w-full max-w-6xl mx-auto flex items-center justify-between gap-2 mb-2 px-1">
+    <button id="global-adda-btn" class="ink-btn bg-[#E8A838] text-[#181410] px-3 py-1.5 text-[11px] hidden">
+      ⌂ THE ADDA
+    </button>
+    <div class="ml-auto">
+      <button id="sound-toggle" class="ink-btn bg-[#2B4C7E] text-[#FFF8E7] px-3 py-1.5 text-[11px]">
+        🔊 SFX: ON
+      </button>
+    </div>
+  </div>
+
+  <!-- MUNNA KHABRI "BACHKE CHHOTE!" DANGER TOAST -->
+  <div id="munna-toast" class="fixed bottom-3 right-3 z-40 hidden items-center gap-2.5 bg-[#181410] text-[#FFF8E7] border-[3px] border-[#E8A838] rounded-2xl p-2.5 pr-4 shadow-[5px_5px_0_#D64933] max-w-xs anim-toast">
+    <div id="munna-toast-svg" class="w-12 h-14 shrink-0"></div>
+    <div>
+      <div class="font-display text-xs text-[#E8A838]">BACHKE CHHOTE!</div>
+      <div id="munna-toast-msg" class="text-[11px] font-bold leading-snug"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 1: WELCOME (CLEAN LOGO, NO CHARACTERS, PERMANENT ALIAS LOCK)
+       ========================================================= -->
+  <main id="screen-welcome" class="screen active screen-active w-full max-w-3xl mx-auto my-auto">
+    <div class="ink-card bg-[#FFF8E7] p-5 sm:p-8 flex flex-col gap-4">
+      <div id="welcome-logo-slot" class="flex justify-center"></div>
+
+      <p class="text-center text-sm sm:text-base font-extrabold max-w-xl mx-auto leading-snug">
+        Maal chhupa, Chaal sambhal aur rokda kamaa. Pakda gaya toh seedha tadipaar.
+      </p>
+
+      <div class="bg-[#E8A838] border-[3px] border-[#181410] rounded-2xl p-4 shadow-[4px_4px_0_#181410] max-w-md mx-auto w-full">
+        <label for="player-name-input" class="block font-display text-xs sm:text-sm text-[#181410] mb-1.5 text-center">
+          NAAM KYA HAIN CHHOTE?
+        </label>
+        <input id="player-name-input" type="text" maxlength="20" placeholder="e.g., Shetty, Dolly, Raghu..." class="w-full bg-[#FFF8E7] border-[3px] border-[#181410] rounded-xl px-3.5 py-2.5 font-extrabold text-sm text-[#181410] outline-none focus:ring-2 focus:ring-[#1D7874]" />
+        <div id="locked-alias-badge" class="hidden bg-[#181410] text-[#E8A838] border-2 border-[#181410] rounded-xl px-3.5 py-2.5 text-center font-display text-sm">
+          🔒 <span id="locked-alias-text"></span>
+        </div>
+        <p id="name-lock-note" class="hidden text-[11px] font-extrabold text-[#181410] mt-1.5 text-center">
+          Permanently etched on the Khata.
+        </p>
+        <p id="name-error" class="hidden text-xs font-extrabold text-[#D64933] bg-[#FFF8E7] border-2 border-[#181410] rounded-lg px-2 py-1 mt-2 text-center">
+          Enter your alias first.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button id="btn-start-tutorial" class="ink-btn bg-[#D64933] text-[#FFF8E7] px-5 py-3 text-xs sm:text-sm">
+          ★ DHANDE KA TRAINING
+        </button>
+        <button id="btn-skip-adda" class="ink-btn bg-[#1D7874] text-[#FFF8E7] px-5 py-3 text-xs sm:text-sm">
+          THE ADDA →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SCREEN 2: THE ADDA (HUB)
+       ========================================================= -->
+  <main id="screen-adda" class="screen w-full max-w-5xl mx-auto my-auto">
+    <div class="ink-card bg-[#FFF8E7] p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#181410] pb-3 mb-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl leading-none">THE ADDA</h2>
+          <p class="text-[11px] font-extrabold text-[#2B4C7E] uppercase mt-1" id="adda-today-date"></p>
+        </div>
+        <button data-nav="sikke" class="nav-card ink-btn bg-[#181410] text-[#E8A838] px-3.5 py-2 text-xs">
+          🪙 <span id="adda-sikke-count">0</span>/8 SIKKE
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <button id="hub-daily-btn" class="sm:col-span-2 lg:col-span-2 ink-card p-4 sm:p-5 bg-[#E8A838] text-left flex items-center justify-between gap-3 cursor-pointer hover:translate-y-[-2px]">
+          <div>
+            <span id="hub-daily-pill" class="inline-block font-display text-[10px] bg-[#D64933] text-[#FFF8E7] border-2 border-[#181410] px-2.5 py-0.5 rounded-full mb-2">
+              3 / 3 TRIES LEFT
+            </span>
+            <h3 id="hub-daily-title" class="font-display text-2xl sm:text-3xl leading-tight">AAJ KA DHANDA</h3>
+            <p class="text-xs sm:text-sm font-bold mt-1">Today's run.</p>
+          </div>
+          <div class="w-20 h-24 sm:w-24 sm:h-28 shrink-0 anim-bob hidden sm:block" id="adda-naaji-mini"></div>
+        </button>
+
+        <button data-nav="tutorial" class="nav-card ink-card bg-[#1D7874] text-[#FFF8E7] p-4 text-left flex flex-col justify-between cursor-pointer hover:translate-y-[-2px]">
+          <div>
+            <h3 class="font-display text-xl leading-tight">DHANDE KA TRAINING</h3>
+            <p class="text-xs font-bold opacity-95 mt-1">Learn the ropes.</p>
+          </div>
+          <div class="mt-3 font-display text-xs text-[#E8A838]">ENTER →</div>
+        </button>
+
+        <button data-nav="sikke" class="nav-card ink-card bg-[#2B4C7E] text-[#FFF8E7] p-4 text-left flex flex-col justify-between cursor-pointer hover:translate-y-[-2px]">
+          <div>
+            <h3 class="font-display text-xl leading-tight">SIKKE</h3>
+            <p class="text-xs font-bold opacity-95 mt-1">The 8 badges.</p>
+          </div>
+          <div class="mt-3 font-display text-xs text-[#E8A838]" id="adda-sikke-label">0 / 8 →</div>
+        </button>
+
+        <button data-nav="kitaab" class="nav-card ink-card bg-[#FFF8E7] p-4 text-left flex flex-col justify-between cursor-pointer hover:translate-y-[-2px]">
+          <div>
+            <h3 class="font-display text-xl leading-tight">KITAAB</h3>
+            <p class="text-xs font-bold text-[#181410]/80 mt-1">Your record.</p>
+          </div>
+          <div class="mt-3 font-display text-xs text-[#D64933]" id="adda-runs-label">0 RUNS →</div>
+        </button>
+
+        <button data-nav="khata" class="nav-card ink-card bg-[#FFF8E7] p-4 text-left flex flex-col justify-between cursor-pointer hover:translate-y-[-2px]">
+          <div>
+            <h3 class="font-display text-xl leading-tight">KHATA</h3>
+            <p class="text-xs font-bold text-[#181410]/80 mt-1">Who's on top.</p>
+          </div>
+          <div class="mt-3 font-display text-xs text-[#1D7874]">OPEN →</div>
+        </button>
+
+        <button data-nav="glossary" class="nav-card sm:col-span-2 lg:col-span-3 ink-card bg-[#FFF8E7] p-3.5 text-left flex items-center justify-between gap-3 cursor-pointer hover:translate-y-[-2px]">
+          <div>
+            <span class="font-display text-base sm:text-lg">BOLI</span>
+            <span class="text-xs font-bold text-[#181410]/75 ml-2">Street talk.</span>
+          </div>
+          <span class="font-display text-xs text-[#D64933] shrink-0">OPEN →</span>
+        </button>
+      </div>
+
+      <div id="adda-locked-banner" class="hidden mt-4 bg-[#181410] text-[#FFF8E7] border-[3px] border-[#181410] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="font-display text-xs sm:text-sm text-[#E8A838]">Aaj Ka Dhanda Complete — Kal Wapas Aana</div>
+        <button id="btn-view-today-result" class="ink-btn bg-[#D64933] text-[#FFF8E7] px-4 py-1.5 text-xs">
+          VIEW RESULT
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SCREEN 3: GAME ENGINE (USED FOR BOTH AAJ KA KHEL & MIRROR TUTORIAL)
+       ========================================================= -->
+  <main id="screen-game" class="screen w-full max-w-6xl mx-auto">
+    <div class="flex flex-col gap-2.5">
+      <!-- Header -->
+      <header class="ink-card px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 bg-[#FFF8E7]">
+        <div>
+          <h1 id="game-title" class="font-display text-lg sm:text-xl leading-none">AAJ KA DHANDA</h1>
+          <p id="game-subtitle" class="text-[11px] font-extrabold uppercase text-[#D64933] mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="game-tries-pill" class="text-[10px] font-display bg-[#D64933] text-[#FFF8E7] px-2.5 py-1 rounded-full border-2 border-[#181410]">TRY 1 OF 3</span>
+          <span id="game-target-pill" class="text-[10px] font-display bg-[#2B4C7E] text-[#FFF8E7] px-2.5 py-1 rounded-full border-2 border-[#181410]">TARGET: ₹28,000</span>
+          <span id="game-crackdown-pill" class="text-[10px] font-display bg-[#181410] text-[#E8A838] px-2.5 py-1 rounded-full border-2 border-[#181410]">SEIZE: GHODA</span>
+        </div>
+      </header>
+
+      <!-- Munna Khabri's Tips Strip -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-stretch">
+        <div class="lg:col-span-2 ink-card bg-[#1D7874] text-[#FFF8E7] p-2 flex flex-row lg:flex-col items-center justify-center gap-2">
+          <div class="w-11 h-13 lg:w-14 lg:h-16 shrink-0 anim-bob" id="game-munna-slot"></div>
+          <div class="text-center">
+            <div class="font-display text-[10px] text-[#E8A838]">MUNNA KHABRI</div>
+            <div class="text-[9px] font-bold opacity-90">Informant Tips</div>
+          </div>
+        </div>
+        <div id="game-tips-grid" class="lg:col-span-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+      </section>
+
+      <!-- Post-Mortem Tip Banner -->
+      <div id="game-intel-banner" class="hidden ink-card bg-[#181410] text-[#FFF8E7] p-2.5 text-xs font-bold">
+        <span class="text-[#E8A838] font-display mr-1">POST-MORTEM TIP:</span>
+        <span id="game-intel-text"></span>
+      </div>
+
+      <!-- Live Status Bar (Green Chaal Pips & Red Heat Pips) -->
+      <section class="ink-card px-3 sm:px-4 py-2 bg-[#181410] text-[#F4E9CD] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3 sm:gap-5 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[#E8A838] font-display">ROKDA</span>
+            <span id="stat-cash" class="font-display text-sm sm:text-base text-[#FFF8E7]">₹9,500</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[#2E9B5F] font-display">CHAAL</span>
+            <span id="stat-chaal" class="pip-row"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[#D64933] font-display">HEAT</span>
+            <span id="stat-heat" class="pip-row"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[#E8A838] font-display">AT</span>
+            <span id="stat-loc" class="font-display text-xs text-[#FFF8E7]">Ballard Pier</span>
+          </div>
+        </div>
+        <div id="phase-pill" class="text-[10px] font-display uppercase px-2.5 py-1 rounded-full bg-[#1D7874] text-[#FFF8E7] border-2 border-[#F4E9CD]">
+          PEHLA PADAAV: LOADOUT
+        </div>
+      </section>
+
+      <!-- Cop Patrol Status Bar -->
+      <div id="cop-patrol-bar" class="ink-card bg-[#F4E9CD] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 font-bold">
+          <span class="font-display text-[10px] bg-[#D64933] text-[#FFF8E7] px-2 py-0.5 rounded border border-[#181410]">PARESH PANDU</span>
+          <span id="patrol-paresh-label">Patrolling: Roadways</span>
+        </div>
+        <div class="flex items-center gap-2 font-bold">
+          <span class="font-display text-[10px] bg-[#E8A838] text-[#181410] px-2 py-0.5 rounded border border-[#181410]">THULLA TAWDE</span>
+          <span id="patrol-tawde-label">Patrolling: Water / Rail</span>
+        </div>
+      </div>
+
+      <!-- PHASE 1: LOADOUT (3 MAAL SLOTS + STARTING SHAANPATI CARDS) -->
+      <section id="phase-loadout" class="flex flex-col gap-3">
+        <div class="ink-card p-3 bg-[#FFF8E7]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <h3 class="font-display text-xs sm:text-sm">1. Pack Maal (Max 3 Cards)</h3>
+              <p class="text-[10px] font-bold text-[#181410]/75">Balance high-payout anchors, Pehla Padaav flips, and decoy cover.</p>
+            </div>
+            <span id="cargo-count-pill" class="text-xs font-display px-2.5 py-1 rounded-full border-2 border-[#181410] bg-[#E8A838]">0 / 3</span>
+          </div>
+          <div id="maal-card-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+        </div>
+
+        <div class="ink-card p-3 bg-[#FFF8E7]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <h3 class="font-display text-xs sm:text-sm text-[#2B4C7E]">2. Starting Shaanpati Cards (Paid Upfront)</h3>
+              <p class="text-[10px] font-bold text-[#181410]/75">Different Shaanpati cards unlock at each Pehla Padaav stop.</p>
+            </div>
+            <button id="btn-to-routes" class="ink-btn bg-[#D64933] text-[#FFF8E7] px-5 py-2 text-xs">
+              PEHLA PADAAV ROUTES →
+            </button>
+          </div>
+          <div id="shaanpati-start-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- PHASE 2: ROUTE SELECTION (DESTINATION CARDS + TRANSPORT PASS CARDS) -->
+      <section id="phase-routes" class="hidden flex flex-col gap-3">
+        <div id="cop-rotation-alert" class="hidden ink-card bg-[#D64933] text-[#FFF8E7] p-2.5 text-center font-display text-xs sm:text-sm anim-stamp">
+          🚨 COP ROTATION! Paresh &amp; Tawde just swapped transport lanes for Dusra Padaav!
+        </div>
+
+        <!-- Post-Pehla Padaav Status Panel + Stop 1 Market -->
+        <div id="stop1-market-panel" class="hidden ink-card bg-[#FFF0B8] p-3 border-[3px] border-[#181410]">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#181410]/25 pb-2 mb-2.5">
+            <div>
+              <div class="font-display text-xs text-[#D64933]" id="stop1-panel-title">PEHLA PADAAV COMPLETE</div>
+              <div class="text-xs font-bold" id="stop1-panel-desc"></div>
+            </div>
+            <div class="flex items-center gap-3 bg-[#FFF8E7] border-2 border-[#181410] rounded-xl px-3 py-1.5">
+              <span class="inline-flex items-center gap-1"><span class="font-display text-[10px] text-[#2E9B5F]">CHAAL</span><span id="stop1-chaal-pips" class="pip-row"></span></span>
+              <span class="inline-flex items-center gap-1"><span class="font-display text-[10px] text-[#D64933]">HEAT</span><span id="stop1-heat-pips" class="pip-row"></span></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div>
+              <h4 class="font-display text-[11px] text-[#1D7874] mb-1.5">SELL MAAL TO LOCAL BUYER (DROP HEAT &amp; FUND LEG 2)</h4>
+              <div id="stop1-sell-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+            </div>
+            <div>
+              <h4 class="font-display text-[11px] text-[#2B4C7E] mb-1.5">STOP-SPECIFIC SHAANPATI MARKET</h4>
+              <div id="stop1-shaan-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Destination Cards -->
+        <div class="ink-card p-3 bg-[#FFF8E7]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h3 id="dest-section-title" class="font-display text-xs sm:text-sm">PICK PEHLA PADAAV DESTINATION</h3>
+            <button id="btn-back-loadout" class="ink-btn bg-[#F4E9CD] text-[#181410] px-3 py-1 text-[10px]">
+              ← LOADOUT
+            </button>
+          </div>
+          <div id="destination-card-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        </div>
+
+        <!-- Transport Mode Cards -->
+        <div class="ink-card p-3 bg-[#FFF8E7]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h3 id="transport-section-title" class="font-display text-xs sm:text-sm text-[#2B4C7E]">SELECT A DESTINATION CARD ABOVE</h3>
+            <button id="btn-confirm-leg" disabled class="ink-btn bg-[#D64933] text-[#FFF8E7] px-5 py-2 text-xs">
+              CONFIRM TRAVEL →
+            </button>
+          </div>
+          <div id="transport-card-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SCREEN 4: SIKKE (8 BADGES, CRYPTIC TAGS)
+       ========================================================= -->
+  <main id="screen-sikke" class="screen w-full max-w-5xl mx-auto">
+    <div class="ink-card bg-[#FFF8E7] p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#181410] pb-3 mb-4">
+        <h2 class="font-display text-xl sm:text-3xl leading-none">SIKKE</h2>
+        <span id="sikke-progress-pill" class="font-display text-xs bg-[#181410] text-[#E8A838] px-3 py-1 rounded-full">0 / 8</span>
+      </div>
+      <div id="sikke-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SCREEN 5: KITAAB (HISTORY)
+       ========================================================= -->
+  <main id="screen-kitaab" class="screen w-full max-w-4xl mx-auto">
+    <div class="ink-card bg-[#FFF8E7] p-4 sm:p-6">
+      <div class="border-b-[3px] border-[#181410] pb-3 mb-4">
+        <h2 class="font-display text-xl sm:text-3xl leading-none">KITAAB</h2>
+        <p class="text-xs font-bold text-[#181410]/70 mt-1">Your record.</p>
+      </div>
+      <div id="kitaab-list" class="space-y-2.5"></div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SCREEN 6: KHATA (LEADERBOARD)
+       ========================================================= -->
+  <main id="screen-khata" class="screen w-full max-w-4xl mx-auto">
+    <div class="ink-card bg-[#FFF8E7] p-4 sm:p-6">
+      <div class="border-b-[3px] border-[#181410] pb-3 mb-4">
+        <h2 class="font-display text-xl sm:text-3xl leading-none">KHATA</h2>
+        <p class="text-xs font-bold text-[#181410]/70 mt-1">Who's on top.</p>
+      </div>
+      <div id="khata-list" class="space-y-2.5"></div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SCREEN 7: BOLI (GLOSSARY)
+       ========================================================= -->
+  <main id="screen-glossary" class="screen w-full max-w-4xl mx-auto">
+    <div class="ink-card bg-[#FFF8E7] p-4 sm:p-6">
+      <div class="border-b-[3px] border-[#181410] pb-3 mb-4">
+        <h2 class="font-display text-xl sm:text-3xl leading-none">BOLI</h2>
+        <p class="text-xs font-bold text-[#181410]/70 mt-1">Street talk.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#1D7874]">PEHLA PADAAV</span> — <span class="font-bold">First leg out of Ballard Pier.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#2B4C7E]">DUSRA PADAAV</span> — <span class="font-bold">Final push to Crawford Market.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#2E9B5F]">CHAAL</span> — <span class="font-bold">Green pips. Every move burns time.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#D64933]">HEAT</span> — <span class="font-bold">Red pips. Eyes on your back.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#E8A838]">KHARCHA-PAANI</span> — <span class="font-bold">Grease for the palm.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#2B4C7E]">SHAANPATI</span> — <span class="font-bold">Paid tricks up your sleeve.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#D64933]">NAKABANDI PUCHHTAACH</span> — <span class="font-bold">Roadblock grilling. Bluff Paresh, grease Tawde, or lose your maal.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#181410]">SIKKE</span> — <span class="font-bold">Eight marks of the trade.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#1D7874]">MAAL</span> — <span class="font-bold">What's in the bag.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#E8A838]">ROKDA</span> — <span class="font-bold">Cash that talks.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#D64933]">TADIPAAR</span> — <span class="font-bold">Thrown out of town.</span></div>
+        <div class="ink-card p-3 bg-[#F4E9CD]"><span class="font-display text-[#1D7874]">SHABAASH CHHOTE</span> — <span class="font-bold">Clean delivery. Naaji smiles.</span></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       MODAL: NAKABANDI PUCHHTAACH (2-ROUND BLUFF SHOWDOWN)
+       ========================================================= -->
+  <div id="bluff-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-[#181410]/80 backdrop-blur-[2px]">
+    <div class="ink-card screen-active w-full max-w-lg bg-[#FFF8E7] p-4 text-center">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="bluff-mode-pill" class="font-display text-[10px] px-2.5 py-1 rounded-full bg-[#D64933] text-[#FFF8E7] border-2 border-[#181410]">
+          NAKABANDI PUCHHTAACH • R1/2
+        </span>
+        <span class="font-display text-xs bg-[#181410] text-[#E8A838] px-3 py-1 rounded-full">
+          SUSPICION: <span id="bluff-suspicion">2</span>/4
+        </span>
+      </div>
+
+      <div class="flex items-end justify-center gap-4 my-2 bg-[#F4E9CD] border-[2.5px] border-[#181410] rounded-xl p-2">
+        <div class="w-18 h-22 sm:w-22 sm:h-26 anim-bob" id="bluff-player-slot"></div>
+        <div class="font-display text-base text-[#D64933] pb-7">VS</div>
+        <div class="w-18 h-22 sm:w-22 sm:h-26 anim-squash" id="bluff-cop-slot"></div>
+      </div>
+
+      <h2 id="bluff-title" class="font-display text-base sm:text-lg"></h2>
+      <p id="bluff-cop-line" class="text-xs font-bold text-[#181410]/85 mb-2.5"></p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
+        <button type="button" data-card="kharcha" class="bluff-card-btn play-card bg-[#E8A838]">
+          <div class="play-card-inner"><div class="font-display text-xs" id="bluff-kharcha-label">KHARCHA-PAANI</div><div class="text-[10px] font-bold" id="bluff-kharcha-sub">Dynamic cash bribe scaled to your bag.</div></div>
+        </button>
+        <button type="button" data-card="decoy" class="bluff-card-btn play-card bg-[#1D7874] text-[#FFF8E7]">
+          <div class="play-card-inner"><div class="font-display text-xs">DECOY SACRIFICE</div><div class="text-[10px] font-bold">Toss decoy cover (-1 Suspicion).</div></div>
+        </button>
+        <button type="button" data-card="charm" class="bluff-card-btn play-card bg-[#2B4C7E] text-[#FFF8E7]">
+          <div class="play-card-inner"><div class="font-display text-xs">COVER STORY</div><div class="text-[10px] font-bold">Works on Paresh (-1). Weak on Tawde (+1).</div></div>
+        </button>
+        <button type="button" data-card="hidden" class="bluff-card-btn play-card bg-[#D64933] text-[#FFF8E7]">
+          <div class="play-card-inner"><div class="font-display text-xs">FALSE BOTTOM</div><div class="text-[10px] font-bold">Gamble: -2 or +1 Suspicion.</div></div>
+        </button>
+      </div>
+      <div id="bluff-log" class="mt-2 text-xs font-extrabold text-[#2B4C7E] min-h-[16px]"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: END OF RUN (SHABAASH CHHOTE / TADIPAAR)
+       ========================================================= -->
+  <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-[#181410]/80 backdrop-blur-[2px]">
+    <div class="ink-card screen-active w-full max-w-md bg-[#FFF8E7] p-5 text-center">
+      <div id="result-stamp" class="anim-stamp inline-block border-[4px] border-[#181410] rounded-xl px-5 py-1.5 font-display text-xl sm:text-2xl uppercase mb-2 shadow-[5px_5px_0_#181410]"></div>
+      <div id="result-scene" class="flex items-end justify-center gap-3 my-2 bg-[#F4E9CD] border-[2.5px] border-[#181410] rounded-xl p-2 min-h-[112px]"></div>
+      <h2 id="result-subtitle" class="font-display text-xs sm:text-sm text-[#2B4C7E] mb-2"></h2>
+      <div id="result-player" class="text-xs font-extrabold text-[#181410] mb-2"></div>
+      <div id="result-badges-row" class="flex flex-wrap items-center justify-center gap-2 my-2"></div>
+      <div id="result-breakdown" class="bg-[#F4E9CD] border-[2.5px] border-[#181410] rounded-xl p-3 text-left text-xs font-bold space-y-1 mb-3 max-h-40 overflow-y-auto"></div>
+      <div id="share-wrap" class="hidden mb-2.5">
+        <button id="btn-copy-share" class="ink-btn bg-[#E8A838] text-[#181410] px-4 py-2 text-xs w-full">
+          📋 COPY SHARE GRID
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-result-sikke" class="ink-btn bg-[#2B4C7E] text-[#FFF8E7] py-2 text-xs">🪙 SIKKE</button>
+        <button id="btn-result-home" class="ink-btn bg-[#1D7874] text-[#FFF8E7] py-2 text-xs">⌂ THE ADDA</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // LOGO & FULL-BODY RUBBER-HOSE SVG CHARACTERS
+    // =========================================================================
+    function makeTaskariLogo() {
+      return `
+        <svg viewBox="0 0 420 120" class="w-full max-w-[350px] h-auto overflow-visible">
+          <rect x="14" y="16" width="394" height="90" rx="20" fill="#181410"/>
+          <rect x="8" y="8" width="394" height="90" rx="20" fill="#E8A838" stroke="#181410" stroke-width="5"/>
+          <rect x="18" y="18" width="374" height="70" rx="13" fill="#FFF8E7" stroke="#181410" stroke-width="3" stroke-dasharray="7 5"/>
+          <circle cx="46" cy="53" r="13" fill="#D64933" stroke="#181410" stroke-width="3"/>
+          <text x="46" y="59" text-anchor="middle" font-size="13" fill="#FFF8E7">★</text>
+          <circle cx="364" cy="53" r="13" fill="#1D7874" stroke="#181410" stroke-width="3"/>
+          <text x="364" y="59" text-anchor="middle" font-size="13" fill="#FFF8E7">★</text>
+          <text x="205" y="69" text-anchor="middle" font-family="Bungee, cursive" font-size="50" fill="#181410" letter-spacing="3">TASKARI</text>
+        </svg>`;
+    }
+
+    const CHAR_SVGS = {
+      naaji: `<svg viewBox="0 0 180 230" class="w-full h-full overflow-visible"><ellipse cx="90" cy="218" rx="46" ry="8" fill="rgba(24,20,16,0.2)"/><path d="M74 162 L64 212 M106 162 L116 212" stroke="#181410" stroke-width="11" stroke-linecap="round"/><g class="anim-wave"><path d="M58 108 C28 96, 22 68, 30 50" fill="none" stroke="#181410" stroke-width="10" stroke-linecap="round"/><circle cx="30" cy="48" r="8" fill="#FFF8E7" stroke="#181410" stroke-width="3"/></g><path d="M54 96 Q90 88 126 96 L122 168 Q90 174 58 168 Z" fill="#FFF8E7" stroke="#181410" stroke-width="4"/><polygon points="78,94 90,126 102,94" fill="#181410"/><polygon points="86,96 94,96 92,132 88,132" fill="#D64933"/><ellipse cx="90" cy="60" rx="30" ry="32" fill="#E6B896" stroke="#181410" stroke-width="4"/><path d="M60 56 Q62 24 92 24 Q120 24 120 56 Q106 38 90 40 Q74 38 60 56 Z" fill="#181410"/><rect x="65" y="51" width="22" height="14" rx="5" fill="#181410"/><rect x="93" y="51" width="22" height="14" rx="5" fill="#181410"/><line x1="87" y1="56" x2="93" y2="56" stroke="#181410" stroke-width="3.5"/><path d="M74 73 Q90 86 108 71" fill="#FFF8E7" stroke="#181410" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      tawde: `<svg viewBox="0 0 180 230" class="w-full h-full overflow-visible"><ellipse cx="90" cy="218" rx="46" ry="8" fill="rgba(24,20,16,0.2)"/><path d="M74 166 L68 212 M106 166 L112 212" stroke="#181410" stroke-width="11" stroke-linecap="round"/><path d="M54 96 Q90 88 126 96 L122 170 Q90 176 58 170 Z" fill="#C9A86A" stroke="#181410" stroke-width="4"/><rect x="57" y="142" width="66" height="10" fill="#181410"/><rect x="82" y="140" width="16" height="14" rx="2" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><ellipse cx="90" cy="64" rx="29" ry="30" fill="#DFAA86" stroke="#181410" stroke-width="4"/><path d="M58 46 L122 46 L112 20 L68 20 Z" fill="#C9A86A" stroke="#181410" stroke-width="4"/><rect x="54" y="42" width="72" height="9" rx="4" fill="#181410"/><ellipse cx="77" cy="62" rx="6" ry="7.5" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><circle cx="77" cy="62" r="3" fill="#181410"/><ellipse cx="103" cy="62" rx="6" ry="7.5" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><circle cx="103" cy="62" r="3" fill="#181410"/><path d="M56 72 Q68 88 90 74 Q112 88 124 72 Q114 68 104 74 Q90 66 76 74 Q66 68 56 72 Z" fill="#181410"/></svg>`,
+      paresh: `<svg viewBox="0 0 180 230" class="w-full h-full overflow-visible"><ellipse cx="90" cy="218" rx="46" ry="8" fill="rgba(24,20,16,0.2)"/><path d="M74 166 L68 212 M106 166 L112 212" stroke="#181410" stroke-width="11" stroke-linecap="round"/><path d="M54 96 Q90 88 126 96 L122 170 Q90 176 58 170 Z" fill="#1D7874" stroke="#181410" stroke-width="4"/><rect x="57" y="142" width="66" height="10" fill="#181410"/><polygon points="90,104 94,114 104,114 96,120 99,130 90,124 81,130 84,120 76,114 86,114" fill="#E8A838" stroke="#181410" stroke-width="2"/><ellipse cx="90" cy="64" rx="28" ry="29" fill="#E6B896" stroke="#181410" stroke-width="4"/><path d="M56 44 L124 44 L114 20 L66 20 Z" fill="#1D7874" stroke="#181410" stroke-width="4"/><rect x="52" y="42" width="76" height="9" rx="4" fill="#181410"/><circle cx="77" cy="63" r="8" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><circle cx="103" cy="63" r="8" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><circle cx="77" cy="63" r="3" fill="#181410"/><circle cx="103" cy="63" r="3" fill="#181410"/><line x1="78" y1="80" x2="102" y2="80" stroke="#181410" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      munna: `<svg viewBox="0 0 180 230" class="w-full h-full overflow-visible"><ellipse cx="90" cy="218" rx="46" ry="8" fill="rgba(24,20,16,0.2)"/><path d="M76 172 L72 212 M104 172 L108 212" stroke="#181410" stroke-width="10" stroke-linecap="round"/><path d="M48 96 Q90 86 132 96 L138 176 Q90 184 42 176 Z" fill="#E8A838" stroke="#181410" stroke-width="4"/><rect x="44" y="108" width="92" height="50" rx="4" fill="#FFF8E7" stroke="#181410" stroke-width="3.5" transform="rotate(-3 90 135)"/><text x="90" y="130" text-anchor="middle" font-family="Bungee, cursive" font-size="11" fill="#181410" transform="rotate(-3 90 135)">KHABAR</text><ellipse cx="90" cy="68" rx="27" ry="27" fill="#E6B896" stroke="#181410" stroke-width="4"/><path d="M64 48 L74 22 Q90 18 106 22 L116 48 Z" fill="#2B4C7E" stroke="#181410" stroke-width="3.5"/><rect x="52" y="45" width="76" height="8" rx="4" fill="#181410"/><ellipse cx="77" cy="68" rx="6" ry="7" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><circle cx="80" cy="68" r="2.8" fill="#181410"/><ellipse cx="103" cy="68" rx="6" ry="7" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><circle cx="106" cy="68" r="2.8" fill="#181410"/></svg>`
+    };
+
+    // =========================================================================
+    // CUSTOM INLINE SVG ARTWORK FOR ALL PLAYING CARDS (NO PLAIN EMOJIS)
+    // =========================================================================
+    const MAAL_SVGS = {
+      gold: `<svg viewBox="0 0 80 56" class="w-full h-12"><polygon points="10,44 20,28 50,28 40,44" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><polygon points="20,28 50,28 60,44 40,44" fill="#C98A22" stroke="#181410" stroke-width="2.5"/><polygon points="22,28 32,12 58,12 48,28" fill="#FFD166" stroke="#181410" stroke-width="2.5"/><polygon points="48,28 58,12 68,28 58,44" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><path d="M18 12 L21 17 L26 17 L22 20 L23 25 L18 22 L13 25 L14 20 L10 17 L15 17 Z" fill="#FFF8E7" stroke="#181410" stroke-width="1.5"/></svg>`,
+      ghoda: `<svg viewBox="0 0 80 56" class="w-full h-12"><rect x="14" y="18" width="44" height="11" rx="2" fill="#2B4C7E" stroke="#181410" stroke-width="2.5"/><rect x="56" y="20" width="12" height="6" rx="1" fill="#181410"/><circle cx="34" cy="24" r="6" fill="#E8A838" stroke="#181410" stroke-width="2"/><path d="M22 29 L18 46 L28 46 L34 29 Z" fill="#8C5230" stroke="#181410" stroke-width="2.5"/><path d="M36 29 L41 37 L46 37 L46 29" fill="none" stroke="#181410" stroke-width="2.5"/></svg>`,
+      saffron: `<svg viewBox="0 0 80 56" class="w-full h-12"><rect x="20" y="16" width="40" height="30" rx="5" fill="#D64933" stroke="#181410" stroke-width="2.5"/><rect x="18" y="10" width="44" height="8" rx="3" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><circle cx="40" cy="31" r="9" fill="#FFF8E7" stroke="#181410" stroke-width="2"/><path d="M34 33 Q38 23 41 34 M40 34 Q44 22 46 33 M36 27 Q40 36 44 27" stroke="#D64933" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+      watch: `<svg viewBox="0 0 80 56" class="w-full h-12"><rect x="33" y="4" width="14" height="14" rx="2" fill="#2B4C7E" stroke="#181410" stroke-width="2"/><rect x="33" y="38" width="14" height="14" rx="2" fill="#2B4C7E" stroke="#181410" stroke-width="2"/><circle cx="40" cy="28" r="14" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><circle cx="40" cy="28" r="10" fill="#FFF8E7" stroke="#181410" stroke-width="2"/><line x1="40" y1="28" x2="40" y2="21" stroke="#181410" stroke-width="2.2" stroke-linecap="round"/><line x1="40" y1="28" x2="46" y2="28" stroke="#D64933" stroke-width="2.2" stroke-linecap="round"/><circle cx="40" cy="28" r="2" fill="#181410"/></svg>`,
+      attar: `<svg viewBox="0 0 80 56" class="w-full h-12"><polygon points="40,12 58,34 40,48 22,34" fill="#1D7874" stroke="#181410" stroke-width="2.5"/><polygon points="40,16 50,34 40,44 30,34" fill="#77BFB9" opacity="0.7"/><rect x="35" y="6" width="10" height="8" rx="2" fill="#E8A838" stroke="#181410" stroke-width="2"/><circle cx="40" cy="5" r="3" fill="#FFF8E7" stroke="#181410" stroke-width="1.8"/></svg>`,
+      tapes: `<svg viewBox="0 0 80 56" class="w-full h-12"><circle cx="40" cy="28" r="20" fill="#181410" stroke="#181410" stroke-width="2"/><circle cx="40" cy="28" r="16" fill="#4E6E3A" stroke="#181410" stroke-width="2"/><circle cx="40" cy="28" r="5" fill="#FFF8E7" stroke="#181410" stroke-width="2"/><circle cx="40" cy="18" r="3.5" fill="#F4E9CD"/><circle cx="40" cy="38" r="3.5" fill="#F4E9CD"/><circle cx="30" cy="28" r="3.5" fill="#F4E9CD"/><circle cx="50" cy="28" r="3.5" fill="#F4E9CD"/></svg>`,
+      dabba: `<svg viewBox="0 0 80 56" class="w-full h-12"><ellipse cx="40" cy="38" rx="24" ry="10" fill="#BFC7C4" stroke="#181410" stroke-width="2.5"/><rect x="16" y="20" width="48" height="18" fill="#D9E0DD" stroke="#181410" stroke-width="2.5"/><ellipse cx="40" cy="20" rx="24" ry="10" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><circle cx="40" cy="20" r="6" fill="#E8A838" stroke="#181410" stroke-width="1.8"/><circle cx="29" cy="18" r="4" fill="#D64933" stroke="#181410" stroke-width="1.6"/><circle cx="51" cy="18" r="4" fill="#4E6E3A" stroke="#181410" stroke-width="1.6"/></svg>`
+    };
+
+    const SHAAN_SVGS = {
+      bribe: `<svg viewBox="0 0 60 44" class="w-12 h-9"><rect x="6" y="10" width="48" height="26" rx="4" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><circle cx="30" cy="23" r="8" fill="#FFF8E7" stroke="#181410" stroke-width="2"/><text x="30" y="27" text-anchor="middle" font-family="Bungee, cursive" font-size="10" fill="#181410">₹</text></svg>`,
+      manifest: `<svg viewBox="0 0 60 44" class="w-12 h-9"><rect x="12" y="4" width="36" height="36" rx="3" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><line x1="18" y1="13" x2="42" y2="13" stroke="#181410" stroke-width="2.5"/><line x1="18" y1="21" x2="38" y2="21" stroke="#181410" stroke-width="2.5"/><circle cx="38" cy="30" r="7" fill="#D64933" stroke="#181410" stroke-width="1.8"/><text x="38" y="33" text-anchor="middle" font-size="8" fill="#FFF8E7">✓</text></svg>`,
+      decoy: `<svg viewBox="0 0 60 44" class="w-12 h-9"><rect x="12" y="14" width="36" height="24" rx="5" fill="#1D7874" stroke="#181410" stroke-width="2.5"/><path d="M22 14 C22 5, 38 5, 38 14" fill="none" stroke="#181410" stroke-width="3"/><line x1="12" y1="24" x2="48" y2="24" stroke="#E8A838" stroke-width="3"/></svg>`,
+      charm: `<svg viewBox="0 0 60 44" class="w-12 h-9"><rect x="14" y="8" width="32" height="28" rx="4" fill="#B6DDD8" stroke="#181410" stroke-width="2.5"/><line x1="30" y1="12" x2="30" y2="32" stroke="#181410" stroke-width="2"/><line x1="20" y1="22" x2="40" y2="22" stroke="#181410" stroke-width="2"/></svg>`,
+      tipoff: `<svg viewBox="0 0 60 44" class="w-12 h-9"><circle cx="30" cy="22" r="14" fill="#D64933" stroke="#181410" stroke-width="2.5"/><text x="30" y="28" text-anchor="middle" font-family="Bungee, cursive" font-size="14" fill="#FFF8E7">!</text></svg>`,
+      disguise: `<svg viewBox="0 0 60 44" class="w-12 h-9"><ellipse cx="30" cy="26" rx="18" ry="10" fill="#181410"/><rect x="14" y="12" width="32" height="10" rx="4" fill="#2B4C7E" stroke="#181410" stroke-width="2.5"/></svg>`
+    };
+
+    const DEST_SVGS = {
+      sassoon: `<svg viewBox="0 0 70 42" class="w-full h-9"><path d="M8 32 Q20 26 32 32 T56 32" fill="none" stroke="#1D7874" stroke-width="3"/><path d="M35 8 L35 28 M24 22 Q35 34 46 22" fill="none" stroke="#181410" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="9" r="3" fill="#E8A838" stroke="#181410" stroke-width="1.8"/></svg>`,
+      marine: `<svg viewBox="0 0 70 42" class="w-full h-9"><path d="M6 30 Q35 10 64 30" fill="none" stroke="#181410" stroke-width="3"/><circle cx="16" cy="24" r="3" fill="#E8A838"/><circle cx="28" cy="18" r="3" fill="#E8A838"/><circle cx="42" cy="18" r="3" fill="#E8A838"/><circle cx="54" cy="24" r="3" fill="#E8A838"/><path d="M6 35 Q20 30 34 35 T64 35" fill="none" stroke="#2B4C7E" stroke-width="2.5"/></svg>`,
+      chor: `<svg viewBox="0 0 70 42" class="w-full h-9"><polygon points="10,16 60,16 54,32 16,32" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><rect x="20" y="10" width="30" height="8" rx="2" fill="#D64933" stroke="#181410" stroke-width="2"/><circle cx="35" cy="24" r="4" fill="#181410"/></svg>`,
+      dadar: `<svg viewBox="0 0 70 42" class="w-full h-9"><rect x="12" y="12" width="46" height="20" rx="3" fill="#2B4C7E" stroke="#181410" stroke-width="2.5"/><rect x="18" y="16" width="12" height="8" fill="#FFF8E7" stroke="#181410" stroke-width="1.5"/><rect x="40" y="16" width="12" height="8" fill="#FFF8E7" stroke="#181410" stroke-width="1.5"/><line x1="6" y1="36" x2="64" y2="36" stroke="#181410" stroke-width="3"/></svg>`,
+      dharavi: `<svg viewBox="0 0 70 42" class="w-full h-9"><rect x="10" y="20" width="16" height="16" fill="#C98A22" stroke="#181410" stroke-width="2"/><rect x="26" y="12" width="18" height="24" fill="#D64933" stroke="#181410" stroke-width="2"/><rect x="44" y="18" width="16" height="18" fill="#4E6E3A" stroke="#181410" stroke-width="2"/></svg>`,
+      crawford: `<svg viewBox="0 0 70 42" class="w-full h-9"><polygon points="18,34 18,16 35,6 52,16 52,34" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><circle cx="35" cy="18" r="5" fill="#FFF8E7" stroke="#181410" stroke-width="2"/><rect x="30" y="26" width="10" height="8" fill="#181410"/></svg>`
+    };
+
+    const TRANS_SVGS = {
+      cab: `<svg viewBox="0 0 70 38" class="w-full h-8"><path d="M12 24 L18 12 L48 12 L56 24 Z" fill="#E8A838" stroke="#181410" stroke-width="2.5"/><rect x="8" y="22" width="54" height="10" rx="3" fill="#181410"/><circle cx="20" cy="32" r="4.5" fill="#FFF8E7" stroke="#181410" stroke-width="2"/><circle cx="50" cy="32" r="4.5" fill="#FFF8E7" stroke="#181410" stroke-width="2"/></svg>`,
+      bus: `<svg viewBox="0 0 70 38" class="w-full h-8"><rect x="10" y="8" width="50" height="22" rx="4" fill="#D64933" stroke="#181410" stroke-width="2.5"/><rect x="16" y="12" width="12" height="7" fill="#FFF8E7" stroke="#181410" stroke-width="1.5"/><rect x="32" y="12" width="12" height="7" fill="#FFF8E7" stroke="#181410" stroke-width="1.5"/><rect x="48" y="12" width="8" height="7" fill="#FFF8E7" stroke="#181410" stroke-width="1.5"/><circle cx="20" cy="31" r="4.5" fill="#181410"/><circle cx="50" cy="31" r="4.5" fill="#181410"/></svg>`,
+      local: `<svg viewBox="0 0 70 38" class="w-full h-8"><rect x="8" y="10" width="54" height="19" rx="3" fill="#2B4C7E" stroke="#181410" stroke-width="2.5"/><rect x="14" y="14" width="10" height="8" fill="#E8A838" stroke="#181410" stroke-width="1.5"/><rect x="29" y="14" width="12" height="8" fill="#E8A838" stroke="#181410" stroke-width="1.5"/><rect x="46" y="14" width="10" height="8" fill="#E8A838" stroke="#181410" stroke-width="1.5"/><line x1="4" y1="33" x2="66" y2="33" stroke="#181410" stroke-width="2.5"/></svg>`,
+      ferry: `<svg viewBox="0 0 70 38" class="w-full h-8"><polygon points="10,20 60,20 52,30 18,30" fill="#FFF8E7" stroke="#181410" stroke-width="2.5"/><rect x="22" y="11" width="24" height="9" fill="#1D7874" stroke="#181410" stroke-width="2"/><path d="M8 34 Q22 30 35 34 T62 34" fill="none" stroke="#2B4C7E" stroke-width="2.5"/></svg>`,
+      walk: `<svg viewBox="0 0 70 38" class="w-full h-8"><circle cx="35" cy="9" r="4.5" fill="#E8A838" stroke="#181410" stroke-width="2"/><path d="M35 14 L35 24 M35 17 L26 22 M35 17 L44 21 M35 24 L27 33 M35 24 L43 33" fill="none" stroke="#181410" stroke-width="3" stroke-linecap="round"/></svg>`
+    };
+
+    // =========================================================================
+    // DATA: MAAL, SHAANPATI, DESTINATIONS, TRANSPORTS, SIKKE
+    // =========================================================================
+    const MAAL_ROSTER = [
+      { id: 'gold', name: 'Kasturi Gold', color: '#E8A838', cost: 4000, sell: 16500, heat: 3, expiry: 5, spoilSell: 16500, spoilHeat: 3 },
+      { id: 'ghoda', name: 'Ghoda', color: '#2B4C7E', cost: 4500, sell: 20500, heat: 4, expiry: 5, spoilSell: 20500, spoilHeat: 4 },
+      { id: 'saffron', name: 'Irani Saffron', color: '#D64933', cost: 3000, sell: 14500, heat: 1, expiry: 2, spoilSell: 2500, spoilHeat: -1 },
+      { id: 'watch', name: 'Radium Watches', color: '#1D7874', cost: 2600, sell: 11500, heat: 2, expiry: 5, spoilSell: 11500, spoilHeat: 2 },
+      { id: 'attar', name: 'Attar-e-Khas', color: '#4E6E3A', cost: 2200, sell: 10500, heat: 0, expiry: 2, spoilSell: 2000, spoilHeat: -1 },
+      { id: 'tapes', name: 'Chakkar Tapes', color: '#181410', cost: 1800, sell: 9500, heat: 2, expiry: 5, spoilSell: 9500, spoilHeat: 2 },
+      { id: 'dabba', name: 'Masala Dabba', color: '#8C5230', cost: 700, sell: 2000, heat: 0, expiry: 5, spoilSell: 2000, spoilHeat: 0 }
+    ];
+
+    const SHAANPATI_ALL = [
+      { id: 'manifest', name: 'Fake Manifest', cost: 1500, color: '#2B4C7E', desc: '-1 Total Heat.' },
+      { id: 'decoy', name: 'Decoy Tip-Off', cost: 1100, color: '#1D7874', desc: 'Sacrifice cover at Naka.' },
+      { id: 'charm', name: 'Ice-Box Liner', cost: 900, color: '#4E6E3A', desc: '+1 Chaal freshness.' },
+      { id: 'tipoff', name: 'Rival Tip-Off', cost: 1400, color: '#D64933', desc: 'Dodges 1 checkpoint.' },
+      { id: 'disguise', name: 'Coolie Disguise', cost: 1200, color: '#181410', desc: '-1 Heat on Rail/Bus.' }
+    ];
+
+    const START_SHAAN_IDS = ['manifest', 'decoy', 'charm', 'disguise'];
+
+    const DESTINATIONS = {
+      ballard: { id: 'ballard', name: 'Ballard Pier', color: '#1D7874', waterfront: true, tightLanes: false, heatMod: 0, buys: [], marketShaan: [] },
+      sassoon: { id: 'sassoon', name: 'Sassoon Dock', color: '#1D7874', waterfront: true, tightLanes: false, heatMod: 0, buys: ['saffron', 'attar'], buyMult: 1.05, marketShaan: ['charm', 'tipoff'] },
+      marine: { id: 'marine', name: 'Marine Drive', color: '#2B4C7E', waterfront: true, tightLanes: false, heatMod: 0, buys: ['attar', 'watch'], buyMult: 1.1, marketShaan: ['manifest', 'disguise'] },
+      chor: { id: 'chor', name: 'Chor Bazaar', color: '#E8A838', waterfront: false, tightLanes: true, heatMod: -1, buys: ['watch', 'tapes'], buyMult: 1.15, marketShaan: ['tipoff', 'decoy'] },
+      dadar: { id: 'dadar', name: 'Dadar Yard', color: '#D64933', waterfront: false, tightLanes: false, heatMod: 0, buys: ['saffron', 'tapes'], buyMult: 1.08, marketShaan: ['disguise', 'manifest'] },
+      dharavi: { id: 'dharavi', name: 'Dharavi Depot', color: '#4E6E3A', waterfront: false, tightLanes: false, heatMod: -1, buys: ['dabba', 'tapes'], buyMult: 1.2, marketShaan: ['decoy', 'tipoff'] },
+      crawford: { id: 'crawford', name: 'Crawford Market', color: '#181410', waterfront: false, tightLanes: false, heatMod: 0, buys: [], marketShaan: [] }
+    };
+
+    const TRANSPORTS = [
+      { id: 'cab', name: 'Kaali-Peeli', lane: 'road', chaal: 1, cost: 700, heat: 1 },
+      { id: 'bus', name: 'BEST Bus', lane: 'road', chaal: 2, cost: 100, heat: 0 },
+      { id: 'local', name: 'Local Train', lane: 'rail', chaal: 1, cost: 200, heat: 0 },
+      { id: 'ferry', name: 'Harbour Ferry', lane: 'water', chaal: 2, cost: 500, heat: -1 },
+      { id: 'walk', name: 'Walk', lane: 'foot', chaal: 2, cost: 0, heat: -1 }
+    ];
+
+    const SIKKE = [
+      { id: 'pakka', name: 'Pakka Khiladi', color: '#1D7874', accent: '#E8A838', symbol: '★', tag: 'By the book.' },
+      { id: 'shaana', name: 'Dedh Shaana', color: '#D64933', accent: '#E8A838', symbol: '⚡', tag: 'Bent the rules.' },
+      { id: 'baazigar', name: 'Baazigar', color: '#2B4C7E', accent: '#FFF8E7', symbol: '🎭', tag: 'Sacrificed the pawn.' },
+      { id: 'sannata', name: 'Sannata', color: '#181410', accent: '#1D7874', symbol: '👻', tag: 'Zero trace.' },
+      { id: 'khatron', name: 'Khatron Ka Khiladi', color: '#D64933', accent: '#FFF8E7', symbol: '🔥', tag: 'Pure nerve.' },
+      { id: 'kanjus', name: 'Kanjus Makkhi-Choos', color: '#E8A838', accent: '#181410', symbol: '🪙', tag: 'Zero kharcha-paani.' },
+      { id: 'don', name: 'Dhande Ka Don', color: '#2B4C7E', accent: '#E8A838', symbol: '👑', tag: 'Over-delivered.' },
+      { id: 'aakhri', name: 'Aakhri Chaal', color: '#1D7874', accent: '#D64933', symbol: '⏳', tag: "On the razor's edge." }
+    ];
+
+    function makeSikkaSVG(b, unlocked) {
+      return `<svg viewBox="0 0 120 120" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto ${unlocked ? 'anim-badge-glow' : 'badge-locked'}"><path d="M35 88 L22 114 L42 106 L50 116 L58 92 Z" fill="${b.color}" stroke="#181410" stroke-width="3.5" stroke-linejoin="round"/><path d="M85 88 L98 114 L78 106 L70 116 L62 92 Z" fill="${b.color}" stroke="#181410" stroke-width="3.5" stroke-linejoin="round"/><polygon points="60,6 72,20 90,14 92,32 110,38 102,56 112,72 94,80 90,98 72,94 60,108 48,94 30,98 26,80 8,72 18,56 10,38 28,32 30,14 48,20" fill="${b.color}" stroke="#181410" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="57" r="32" fill="${b.accent}" stroke="#181410" stroke-width="3.5"/><circle cx="60" cy="57" r="24" fill="${b.color}" stroke="#181410" stroke-width="2.5" stroke-dasharray="4 3"/><text x="60" y="67" text-anchor="middle" font-size="26" fill="#FFF8E7">${b.symbol}</text></svg>`;
+    }
+
+    // =========================================================================
+    // AUDIO, PIPS, STORAGE & MUNNA TOAST
+    // =========================================================================
+    let soundOn = true, audioCtx = null, toastTimer = null;
+    function playSfx(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), now = audioCtx.currentTime;
+        o.connect(g); g.connect(audioCtx.destination);
+        if (type === 'pop') { o.type = 'sine'; o.frequency.setValueAtTime(380, now); o.frequency.exponentialRampToValueAtTime(640, now + 0.08); g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09); o.start(now); o.stop(now + 0.09); }
+        else if (type === 'win') { [523, 659, 784, 1046].forEach((f, i) => { const os = audioCtx.createOscillator(), gn = audioCtx.createGain(); os.type = 'triangle'; os.connect(gn); gn.connect(audioCtx.destination); os.frequency.setValueAtTime(f, now + i * 0.08); gn.gain.setValueAtTime(0.11, now + i * 0.08); gn.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.2); os.start(now + i * 0.08); os.stop(now + i * 0.08 + 0.22); }); }
+        else if (type === 'buzz') { o.type = 'sawtooth'; o.frequency.setValueAtTime(150, now); o.frequency.linearRampToValueAtTime(95, now + 0.2); g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22); o.start(now); o.stop(now + 0.22); }
+      } catch {}
+    }
+
+    function munnaWarn(msg) {
+      const t = document.getElementById('munna-toast');
+      document.getElementById('munna-toast-svg').innerHTML = CHAR_SVGS.munna;
+      document.getElementById('munna-toast-msg').textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3500);
+    }
+
+    const pipChaal = (cur, max = 4, dark = true) => Array.from({ length: max }, (_, i) => `<span class="pip ${dark ? 'pip-dark-bg' : ''} ${i < cur ? 'pip-chaal-on' : 'pip-chaal-off'}"></span>`).join('');
+    const pipHeat = (cur, max = 4, dark = true) => Array.from({ length: max }, (_, i) => `<span class="pip ${dark ? 'pip-dark-bg' : ''} ${i < cur ? 'pip-heat-on' : 'pip-heat-off'}"></span>`).join('');
+    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    const LS_PLAYER = 'taskari_alias_v7', LS_KITAAB = 'taskari_kitaab_v7', LS_KHATA = 'taskari_khata_v7', LS_SIKKE = 'taskari_sikke_v7', LS_DAY_PREFIX = 'taskari_day_v7_';
+    function getTodayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function loadJSON(k, fb) { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } }
+    function saveJSON(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+    let currentPlayer = localStorage.getItem(LS_PLAYER) || '';
+    function getDayState() { return loadJSON(LS_DAY_PREFIX + getTodayKey(), { triesUsed: 0, finished: false, won: false, lastIntel: '', finalResult: null }); }
+    function saveDayState(s) { saveJSON(LS_DAY_PREFIX + getTodayKey(), s); }
+    function getUnlockedSikke() { return new Set(loadJSON(LS_SIKKE, [])); }
+    function unlockSikke(ids) { const s = getUnlockedSikke(); ids.forEach(i => s.add(i)); saveJSON(LS_SIKKE, [...s]); }
+    function ensurePlayer(name) { const k = loadJSON(LS_KHATA, {}); if (!k[name]) { k[name] = { dailyBest: 0, totalRokda: 0 }; saveJSON(LS_KHATA, k); } }
+
+    // Daily seeded crackdown Maal (1-2 flagged items seized on failed Nakabandi)
+    function getDailyCrackdown() {
+      const seed = parseInt(getTodayKey().replace(/-/g, ''), 10) || 2026;
+      const pool = ['ghoda', 'gold', 'tapes', 'watch'];
+      return [pool[seed % pool.length], pool[(seed + 1) % pool.length]];
+    }
+
+    // =========================================================================
+    // GAME STATE (SHARED BETWEEN AAJ KA KHEL & MIRROR-MATCH TRAINING)
+    // =========================================================================
+    let gameMode = 'daily'; // 'daily' | 'tutorial'
+    let game = {};
+
+    function initGameRun(mode) {
+      gameMode = mode;
+      const crackdown = mode === 'tutorial' ? ['ghoda'] : getDailyCrackdown();
+      game = {
+        mode,
+        target: mode === 'tutorial' ? 14000 : 28000,
+        cash: mode === 'tutorial' ? 8500 : 9500,
+        chaalLeft: 4,
+        chaalSpent: 0,
+        loc: 'ballard',
+        phase: 'loadout', // 'loadout' | 'leg1' | 'leg2'
+        cargo: [],
+        shaan: {},
+        selectedDest: null,
+        selectedTrans: null,
+        crackdown,
+        pareshLanes: ['road'], // Pehla Padaav
+        tawdeLanes: ['rail', 'water'], // Pehla Padaav
+        usedBluff: false,
+        zeroCheckpoint: true,
+        decoyUsed: false,
+        tipoffUsed: false,
+        anySpoiled: false,
+        soldAtStop1: false,
+        routeLog: [],
+        leg1Summary: ''
+      };
+    }
+
+    const getMaal = (id) => MAAL_ROSTER.find(m => m.id === id);
+    const getShaan = (id) => SHAANPATI_ALL.find(s => s.id === id);
+
+    function calcHeat(transId = null) {
+      let h = 0;
+      game.cargo.forEach(id => {
+        const m = getMaal(id);
+        const effExp = game.shaan.charm ? m.expiry + 1 : m.expiry;
+        const spoiled = game.chaalSpent >= effExp;
+        h += spoiled ? m.spoilHeat : m.heat;
+        if (id === 'tapes' && (transId === 'local' || transId === 'bus')) h += game.shaan.disguise ? 0 : 1;
+      });
+      if (game.shaan.manifest) h -= 1;
+      h += DESTINATIONS[game.loc].heatMod;
+      return Math.max(0, h);
+    }
+
+    function getLaneCop(lane) {
+      if (game.pareshLanes.includes(lane)) return 'paresh';
+      if (game.tawdeLanes.includes(lane)) return 'tawde';
+      return null;
+    }
+
+    function getValidTransports(fromId, toId) {
+      const a = DESTINATIONS[fromId], b = DESTINATIONS[toId];
+      return TRANSPORTS.filter(t => {
+        if (t.id === 'ferry') return Boolean(a.waterfront && b.waterfront);
+        if (t.id === 'local') return !a.tightLanes && !b.tightLanes;
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function syncHubUI() {
+      const ds = getDayState(), locked = Boolean(currentPlayer);
+      document.getElementById('player-name-input').classList.toggle('hidden', locked);
+      document.getElementById('locked-alias-badge').classList.toggle('hidden', !locked);
+      document.getElementById('name-lock-note').classList.toggle('hidden', !locked);
+      document.getElementById('locked-alias-text').textContent = currentPlayer;
+      document.getElementById('adda-today-date').textContent = getTodayKey();
+
+      const sikke = getUnlockedSikke();
+      document.getElementById('adda-sikke-count').textContent = sikke.size;
+      document.getElementById('adda-sikke-label').textContent = `${sikke.size} / 8 →`;
+      const runs = loadJSON(LS_KITAAB, []);
+      document.getElementById('adda-runs-label').textContent = `${runs.length} RUN${runs.length === 1 ? '' : 'S'} →`;
+
+      const hubBtn = document.getElementById('hub-daily-btn'), banner = document.getElementById('adda-locked-banner');
+      if (ds.finished) {
+        hubBtn.disabled = true;
+        document.getElementById('hub-daily-pill').textContent = ds.won ? 'WON TODAY' : 'LOCKED TODAY';
+        document.getElementById('hub-daily-title').textContent = ds.won ? 'SHABAASH CHHOTE' : 'TADIPAAR';
+        banner.classList.remove('hidden');
+      } else {
+        hubBtn.disabled = false;
+        document.getElementById('hub-daily-pill').textContent = `${3 - ds.triesUsed} / 3 TRIES LEFT`;
+        document.getElementById('hub-daily-title').textContent = 'AAJ KA DHANDA';
+        banner.classList.add('hidden');
+      }
+    }
+
+    function showScreen(name) {
+      playSfx('pop');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active', 'screen-active'));
+      const el = document.getElementById('screen-' + name);
+      if (el) { el.classList.add('active'); void el.offsetWidth; el.classList.add('screen-active'); }
+      document.getElementById('global-adda-btn').classList.toggle('hidden', name === 'welcome' || name === 'adda');
+      syncHubUI();
+      if (name === 'sikke') renderSikke();
+      if (name === 'kitaab') renderKitaab();
+      if (name === 'khata') renderKhata();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderGame() {
+      const ds = getDayState(), isTut = game.mode === 'tutorial';
+      const heatNow = calcHeat();
+
+      document.getElementById('game-title').textContent = isTut ? 'DHANDE KA TRAINING' : 'AAJ KA DHANDA';
+      document.getElementById('game-subtitle').textContent = isTut ? 'MIRROR-MATCH PRACTICE RUN' : getTodayKey();
+      document.getElementById('game-tries-pill').textContent = isTut ? 'PRACTICE MODE' : `TRY ${Math.min(3, ds.triesUsed + 1)} OF 3`;
+      document.getElementById('game-target-pill').textContent = `TARGET: ${fmt(game.target)}`;
+      document.getElementById('game-crackdown-pill').textContent = `SEIZE: ${game.crackdown.map(id => getMaal(id).name.toUpperCase()).join(' / ')}`;
+
+      // Munna Khabri Tips
+      const tips = isTut ? [
+        { k: 'TIP 1', t: 'Pack up to 3 Maal cards. Glowing cards are starter picks.' },
+        { k: 'TIP 2', t: 'Cops patrol lanes (Road vs Rail/Water), not destinations.' },
+        { k: 'TIP 3', t: 'Sell a Maal at Stop 1 to raise Rokda for Dusra Padaav.' },
+        { k: 'TIP 4', t: `Today's crackdown seizes ${game.crackdown.map(id => getMaal(id).name).join(' / ')} on failed bluff.` }
+      ] : [
+        { k: 'TIP 1', t: 'Cops patrol lanes and ROTATE postings after Pehla Padaav.' },
+        { k: 'TIP 2', t: `Failed Nakabandi seizes: ${game.crackdown.map(id => getMaal(id).name).join(' & ')}.` },
+        { k: 'TIP 3', t: 'Chor Bazaar & Dharavi drop -1 Heat. Offload Maal at Stop 1.' },
+        { k: 'TIP 4', t: 'Spoiled Saffron/Attar drop -1 Heat but crash in value.' }
+      ];
+      document.getElementById('game-tips-grid').innerHTML = tips.map(x => `
+        <div class="bg-[#FFF8E7] border-[2.5px] border-[#181410] rounded-xl p-2 shadow-[3px_3px_0_#181410]">
+          <div class="text-[9px] font-display text-[#1D7874]">${x.k}</div>
+          <p class="text-[10px] font-bold leading-snug mt-0.5">${x.t}</p>
+        </div>`).join('');
+
+      document.getElementById('game-intel-banner').classList.toggle('hidden', isTut || !ds.lastIntel);
+      document.getElementById('game-intel-text').textContent = ds.lastIntel || '';
+
+      document.getElementById('stat-cash').textContent = fmt(game.cash);
+      document.getElementById('stat-chaal').innerHTML = pipChaal(game.chaalLeft, 4, true);
+      document.getElementById('stat-heat').innerHTML = pipHeat(Math.min(4, heatNow), 4, true);
+      document.getElementById('stat-loc').textContent = DESTINATIONS[game.loc].name;
+      document.getElementById('phase-pill').textContent =
+        game.phase === 'loadout' ? 'PEHLA PADAAV: LOADOUT' :
+        game.phase === 'leg1' ? 'PEHLA PADAAV: ROUTE' : 'DUSRA PADAAV: CRAWFORD';
+
+      document.getElementById('patrol-paresh-label').textContent = `Patrolling: ${game.pareshLanes.map(l => l.toUpperCase()).join(' / ')}`;
+      document.getElementById('patrol-tawde-label').textContent = `Patrolling: ${game.tawdeLanes.map(l => l.toUpperCase()).join(' / ')}`;
+
+      document.getElementById('phase-loadout').classList.toggle('hidden', game.phase !== 'loadout');
+      document.getElementById('phase-routes').classList.toggle('hidden', game.phase === 'loadout');
+
+      if (game.phase === 'loadout') renderLoadoutCards();
+      else renderRouteCards();
+    }
+
+    function renderLoadoutCards() {
+      const isTut = game.mode === 'tutorial';
+      document.getElementById('cargo-count-pill').textContent = `${game.cargo.length} / 3`;
+      document.getElementById('maal-card-grid').innerHTML = MAAL_ROSTER.map(m => {
+        const sel = game.cargo.includes(m.id);
+        const flagged = game.crackdown.includes(m.id);
+        const rec = isTut && (m.id === 'saffron' || m.id === 'dabba');
+        return `
+          <button type="button" data-maal="${m.id}" class="play-card ${sel ? 'selected' : ''} ${rec && !sel ? 'anim-rec' : ''}">
+            ${sel ? '<div class="play-card-selected-stamp">PACKED</div>' : ''}
+            <div class="play-card-inner">
+              <div>
+                <div class="rounded-md px-1.5 py-1 text-[10px] leading-tight font-display text-[#FFF8E7] text-center break-words min-h-[28px] flex items-center justify-center" style="background:${m.color}">${m.name}</div>
+                <div class="art-window">${MAAL_SVGS[m.id]}</div>
+                ${flagged ? '<div class="text-[8px] font-display text-center bg-[#D64933] text-[#FFF8E7] rounded px-1 py-0.5 mb-1">FLAGGED TODAY</div>' : ''}
+              </div>
+              <div class="space-y-1 text-[9px] font-extrabold pt-1 border-t border-dashed border-[#181410]/30">
+                <div class="flex justify-between"><span>HEAT</span><span class="pip-row">${pipHeat(m.heat, 4, false)}</span></div>
+                <div class="flex justify-between"><span>EXP</span><span>${m.expiry >= 5 ? '∞ DURABLE' : pipChaal(m.expiry, 3, false)}</span></div>
+                <div class="flex justify-between pt-0.5 border-t border-[#181410]/15">
+                  <span class="text-[#D64933]">-${fmt(m.cost)}</span>
+                  <span class="text-[#1D7874]">+${fmt(m.sell)}</span>
+                </div>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-maal]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.maal, m = getMaal(id), idx = game.cargo.indexOf(id);
+        if (idx > -1) { game.cargo.splice(idx, 1); game.cash += m.cost; playSfx('pop'); }
+        else if (game.cargo.length < 3 && game.cash >= m.cost) {
+          game.cargo.push(id); game.cash -= m.cost; playSfx('pop');
+          if (calcHeat() >= 3) munnaWarn('Heat is climbing! Watch the patrolling lanes.');
+        } else playSfx('buzz');
+        renderGame();
+      });
+
+      document.getElementById('shaanpati-start-grid').innerHTML = START_SHAAN_IDS.map(id => {
+        const s = getShaan(id), on = Boolean(game.shaan[id]);
+        return `
+          <button type="button" data-shaan="${s.id}" class="play-card ${on ? 'selected' : ''}">
+            ${on ? '<div class="play-card-selected-stamp">OWNED</div>' : ''}
+            <div class="play-card-inner">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-[10px] px-2 py-0.5 rounded text-[#FFF8E7]" style="background:${s.color}">${s.name}</span>
+                <span class="font-display text-[10px] text-[#D64933]">-${fmt(s.cost)}</span>
+              </div>
+              <div class="flex items-center gap-2 mt-2">
+                <div class="art-window shrink-0 p-1">${SHAAN_SVGS[s.id]}</div>
+                <p class="text-[10px] font-bold leading-snug">${s.desc}</p>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-shaan]').forEach(btn => btn.onclick = () => {
+        const s = getShaan(btn.dataset.shaan);
+        if (game.shaan[s.id]) { game.shaan[s.id] = false; game.cash += s.cost; playSfx('pop'); }
+        else if (game.cash >= s.cost) { game.shaan[s.id] = true; game.cash -= s.cost; playSfx('pop'); }
+        else playSfx('buzz');
+        renderGame();
+      });
+    }
+
+    function renderRouteCards() {
+      const isLeg2 = game.phase === 'leg2';
+      document.getElementById('btn-back-loadout').classList.toggle('hidden', isLeg2);
+      document.getElementById('cop-rotation-alert').classList.toggle('hidden', !isLeg2);
+      document.getElementById('stop1-market-panel').classList.toggle('hidden', !isLeg2);
+
+      if (isLeg2) {
+        const curStop = DESTINATIONS[game.loc];
+        document.getElementById('stop1-panel-title').textContent = `AT ${curStop.name.toUpperCase()} — PEHLA PADAAV COMPLETE`;
+        document.getElementById('stop1-panel-desc').textContent = game.leg1Summary;
+        document.getElementById('stop1-chaal-pips').innerHTML = pipChaal(game.chaalLeft, 4, false);
+        document.getElementById('stop1-heat-pips').innerHTML = pipHeat(Math.min(4, calcHeat()), 4, false);
+
+        // Stop 1 Buyer grid
+        document.getElementById('stop1-sell-grid').innerHTML = game.cargo.length ? game.cargo.map(id => {
+          const m = getMaal(id);
+          const wants = curStop.buys.includes(id);
+          const offer = Math.round(m.sell * (wants ? curStop.buyMult : 0.7));
+          return `
+            <button type="button" data-sell="${id}" class="play-card bg-[#FFF8E7]">
+              <div class="play-card-inner">
+                <div class="font-display text-[9px] text-[#1D7874]">${wants ? '★ LOCAL DEMAND' : 'STANDARD BUY'}</div>
+                <div class="flex items-center gap-1.5 my-1"><div class="w-10 shrink-0">${MAAL_SVGS[id]}</div><div class="font-display text-[10px]">${m.name}</div></div>
+                <div class="font-display text-[10px] text-[#1D7874]">SELL +${fmt(offer)}</div>
+              </div>
+            </button>`;
+        }).join('') : `<div class="text-xs font-bold p-2">Bag is empty.</div>`;
+
+        document.querySelectorAll('[data-sell]').forEach(btn => btn.onclick = () => {
+          const id = btn.dataset.sell, m = getMaal(id), idx = game.cargo.indexOf(id);
+          if (idx > -1) {
+            const wants = curStop.buys.includes(id);
+            const offer = Math.round(m.sell * (wants ? curStop.buyMult : 0.7));
+            game.cargo.splice(idx, 1); game.cash += offer; game.soldAtStop1 = true;
+            playSfx('win'); munnaWarn(`Sold ${m.name} for ${fmt(offer)}! Heat dropped.`);
+            renderGame();
+          }
+        });
+
+        // Stop-specific Shaanpati market
+        document.getElementById('stop1-shaan-grid').innerHTML = curStop.marketShaan.map(id => {
+          const s = getShaan(id), owned = Boolean(game.shaan[id]);
+          return `
+            <button type="button" data-mshaan="${id}" ${owned ? 'disabled' : ''} class="play-card ${owned ? 'selected' : ''}">
+              <div class="play-card-inner">
+                <div class="flex justify-between"><span class="font-display text-[9px] px-1.5 rounded text-[#FFF8E7]" style="background:${s.color}">${s.name}</span><span class="font-display text-[9px] text-[#D64933]">${owned ? 'OWNED' : '-' + fmt(s.cost)}</span></div>
+                <div class="text-[9px] font-bold mt-1">${s.desc}</div>
+              </div>
+            </button>`;
+        }).join('');
+
+        document.querySelectorAll('[data-mshaan]').forEach(btn => btn.onclick = () => {
+          const s = getShaan(btn.dataset.mshaan);
+          if (!game.shaan[s.id] && game.cash >= s.cost) { game.shaan[s.id] = true; game.cash -= s.cost; playSfx('pop'); renderGame(); }
+          else playSfx('buzz');
+        });
+      }
+
+      const targets = isLeg2 ? ['crawford'] : ['sassoon', 'marine', 'chor', 'dadar', 'dharavi'];
+      if (isLeg2 && !game.selectedDest) game.selectedDest = 'crawford';
+      document.getElementById('dest-section-title').textContent = isLeg2 ? 'DUSRA PADAAV DESTINATION' : 'PICK PEHLA PADAAV DESTINATION CARD';
+
+      document.getElementById('destination-card-grid').innerHTML = targets.map(id => {
+        const d = DESTINATIONS[id], sel = game.selectedDest === id;
+        const rec = game.mode === 'tutorial' && !isLeg2 && id === 'chor';
+        return `
+          <button type="button" data-dest="${id}" class="ticket-card ${sel ? 'selected' : ''} ${rec && !sel ? 'anim-rec' : ''} text-left">
+            <div class="rounded-md px-2 py-0.5 text-[10px] font-display text-[#FFF8E7] text-center" style="background:${d.color}">${d.name}</div>
+            <div class="art-window">${DEST_SVGS[id]}</div>
+            <div class="text-[9px] font-extrabold space-y-0.5">
+              <div>${d.heatMod < 0 ? '🛡️ -1 Heat Cover' : '📍 Standard Stop'}</div>
+              <div class="text-[#1D7874]">${d.buys.length ? 'Buys: ' + d.buys.map(x => getMaal(x).name.split(' ')[0]).join(', ') : 'Naaji Kaftaan waits'}</div>
+              <div class="text-[#2B4C7E]">${d.marketShaan.length ? 'Cards: ' + d.marketShaan.map(x => getShaan(x).name.split(' ')[0]).join(', ') : 'Final Payout'}</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-dest]').forEach(btn => btn.onclick = () => {
+        game.selectedDest = btn.dataset.dest; game.selectedTrans = null; playSfx('pop'); renderRouteCards();
+      });
+
+      const tTitle = document.getElementById('transport-section-title'), tGrid = document.getElementById('transport-card-grid'), cBtn = document.getElementById('btn-confirm-leg');
+      if (!game.selectedDest) { tTitle.textContent = 'SELECT A DESTINATION CARD ABOVE'; tGrid.innerHTML = ''; cBtn.disabled = true; return; }
+
+      const list = getValidTransports(game.loc, game.selectedDest);
+      tTitle.textContent = `${DESTINATIONS[game.loc].name.toUpperCase()} → ${DESTINATIONS[game.selectedDest].name.toUpperCase()}`;
+      tGrid.innerHTML = list.map(t => {
+        const sel = game.selectedTrans === t.id;
+        const cop = getLaneCop(t.lane);
+        const copBadge = cop === 'paresh'
+          ? '<div class="text-[8px] font-display text-center bg-[#D64933] text-[#FFF8E7] rounded px-1 py-0.5">PARESH PATROL</div>'
+          : (cop === 'tawde' ? '<div class="text-[8px] font-display text-center bg-[#E8A838] text-[#181410] rounded px-1 py-0.5 border border-[#181410]">TAWDE PATROL</div>' : '<div class="text-[8px] font-display text-center bg-[#4E6E3A] text-[#FFF8E7] rounded px-1 py-0.5">UNPATROLLED</div>');
+        return `
+          <button type="button" data-tr="${t.id}" class="ticket-card ${sel ? 'selected' : ''} text-left">
+            <div class="font-display text-[10px] text-center">${t.name}</div>
+            <div class="art-window">${TRANS_SVGS[t.id]}</div>
+            ${copBadge}
+            <div class="text-[9px] font-extrabold mt-1 space-y-0.5">
+              <div class="flex justify-between"><span>COST</span><span class="text-[#D64933]">${t.cost ? '-' + fmt(t.cost) : 'FREE'}</span></div>
+              <div class="flex justify-between"><span>CHAAL</span><span class="pip-row">${pipChaal(t.chaal, 2, false)}</span></div>
+              <div class="flex justify-between"><span>HEAT</span><span>${t.heat >= 0 ? '+' + t.heat : t.heat}</span></div>
+            </div>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-tr]').forEach(btn => btn.onclick = () => {
+        game.selectedTrans = btn.dataset.tr; playSfx('pop'); renderRouteCards();
+      });
+      cBtn.disabled = !game.selectedTrans;
+    }
+
+    // =========================================================================
+    // LEG RESOLUTION, COP ROTATION, CONFISCATION & ENDINGS
+    // =========================================================================
+    function handleConfirmTravel() {
+      const dest = DESTINATIONS[game.selectedDest];
+      const tr = TRANSPORTS.find(t => t.id === game.selectedTrans);
+      if (game.cash < tr.cost) { playSfx('buzz'); munnaWarn('Not enough Rokda for that ride!'); return; }
+
+      game.cash -= tr.cost;
+      game.chaalLeft = Math.max(0, game.chaalLeft - tr.chaal);
+      game.chaalSpent += tr.chaal;
+      game.loc = dest.id;
+      game.routeLog.push(`${dest.name} (${tr.name})`);
+      if (game.chaalLeft <= 1 && dest.id !== 'crawford') munnaWarn('Chaal running low! Perishable Maal at risk.');
+
+      const laneCop = getLaneCop(tr.lane);
+      const curHeat = Math.max(0, calcHeat(tr.id) + tr.heat);
+      const hasUnmaskedGhoda = game.cargo.includes('ghoda') && !game.shaan.manifest;
+
+      const afterCheck = (note = '') => {
+        if (game.loc === 'crawford') finishRun(true, '');
+        else {
+          // Rotate cop postings for Dusra Padaav!
+          const oldP = game.pareshLanes;
+          game.pareshLanes = game.tawdeLanes;
+          game.tawdeLanes = oldP;
+          game.phase = 'leg2';
+          game.selectedDest = 'crawford';
+          game.selectedTrans = null;
+          game.leg1Summary = `Arrived via ${tr.name}.${note ? ' ' + note : ''} Cops rotated lanes!`;
+          renderGame();
+        }
+      };
+
+      if (laneCop && (curHeat >= 2 || (laneCop === 'paresh' && hasUnmaskedGhoda))) {
+        if (game.shaan.tipoff && !game.tipoffUsed) { game.tipoffUsed = true; afterCheck('Rival Tip-Off cleared the lane.'); return; }
+        if (game.shaan.decoy && !game.decoyUsed) { game.decoyUsed = true; afterCheck('Decoy sacrificed.'); return; }
+
+        game.zeroCheckpoint = false; game.usedBluff = true;
+        openBluffShowdown(laneCop, laneCop === 'paresh' ? 'Paresh Pandu' : 'Thulla Tawde', (won) => {
+          if (won) afterCheck('Cleared Nakabandi Puchhtaach!');
+          else {
+            // Daily crackdown confiscation: seize matching flagged Maal if present
+            const seized = [];
+            game.cargo = game.cargo.filter(id => {
+              if (game.crackdown.includes(id)) { seized.push(getMaal(id).name); return false; }
+              return true;
+            });
+            if (seized.length && game.cargo.length) {
+              munnaWarn(`Seized: ${seized.join(', ')}! Salvage the rest.`);
+              afterCheck(`Seized ${seized.join(', ')} at Nakabandi.`);
+            } else {
+              finishRun(false, `Busted by ${laneCop === 'paresh' ? 'Paresh Pandu' : 'Thulla Tawde'} on ${tr.name}.`);
+            }
+          }
+        });
+      } else { afterCheck('Clean passage.'); }
+    }
+
+    function finishRun(cleared, failReason) {
+      let payout = 0;
+      const lines = [`Route: Ballard Pier → ${game.routeLog.join(' → ')}`];
+      if (cleared) {
+        let freshCount = 0;
+        let bagHeat = 0;
+        game.cargo.forEach(id => {
+          const m = getMaal(id), effExp = game.shaan.charm ? m.expiry + 1 : m.expiry;
+          const spoiled = game.chaalSpent >= effExp;
+          if (spoiled) game.anySpoiled = true;
+          else freshCount += 1;
+          bagHeat += Math.max(0, m.heat);
+          const val = spoiled ? m.spoilSell : m.sell;
+          payout += val;
+          lines.push(`${spoiled ? '🥀' : '✅'} ${m.name}: ${fmt(val)}${spoiled ? ' (Spoiled)' : ''}`);
+        });
+
+        // Hold-the-Bag Multiplier (1.2x–1.5x) when player did NOT sell during Pehla Padaav
+        if (!game.soldAtStop1 && game.cargo.length > 0) {
+          const riskBonus = Math.min(0.18, bagHeat * 0.025);
+          const freshBonus = (freshCount / Math.max(1, game.cargo.length)) * 0.12;
+          const mult = Number(Math.min(1.5, Math.max(1.2, 1.2 + riskBonus + freshBonus)).toFixed(2));
+          const bonus = Math.round(payout * (mult - 1));
+          payout += bonus;
+          lines.push(`🔥 HOLD-THE-BAG BONUS (${mult}x): +${fmt(bonus)}`);
+        }
+      } else lines.push(`🚨 ${failReason}`);
+
+      const finalCash = game.cash + payout;
+      const won = cleared && finalCash >= game.target;
+
+      if (game.mode === 'tutorial') {
+        playSfx(won ? 'win' : 'buzz');
+        showResultModal({ won, cash: finalCash, tryNum: 1, sikke: [], route: game.routeLog.join(' → '), lines, date: getTodayKey(), player: currentPlayer, isTutorial: true });
+        return;
+      }
+
+      const ds = getDayState(); ds.triesUsed += 1;
+      if (won) {
+        const earned = [];
+        if (game.anySpoiled) earned.push('shaana');
+        if (game.decoyUsed) earned.push('baazigar');
+        if (calcHeat() === 0 && game.zeroCheckpoint) earned.push('sannata');
+        if (game.usedBluff) earned.push('khatron');
+        if (!game.shaan.bribe) earned.push('kanjus');
+        if (finalCash >= game.target * 1.25) earned.push('don');
+        if (game.chaalLeft === 0) earned.push('aakhri');
+        if (!earned.includes('shaana') && !earned.includes('baazigar')) earned.push('pakka');
+        unlockSikke(earned);
+        ds.finished = true; ds.won = true; ds.lastIntel = '';
+        ds.finalResult = { won: true, cash: finalCash, tryNum: ds.triesUsed, sikke: earned, route: game.routeLog.join(' → '), lines, date: getTodayKey(), player: currentPlayer };
+        saveDayState(ds); logResult(ds.finalResult); playSfx('win'); spawnConfetti(); showResultModal(ds.finalResult);
+      } else if (ds.triesUsed >= 3) {
+        ds.finished = true; ds.won = false;
+        ds.finalResult = { won: false, cash: finalCash, tryNum: 3, sikke: [], route: game.routeLog.join(' → '), lines, date: getTodayKey(), player: currentPlayer };
+        saveDayState(ds); logResult(ds.finalResult); playSfx('buzz'); showResultModal(ds.finalResult);
+      } else {
+        ds.lastIntel = failReason || `Short by ${fmt(game.target - finalCash)} (${fmt(finalCash)}). Try selling at Stop 1 or switching lanes.`;
+        saveDayState(ds); playSfx('buzz'); munnaWarn(ds.lastIntel); initGameRun('daily'); renderGame();
+      }
+      syncHubUI();
+    }
+
+    function logResult(res) {
+      const kitaab = loadJSON(LS_KITAAB, []); kitaab.unshift(res); saveJSON(LS_KITAAB, kitaab.slice(0, 30));
+      ensurePlayer(res.player);
+      const khata = loadJSON(LS_KHATA, {});
+      khata[res.player].totalRokda += Math.max(0, res.cash);
+      if (res.cash > khata[res.player].dailyBest) khata[res.player].dailyBest = res.cash;
+      saveJSON(LS_KHATA, khata);
+    }
+
+    // =========================================================================
+    // BLUFF MODAL, RESULT MODAL, SIKKE/KITAAB/KHATA
+    // =========================================================================
+    let bluff = null;
+    function calcKharchaCost() {
+      const bagVal = game.cargo.reduce((acc, id) => acc + getMaal(id).sell, 0);
+      const heat = calcHeat();
+      const base = Math.max(1200, Math.round((bagVal * 0.06) + (heat * 350)));
+      const jitter = Math.round((Math.random() - 0.3) * 500);
+      return Math.max(1000, Math.round((base + jitter) / 100) * 100);
+    }
+    function openBluffShowdown(copKey, copName, onDone) {
+      const bribeAmt = calcKharchaCost();
+      bluff = { copKey, copName, round: 1, susp: 2, bribeAmt, onDone };
+      document.getElementById('bluff-player-slot').innerHTML = CHAR_SVGS.naaji;
+      document.getElementById('bluff-cop-slot').innerHTML = CHAR_SVGS[copKey];
+      document.getElementById('bluff-log').textContent = '';
+      document.getElementById('bluff-kharcha-label').textContent = `KHARCHA-PAANI (-${fmt(bribeAmt)})`;
+      document.getElementById('bluff-kharcha-sub').textContent = copKey === 'tawde' ? 'Tawde pockets it (-2). Scaled to your bag.' : 'BACKFIRES on Paresh (+2)!';
+      updateBluffUI();
+      document.getElementById('bluff-modal').classList.remove('hidden');
+      document.getElementById('bluff-modal').classList.add('flex');
+    }
+    function updateBluffUI() {
+      document.getElementById('bluff-mode-pill').textContent = `NAKABANDI PUCHHTAACH • R${bluff.round}/2`;
+      document.getElementById('bluff-suspicion').textContent = bluff.susp;
+      document.getElementById('bluff-title').textContent = `${bluff.copName.toUpperCase()} STOPPED YOU!`;
+      document.getElementById('bluff-cop-line').textContent = bluff.copKey === 'paresh' ? '“No kharcha-paani! Show me your cover.”' : '“Kuch intezaam hai?”';
+    }
+    function handleBluffCard(card) {
+      const isTawde = bluff.copKey === 'tawde';
+      let d = 0, msg = '';
+      if (card === 'kharcha') {
+        if (isTawde && game.cash < bluff.bribeAmt) {
+          playSfx('buzz');
+          document.getElementById('bluff-log').textContent = `Not enough Rokda (${fmt(bluff.bribeAmt)})!`;
+          return;
+        }
+        if (isTawde) { game.cash -= bluff.bribeAmt; game.shaan.bribe = true; d = -2; msg = `Paid ${fmt(bluff.bribeAmt)}! Tawde pockets it (-2).`; }
+        else { d = 2; msg = 'BACKFIRE! Paresh furious (+2)!'; }
+      }
+      else if (card === 'decoy') { d = -1; msg = 'Decoy tossed (-1)!'; }
+      else if (card === 'charm') { d = isTawde ? 1 : -1; msg = isTawde ? 'Tawde unimpressed (+1).' : 'Smooth cover (-1)!'; }
+      else { d = Math.random() < 0.6 ? -2 : 1; msg = d < 0 ? 'Missed false bottom (-2)!' : 'Spotted (+1)!'; }
+      playSfx(d < 0 ? 'win' : 'buzz');
+      bluff.susp = Math.max(0, bluff.susp + d);
+      document.getElementById('bluff-log').textContent = msg;
+      if (bluff.round >= 2 || bluff.susp === 0 || bluff.susp >= 4) {
+        const won = bluff.susp < 4;
+        setTimeout(() => { document.getElementById('bluff-modal').classList.add('hidden'); document.getElementById('bluff-modal').classList.remove('flex'); bluff.onDone(won); }, 620);
+      } else { bluff.round += 1; setTimeout(updateBluffUI, 480); }
+    }
+
+    function showResultModal(res) {
+      const st = document.getElementById('result-stamp');
+      st.textContent = res.won ? 'SHABAASH CHHOTE' : 'TADIPAAR';
+      st.style.background = res.won ? '#1D7874' : '#D64933';
+      st.style.color = '#FFF8E7';
+      const sceneEl = document.getElementById('result-scene');
+      if (res.won) {
+        sceneEl.innerHTML = `<div class="text-2xl anim-wave pb-4">🪙</div><div class="w-24 h-28 anim-bob">${CHAR_SVGS.naaji}</div><div class="text-2xl anim-wave pb-4">🪙</div>`;
+      } else {
+        sceneEl.innerHTML = `<div class="w-18 h-22 anim-squash">${CHAR_SVGS.paresh}</div><div class="w-20 h-24 opacity-80 anim-bob">${CHAR_SVGS.naaji}</div><div class="w-18 h-22 anim-squash">${CHAR_SVGS.tawde}</div>`;
+      }
+      document.getElementById('result-subtitle').textContent = res.isTutorial ? 'Training Run Complete' : (res.won ? `Cracked in ${res.tryNum}/3 tries!` : 'Kya gunda banega re tu?');
+      document.getElementById('result-player').textContent = res.player || currentPlayer;
+      document.getElementById('result-badges-row').innerHTML = (res.sikke || []).map(id => {
+        const b = SIKKE.find(x => x.id === id);
+        return b ? `<div class="text-center">${makeSikkaSVG(b, true)}<div class="font-display text-[9px]">${b.name}</div></div>` : '';
+      }).join('');
+      document.getElementById('result-breakdown').innerHTML = (res.lines || []).map(l => `<div>• ${l}</div>`).join('');
+      document.getElementById('share-wrap').classList.toggle('hidden', !res.won || res.isTutorial);
+      document.getElementById('result-modal').classList.remove('hidden');
+      document.getElementById('result-modal').classList.add('flex');
+    }
+
+    function renderSikke() {
+      const unlocked = getUnlockedSikke();
+      document.getElementById('sikke-progress-pill').textContent = `${unlocked.size} / 8`;
+      document.getElementById('sikke-grid').innerHTML = SIKKE.map(b => {
+        const has = unlocked.has(b.id);
+        return `<div class="ink-card p-3 text-center ${has ? 'bg-[#FFF8E7]' : 'bg-[#E5D4AE]/70'}">${makeSikkaSVG(b, has)}<div class="font-display text-xs mt-1.5">${b.name}</div><div class="text-[11px] font-bold italic text-[#2B4C7E] mt-0.5">“${b.tag}”</div></div>`;
+      }).join('');
+    }
+    function renderKitaab() {
+      const runs = loadJSON(LS_KITAAB, []);
+      document.getElementById('kitaab-list').innerHTML = runs.length ? runs.map(r => `<div class="ink-card bg-[#FFF8E7] p-3 flex flex-wrap items-center justify-between gap-2"><div><div class="font-display text-xs ${r.won ? 'text-[#1D7874]' : 'text-[#D64933]'}">${r.won ? 'SHABAASH CHHOTE' : 'TADIPAAR'} • ${r.date}</div><div class="text-xs font-bold">Try ${r.tryNum}/3 • ${r.route} • <strong>${fmt(r.cash)}</strong></div></div><span class="text-[10px] font-display bg-[#E8A838] border-2 border-[#181410] px-2 py-0.5 rounded-full">${(r.sikke || []).length} SIKKE</span></div>`).join('') : `<div class="ink-card bg-[#F4E9CD] p-5 text-center font-bold">Empty record.</div>`;
+    }
+    function renderKhata() {
+      const khata = loadJSON(LS_KHATA, {}), rows = Object.entries(khata).map(([name, d]) => ({ name, ...d })).sort((a, b) => b.totalRokda - a.totalRokda);
+      document.getElementById('khata-list').innerHTML = rows.length ? rows.map((p, i) => `<div class="ink-card p-3 flex flex-wrap items-center justify-between gap-2 ${p.name === currentPlayer ? 'bg-[#E8A838]' : 'bg-[#FFF8E7]'}"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-[#181410] text-[#E8A838] font-display text-sm flex items-center justify-center">#${i + 1}</div><div class="font-display text-sm">${p.name}</div></div><div class="flex gap-2 text-xs"><div class="bg-[#FFF8E7] border-2 border-[#181410] rounded-lg px-2.5 py-1 text-right"><div class="font-display text-[8px] text-[#D64933]">DAILY</div><div class="font-display">${fmt(p.dailyBest)}</div></div><div class="bg-[#1D7874] text-[#FFF8E7] border-2 border-[#181410] rounded-lg px-2.5 py-1 text-right"><div class="font-display text-[8px] text-[#E8A838]">TOTAL</div><div class="font-display">${fmt(p.totalRokda)}</div></div></div></div>`).join('') : `<div class="ink-card bg-[#F4E9CD] p-5 text-center font-bold">Khata is empty.</div>`;
+    }
+    function spawnConfetti() {
+      const colors = ['#E8A838', '#D64933', '#1D7874', '#2B4C7E', '#FFF8E7'];
+      for (let i = 0; i < 28; i++) {
+        const d = document.createElement('div'); d.className = 'confetti-piece';
+        d.style.left = Math.random() * 100 + 'vw'; d.style.top = '-20px'; d.style.background = colors[i % colors.length];
+        d.style.animationDuration = (1.3 + Math.random() * 0.6) + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 2100);
+      }
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    window.onload = function () {
+      document.getElementById('welcome-logo-slot').innerHTML = makeTaskariLogo();
+      document.getElementById('adda-naaji-mini').innerHTML = CHAR_SVGS.naaji;
+      document.getElementById('game-munna-slot').innerHTML = CHAR_SVGS.munna;
+      syncHubUI();
+
+      function lockAlias() {
+        if (currentPlayer) return true;
+        const val = document.getElementById('player-name-input').value.trim();
+        if (!val) { document.getElementById('name-error').classList.remove('hidden'); playSfx('buzz'); return false; }
+        document.getElementById('name-error').classList.add('hidden');
+        currentPlayer = val; localStorage.setItem(LS_PLAYER, val); ensurePlayer(val);
+        return true;
+      }
+
+      document.getElementById('btn-start-tutorial').onclick = () => { if (lockAlias()) { initGameRun('tutorial'); showScreen('game'); renderGame(); } };
+      document.getElementById('btn-skip-adda').onclick = () => { if (lockAlias()) showScreen('adda'); };
+      document.getElementById('global-adda-btn').onclick = () => showScreen('adda');
+      document.getElementById('sound-toggle').onclick = (e) => { soundOn = !soundOn; e.target.textContent = soundOn ? '🔊 SFX: ON' : '🔇 SFX: OFF'; };
+      document.querySelectorAll('.nav-card').forEach(b => b.onclick = () => {
+        if (b.dataset.nav === 'tutorial') { initGameRun('tutorial'); showScreen('game'); renderGame(); }
+        else showScreen(b.dataset.nav);
+      });
+      document.getElementById('hub-daily-btn').onclick = () => { if (!getDayState().finished) { initGameRun('daily'); showScreen('game'); renderGame(); } };
+      document.getElementById('btn-view-today-result').onclick = () => { const r = getDayState().finalResult; if (r) showResultModal(r); };
+
+      document.getElementById('btn-to-routes').onclick = () => {
+        if (!game.cargo.length) { playSfx('buzz'); munnaWarn('Pack at least 1 Maal card first!'); return; }
+        game.phase = 'leg1'; game.selectedDest = null; game.selectedTrans = null; playSfx('pop'); renderGame();
+      };
+      document.getElementById('btn-back-loadout').onclick = () => { game.phase = 'loadout'; renderGame(); };
+      document.getElementById('btn-confirm-leg').onclick = handleConfirmTravel;
+      document.querySelectorAll('.bluff-card-btn').forEach(b => b.onclick = () => handleBluffCard(b.dataset.card));
+      document.getElementById('btn-result-sikke').onclick = () => { document.getElementById('result-modal').classList.add('hidden'); showScreen('sikke'); };
+      document.getElementById('btn-result-home').onclick = () => { document.getElementById('result-modal').classList.add('hidden'); showScreen('adda'); };
+      document.getElementById('btn-copy-share').onclick = () => {
+        const r = getDayState().finalResult; if (!r) return;
+        const txt = `Taskari · ${r.tryNum}/3 · ${(r.sikke || []).length} Sikke`;
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        document.getElementById('btn-copy-share').textContent = '✅ COPIED!';
+      };
+    };
+  </script>
+</body>
+</html>
