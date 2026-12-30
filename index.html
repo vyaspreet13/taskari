@@ -171,19 +171,6 @@
     font-size: 1rem;
     opacity: 0.9;
   }
-  .logo-sub {
-    font-family: 'IBM Plex Mono', monospace;
-    font-weight: 700;
-    font-size: 0.76rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    background: var(--ink);
-    color: var(--mustard);
-    display: inline-block;
-    padding: 5px 14px;
-    border-radius: 8px;
-    margin-bottom: 4px;
-  }
   .tagline {
     font-weight: 700;
     font-size: clamp(1rem, 3.2vw, 1.2rem);
@@ -661,7 +648,13 @@
   function maalSVG(id) {
     const map = {
       kasturi: `<svg viewBox="0 0 100 60" width="84" height="50"><polygon points="20,46 32,16 68,16 80,46" fill="#e6a817" stroke="#1a1412" stroke-width="3.5"/><line x1="36" y1="24" x2="64" y2="24" stroke="#fff8e7" stroke-width="3"/><text x="50" y="40" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1412">GOLD</text></svg>`,
-      ghoda: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="26" y="14" width="48" height="32" rx="6" fill="#c9332b" stroke="#1a1412" stroke-width="3.5"/><circle cx="50" cy="30" r="10" fill="#fff8e7" stroke="#1a1412" stroke-width="3"/><path d="M46 30 H54 M50 26 V34" stroke="#c9332b" stroke-width="3"/></svg>`,
+      ghoda: `<svg viewBox="0 0 100 60" width="84" height="50">
+      <path d="M18 22 H72 V29 H58 L54 34 H40 L34 50 H20 L25 32 H18 Z" fill="#2d3033" stroke="#1a1412" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="34" y="18" width="18" height="14" rx="2" fill="#c9332b" stroke="#1a1412" stroke-width="2.5"/>
+      <rect x="66" y="17" width="8" height="6" fill="#e6a817" stroke="#1a1412" stroke-width="2"/>
+      <path d="M42 34 Q44 41 38 41" fill="none" stroke="#e6a817" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M22 47 L26 33" stroke="#a33e1c" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
       saffron: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="30" y="12" width="40" height="36" rx="8" fill="#d94e1f" stroke="#1a1412" stroke-width="3.5"/><path d="M36 22 Q50 14 64 22" stroke="#e6a817" stroke-width="3.5" fill="none"/><circle cx="50" cy="34" r="7" fill="#e6a817" stroke="#1a1412" stroke-width="2.5"/></svg>`,
       watches: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="42" y="6" width="16" height="48" rx="4" fill="#176b68" stroke="#1a1412" stroke-width="3"/><circle cx="50" cy="30" r="14" fill="#fff8e7" stroke="#1a1412" stroke-width="3.5"/><path d="M50 30 V22 M50 30 L57 34" stroke="#1f8a4c" stroke-width="3" stroke-linecap="round"/></svg>`,
       attar: `<svg viewBox="0 0 100 60" width="84" height="50"><path d="M40 16 H60 L66 48 H34 Z" fill="#176b68" stroke="#1a1412" stroke-width="3.5"/><rect x="44" y="8" width="12" height="8" fill="#e6a817" stroke="#1a1412" stroke-width="2.5"/><circle cx="50" cy="34" r="6" fill="#fff8e7" opacity="0.8"/></svg>`,
@@ -696,13 +689,13 @@
 
   // === GAME DATA ===
   const MAAL_LIST = [
-    { id: 'kasturi', name: 'Kasturi Gold', value: 1150, heat: 3, chaal: 99, tag: 'Heavy' },
-    { id: 'ghoda', name: 'Ghoda', value: 1550, heat: 4, chaal: 99, tag: 'Extreme' },
-    { id: 'saffron', name: 'Irani Saffron', value: 950, heat: 1, chaal: 2, tag: 'Perishable' },
-    { id: 'watches', name: 'Radium Watches', value: 850, heat: 2, chaal: 99, tag: 'Balanced' },
-    { id: 'attar', name: 'Attar-e-Khas', value: 820, heat: 0, chaal: 2, tag: 'Fragile' },
-    { id: 'tapes', name: 'Chakkar Tapes', value: 780, heat: 2, chaal: 99, tag: 'Hot on Rail' },
-    { id: 'masala', name: 'Masala Dabba', value: 260, heat: 0, chaal: 99, tag: 'Decoy' }
+    { id: 'ghoda', name: 'Ghoda', cost: 280, value: 1550, heat: 4, chaal: 99, tag: 'EXTREME', desc: 'Massive haul. Triggers Paresh Pandu on his lane unless masked.' },
+    { id: 'kasturi', name: 'Kasturi Gold', cost: 220, value: 1150, heat: 3, chaal: 99, tag: 'HIGH HEAT', desc: 'Heavy payout, but draws serious cop eyes.' },
+    { id: 'saffron', name: 'Irani Saffron', cost: 160, value: 980, heat: 1, chaal: 2, tag: 'FAST RUN', desc: 'High payout, low heat. Drops value if you arrive late.' },
+    { id: 'watches', name: 'Radium Watches', cost: 130, value: 850, heat: 2, chaal: 99, tag: 'BALANCED', desc: 'Reliable mid-tier haul with manageable heat.' },
+    { id: 'attar', name: 'Attar-e-Khas', cost: 110, value: 820, heat: 0, chaal: 2, tag: 'STEALTH', desc: 'Zero heat cover—just move fast before it spoils.' },
+    { id: 'tapes', name: 'Chakkar Tapes', cost: 90, value: 720, heat: 2, chaal: 3, tag: 'RAIL HOT', desc: 'Light payout; adds +1 extra Heat on the Local Train.' },
+    { id: 'masala', name: 'Masala Dabba', cost: 40, value: 260, heat: 0, chaal: 99, tag: 'DECOY', desc: 'Low value, zero heat. Smart pawn to offload at Pehla Padaav.' }
   ];
 
   const SHAANPATI_POOL = [
@@ -1073,17 +1066,21 @@
     const maalCards = MAAL_LIST.map(m => {
       const sel = r.bag.includes(m.id);
       const isCrack = puz.crackdown.includes(m.id);
-      const disabled = !sel && r.bag.length >= 3;
+      const canAfford = r.rokda >= m.cost;
+      const disabled = !sel && (r.bag.length >= 3 || !canAfford);
+      const expiryTxt = m.chaal < 99 ? `${m.chaal + (hasShaan('cooler') ? 1 : 0)} Chaal` : 'No Expiry';
       return `
         <button class="tcard ${sel ? 'selected' : ''} ${isCrack ? 'crackdown' : ''} ${disabled ? 'disabled' : ''}"
           onclick="window.TASKARI.toggleMaal('${m.id}')">
           ${isCrack ? `<span class="cop-tag cop-paresh">SEIZE</span>` : ''}
-          <div class="tcard-art">${maalSVG(m.id)}</div>
           <div class="tcard-title">${m.name}</div>
+          <div class="tcard-art">${maalSVG(m.id)}</div>
           <div class="tcard-meta">
-            <span>Pay: <strong>₹${m.value}</strong></span>
+            <span>Cost: <strong>₹${m.cost}</strong></span>
+            <span>Payout: <strong>₹${m.value}</strong></span>
+            <span>Expiry: <strong>${expiryTxt}</strong></span>
             <span>Heat: ${renderPips(m.heat, 4, 'heat', true)}</span>
-            <span>${m.chaal < 99 ? `Fresh: ${m.chaal} Chaal` : m.tag}</span>
+            <span style="margin-top:3px;font-size:0.72rem;line-height:1.25;opacity:0.9;">${m.desc}</span>
           </div>
         </button>
       `;
@@ -1498,10 +1495,19 @@
     start(mode) { startNewRun(mode); },
     toggleMaal(id) {
       const r = state.run;
+      const m = MAAL_LIST.find(x => x.id === id);
       const idx = r.bag.indexOf(id);
-      if (idx >= 0) r.bag.splice(idx, 1);
-      else if (r.bag.length < 3) r.bag.push(id);
-      else showToast('Bag full! Max 3 Maal.');
+      if (idx >= 0) {
+        r.bag.splice(idx, 1);
+        r.rokda += m.cost;
+      } else if (r.bag.length >= 3) {
+        showToast('Bag full! Max 3 Maal.');
+      } else if (r.rokda < m.cost) {
+        showToast('Rokda kam hai!');
+      } else {
+        r.bag.push(id);
+        r.rokda -= m.cost;
+      }
       render();
     },
     toggleShaan(id) {
