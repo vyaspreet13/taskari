@@ -868,6 +868,38 @@
   const LS_DAILY_PREFIX = 'taskari_daily_v1_';
   const LS_TUT_DONE = 'taskari_tut_done_v1';
 
+  // === V18 BOMBAY ALIAS GENERATOR REPOSITORY ===
+  const ALIAS_PREFIXES = [
+    'Babu', 'Chhote', 'Bade', 'Kalia', 'Lamba', 'Motu', 'Chikna', 'Langda',
+    'Khota', 'Dedh', 'Pukka', 'Tez', 'Sanna', 'Goli', 'Peti', 'Khabri',
+    'Shaana', 'Fattu', 'Daring', 'Shaatir', 'Ustaad', 'Dhansu', 'Jhakaas',
+    'Bindaas', 'Pakka', 'Khiladi', 'Thulla', 'Bantai', 'Tapori', 'Raja',
+    'Shayar', 'Mast', 'Khatarnak', 'Chalu', 'Nawab', 'Miyan', 'Seth',
+    'Bhai', 'Anna', 'Dada', 'Mama', 'Kaka', 'Chacha', 'Munna'
+  ];
+
+  const ALIAS_NOUNS = [
+    'Bisleri', 'Bandook', 'Biscuit', 'Kalaash', 'Pattar', 'Chakkar', 'Tamancha',
+    'Supari', 'Hafta', 'Khoka', 'Peti', 'Sikka', 'Chappal', 'Jhola', 'Rokda',
+    'Gilli', 'Danda', 'Paan', 'Beedi', 'Cutting', 'Vada', 'Bunmaska', 'Kaali-Peeli',
+    'Harbour', 'Jetty', 'Tiffin', 'Dabba', 'Kulfi', 'Soda', 'Gola', 'Topi',
+    'Chashma', 'Kurta', 'Lungi', 'Motor', 'Ferry', 'Signal', 'Meter', 'Ledger',
+    'Parchhi', 'Kancha', 'Lattu', 'Patang', 'Chabi', 'Tala', 'Bazaar', 'Gully',
+    'Dhanda', 'Mistry', 'Babu', 'Tawde', 'Pandu', 'Kaftaan', 'Don'
+  ];
+
+  function generateUnderworldAlias(enteredName) {
+    const clean = (enteredName || '').trim();
+    if (!clean) return '';
+    // If they already have a generated format like "Babu Bisleri (Aditya)", keep it
+    if (/\(.+\)$/.test(clean)) return clean;
+    const rng = Math.random;
+    const p = ALIAS_PREFIXES[Math.floor(rng() * ALIAS_PREFIXES.length)];
+    const n = ALIAS_NOUNS[Math.floor(rng() * ALIAS_NOUNS.length)];
+    return `${p} ${n} (${clean})`;
+  }
+
+
   function todayKey() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1527,7 +1559,7 @@
         </div>
         <p class="tagline">Maal chhupa, Chaal sambhal aur rokda kamaa. Pakda gaya toh seedha tadipaar.</p>
         <div class="alias-form">
-          <input id="aliasInput" class="alias-input" maxlength="16" placeholder="Naam kya hain chhote?" />
+          <input id="aliasInput" class="alias-input" maxlength="24" placeholder="Naam kya hain chhote?" />
           <button class="btn btn-primary" onclick="window.TASKARI.lockAlias()">LOCK NAAM &amp; ENTER</button>
         </div>
       </div>
@@ -2161,7 +2193,11 @@
     lockAlias() {
       const v = (document.getElementById('aliasInput')?.value || '').trim();
       if (!v) return showToast('Naam daal chhote!');
-      setAlias(v); state.screen = 'hub'; render();
+      const fullAlias = generateUnderworldAlias(v);
+      setAlias(fullAlias);
+      showToast(`Tera naya naam: ${fullAlias}`);
+      state.screen = 'hub';
+      render();
     },
     openScreen(scr) { state.screen = scr; render(); },
     async openKhata() { state.screen = 'khata'; state.khataLoading = true; render(); state.khataData = await fetchKhata(); state.khataLoading = false; render(); },
