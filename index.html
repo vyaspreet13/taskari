@@ -420,39 +420,31 @@
   .panel { animation: dealIn 0.28s ease-out both; }
   .tcard.selected { transform: rotate(-0.8deg) translateY(-2px); box-shadow: 0 0 0 3px var(--teal), 6px 6px 0px var(--ink); }
 
-  /* Torn Khabri Clue Slips */
-  .clue-slips { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  /* Torn Paper Strip Clues */
+  .clue-slips { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
   .clue-slip {
-    background: #fffdf5;
-    border: 2.5px solid var(--ink);
-    border-radius: 6px;
-    padding: 8px 11px;
-    box-shadow: 2px 3px 0px var(--ink);
-    cursor: pointer;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    transition: transform 0.1s ease, opacity 0.15s ease;
+    position: relative;
+    background: #fffaf0;
+    color: var(--ink);
+    padding: 10px 16px;
+    border-top: 1.5px solid rgba(26,20,18,0.22);
+    border-bottom: 2px solid rgba(26,20,18,0.35);
+    filter: drop-shadow(2px 3px 0px rgba(26,20,18,0.85));
+    clip-path: polygon(
+      1% 0%, 98% 2%, 100% 18%, 97% 36%, 100% 58%, 98% 82%, 99% 100%,
+      2% 98%, 0% 80%, 2.5% 55%, 0% 30%, 2% 10%
+    );
     text-align: left;
   }
-  .clue-slip:nth-child(odd) { transform: rotate(-0.5deg); }
-  .clue-slip:nth-child(even) { transform: rotate(0.4deg); }
-  .clue-slip.checked { opacity: 0.56; text-decoration: line-through; background: #efe6cc; }
-  .clue-check {
-    width: 18px;
-    height: 18px;
-    min-width: 18px;
-    border: 2.5px solid var(--ink);
-    border-radius: 4px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.72rem;
-    font-weight: 900;
-    background: #fff;
-    margin-top: 2px;
+  .clue-slip:nth-child(odd) { transform: rotate(-0.7deg); }
+  .clue-slip:nth-child(even) { transform: rotate(0.6deg); }
+  .clue-slip:nth-child(3) {
+    background: #fdf4dc;
+    clip-path: polygon(
+      0% 4%, 99% 0%, 97% 22%, 100% 48%, 98% 76%, 100% 98%,
+      1% 100%, 2% 72%, 0% 44%, 2% 18%
+    );
   }
-  .clue-slip.checked .clue-check { background: var(--emerald); color: #fff; }
 
   /* Speech Bubble for Nakabandi Cop */
   .speech-bubble {
@@ -532,6 +524,65 @@
     border-top: 2px dashed rgba(26,20,18,0.35);
     padding-top: 5px;
     margin-top: 2px;
+  }
+  /* === BOLI STREET NOTEPAD === */
+  .notepad {
+    position: relative;
+    background-color: #fffdf5;
+    background-image:
+      linear-gradient(to right, transparent 42px, rgba(201,51,43,0.45) 42px, rgba(201,51,43,0.45) 44px, transparent 44px),
+      repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(23,107,104,0.22) 31px, rgba(23,107,104,0.22) 32px);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 20px 18px 22px 58px;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+  .notepad::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 22px;
+    bottom: 22px;
+    width: 14px;
+    background-image: radial-gradient(circle, var(--cream) 4.5px, var(--ink) 5px, var(--ink) 6px, transparent 6.5px);
+    background-size: 14px 36px;
+    background-repeat: repeat-y;
+  }
+  .notepad-title {
+    font-family: 'Shrikhand', 'Bungee', serif;
+    font-size: 1.25rem;
+    color: var(--crimson);
+    margin: 0 0 10px;
+    letter-spacing: 0.02em;
+    text-decoration: underline wavy var(--mustard) 2px;
+    text-underline-offset: 4px;
+  }
+  .notepad-entry {
+    line-height: 32px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1f1916;
+    margin: 0;
+  }
+  .notepad-term {
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.8rem;
+    color: var(--teal);
+    letter-spacing: 0.03em;
+    margin-right: 6px;
+  }
+  .notepad-note {
+    margin-top: 14px;
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: #fbe192;
+    border: 2px dashed var(--ink);
+    padding: 4px 10px;
+    border-radius: 6px;
+    transform: rotate(-1.5deg);
   }
 </style>
 </head>
@@ -704,14 +755,27 @@
   ];
 
   const GLOSSARY = [
-    ['Pehla Padaav', 'First leg out of Ballard Pier.'],
-    ['Dusra Padaav', 'Final dash to Crawford Market.'],
-    ['Chaal', 'Time pips ticking away. Too slow and perishables spoil.'],
-    ['Heat', 'Cop attention pips. High Heat triggers roadblocks.'],
-    ['Nakabandi Puchhtaach', 'Roadblock grilling. Bluff Paresh, grease Tawde, or lose your maal.'],
+    ['Pehla Padaav', 'First leg out of Ballard Pier toward your stopover.'],
+    ['Dusra Padaav', 'Final dash to Crawford Market where Naaji waits.'],
+    ['Chaal', 'Time pips ticking away. Move slow and perishables spoil.'],
+    ['Heat', 'Cop attention pips. Too much Heat pulls you into a roadblock.'],
+    ['Nakabandi Puchhtaach', 'Timed roadblock grilling. Bluff Paresh, grease Tawde, or lose it all.'],
+    ['Fielding', 'Items the cops are specifically hunting for today at Nakabandi.'],
     ['Kharcha-paani', 'Live cash bribe scaled to your bag. Works on Tawde, backfires on Paresh.'],
-    ['Shaanpati', 'Single-use street tools consumed the moment they trigger.'],
-    ['Sikke', 'Eight hidden brass tokens earned for clever runs.']
+    ['Hafta', 'The regular cut a crooked cop expects to look the other way.'],
+    ['Setting', 'An under-the-table arrangement with a thulla who plays ball.'],
+    ['Shaanpati', 'Single-use street cards consumed the moment they trigger.'],
+    ['Jhola', 'Your smuggling bag. Holds up to 3 Maal and stays pinned on screen.'],
+    ['Maal', 'The contraband cargo you pack, flip, or haul to Crawford Market.'],
+    ['Rokda', 'Cash in hand. Buys Maal, tickets, Shaanpati cards, and bribes.'],
+    ['Mammu', 'Street slang for an honest, by-the-book cop (Paresh Pandu).'],
+    ['Thulla', 'Street slang for a beat cop you can sometimes buy off (Tawde).'],
+    ['Pantar', 'Sidekick / small-time runner—how Thulla Tawde calls you out.'],
+    ['Shaane', 'Wise-guy / smart-aleck—how Paresh Pandu greets you at a roadblock.'],
+    ['Khota Sikka', 'A decoy or low-value piece (like Masala Dabba) used to cool Heat.'],
+    ['Peti', 'A fat payout or stack of cash waiting with the right buyer.'],
+    ['Tadipaar', 'Run out of town. What happens when you fail the target or time runs out.'],
+    ['Sikke', 'Eight hidden brass tokens earned for clever or gutsy runs.']
   ];
 
   // === CONTEXTUAL 2-ROUND COVER STORIES ===
@@ -777,13 +841,13 @@
     const zeroHeatBuy = (b1.heat === 0 || b2.heat === 0) ? 'one carries 0 Heat' : 'neither carries 0 Heat';
 
     const clue1 = pareshLaneLeg1 === 'road'
-      ? 'Clue 1 · The Beat (60%): The thulla who takes setting refused any ticket with 0 Heat and 3 Chaal. No Ferry crosses the honest mammu on Pehla Padaav.'
-      : 'Clue 1 · The Beat (60%): Only rubber tires can buy silence with rokda today. The honest mammu holds the lane where steel meets salt water.';
+      ? 'The thulla who takes setting refused any ticket with 0 Heat and 3 Chaal. No Ferry crosses the honest mammu on Pehla Padaav.'
+      : 'Only rubber tires can buy silence with rokda today. The honest mammu holds the lane where steel meets salt water.';
 
-    const clue2 = `Clue 2 · The Hot Seth (75%): One Stop #1 buyer pays +20% on two items totaling ₹${buySum} in today's base Payout; ${zeroHeatBuy}, and his shop sits ${hotDest.water ? 'by the tide' : 'deep inland'}.`;
+    const clue2 = `One Stop #1 buyer pays +20% on two items totaling ₹${buySum} in today's base Payout; ${zeroHeatBuy}, and his shop sits ${hotDest.water ? 'by the tide' : 'deep inland'}.`;
 
     const expiryLabel = xIsPerish ? 'both spoil on a slow run' : 'neither has an expiry clock';
-    const clue3 = `Clue 3 · The Fielding (85%): Cops set tight fielding on X and Y—X is one of Clue 2's items, ${expiryLabel}, neither is a khota sikka, and together they total ₹${pairCost} Cost / ${pairHeat} Heat.`;
+    const clue3 = `Cops set tight fielding on X and Y—X is one of Clue 2's items, ${expiryLabel}, neither is a khota sikka, and together they total ₹${pairCost} Cost / ${pairHeat} Heat.`;
 
     let twistAdvice = '';
     if (twist.id === 'monsoon') {
@@ -797,7 +861,7 @@
     } else {
       twistAdvice = 'Cooler tracks invite heavier iron—remember who waits at the end of the line.';
     }
-    const clue4 = `Clue 4 · Today's Twist (95% · ${twist.name}): ${twist.text} ${twistAdvice}`;
+    const clue4 = `${twist.name} — ${twist.text} ${twistAdvice}`;
 
     return {
       date: dateStr,
@@ -1128,13 +1192,9 @@
     const r = state.run;
     const puz = state.activePuzzle;
     const isTut = state.mode === 'tutorial';
-    const tipsHtml = puz.tips.map((t, i) => {
-      const chk = !!state.checkedClues[i];
-      return `<button class="clue-slip ${chk ? 'checked' : ''}" onclick="window.TASKARI.toggleClue(${i})">
-        <span class="clue-check">${chk ? '✓' : ''}</span>
-        <span style="font-size:0.83rem;font-weight:600;line-height:1.3;">${t}</span>
-      </button>`;
-    }).join('');
+    const tipsHtml = puz.tips.map((t) =>
+      `<div class="clue-slip"><span style="font-size:0.83rem;font-weight:600;line-height:1.38;">${t}</span></div>`
+    ).join('');
     const intelHtml = r.intel.length
       ? `<div class="panel panel-crimson" style="padding:10px;"><strong>Previous Try Notes:</strong><ul class="tip-list">${r.intel.map(i=>`<li>${i}</li>`).join('')}</ul></div>`
       : '';
@@ -1522,7 +1582,17 @@
   }
 
   function renderBoli() {
-    return `${renderTopNav('BOLI · STREET TALK')}<div class="panel"><div class="section-title">BOMBAY SLANG GLOSSARY</div><div class="table-wrap"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>${GLOSSARY.map(([t,d])=>`<tr><td><strong>${t}</strong></td><td>${d}</td></tr>`).join('')}</tbody></table></div></div>`;
+    const lines = GLOSSARY.map(([t, d]) =>
+      `<p class="notepad-entry"><span class="notepad-term">${t}:</span>${d}</p>`
+    ).join('');
+    return `
+      ${renderTopNav('BOLI · STREET TALK')}
+      <div class="notepad">
+        <h2 class="notepad-title">Munna's Pocket Diary</h2>
+        ${lines}
+        <div class="notepad-note">PS: Don't flash this diary near Paresh Pandu.</div>
+      </div>
+    `;
   }
 
   // === ACTIONS ===
