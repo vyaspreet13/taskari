@@ -364,6 +364,175 @@
   .section-title { font-family: 'Bungee', sans-serif; font-size: 1rem; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .share-box { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; background: #1a1412; color: #f6eed6; padding: 12px; border-radius: 10px; white-space: pre-wrap; margin-top: 10px; }
+
+  /* === V5 TACTILE PRINT & RETRO-POP UI SPICE === */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.038;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    background: radial-gradient(circle at center, transparent 58%, rgba(26,20,18,0.16) 100%);
+  }
+
+  /* Perforated Ticket-Stub Topbar */
+  .topbar {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-left-style: dashed;
+    border-right-style: dashed;
+    border-radius: 10px;
+    padding: 8px 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Rubber Stamp Badges */
+  .stamp {
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border: 2.5px dashed var(--crimson);
+    color: var(--crimson);
+    border-radius: 4px;
+    display: inline-block;
+    transform: rotate(-3deg);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(255,248,231,0.8);
+  }
+  .stamp-teal { border-color: var(--teal); color: var(--teal); }
+  .stamp-gold { border-color: #9e6b00; color: #7a5200; }
+
+  /* Staggered Card Deal Entrance */
+  @keyframes dealIn {
+    0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .panel { animation: dealIn 0.28s ease-out both; }
+  .tcard.selected { transform: rotate(-0.8deg) translateY(-2px); box-shadow: 0 0 0 3px var(--teal), 6px 6px 0px var(--ink); }
+
+  /* Torn Khabri Clue Slips */
+  .clue-slips { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .clue-slip {
+    background: #fffdf5;
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 8px 11px;
+    box-shadow: 2px 3px 0px var(--ink);
+    cursor: pointer;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+    text-align: left;
+  }
+  .clue-slip:nth-child(odd) { transform: rotate(-0.5deg); }
+  .clue-slip:nth-child(even) { transform: rotate(0.4deg); }
+  .clue-slip.checked { opacity: 0.56; text-decoration: line-through; background: #efe6cc; }
+  .clue-check {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 900;
+    background: #fff;
+    margin-top: 2px;
+  }
+  .clue-slip.checked .clue-check { background: var(--emerald); color: #fff; }
+
+  /* Speech Bubble for Nakabandi Cop */
+  .speech-bubble {
+    position: relative;
+    background: #fffdf5;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 10px 13px;
+    margin-top: 6px;
+    box-shadow: var(--shadow-sm);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  /* Siren Pulse + Countdown Bar */
+  @keyframes sirenGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,51,43,0), 4px 4px 0px #1a1412; }
+    50% { box-shadow: 0 0 18px 2px rgba(201,51,43,0.42), 4px 4px 0px #1a1412; }
+  }
+  .nakabandi-live { animation: sirenGlow 1.6s ease-in-out infinite; }
+  .timer-wrap {
+    margin-top: 10px;
+    background: #1a1412;
+    border: 3px solid var(--ink);
+    border-radius: 9px;
+    padding: 3px;
+    position: relative;
+    height: 24px;
+    overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%;
+    border-radius: 5px;
+    background: var(--emerald);
+    transition: width 0.25s linear, background-color 0.25s ease;
+  }
+  .timer-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 1px 1px 0px #000;
+  }
+
+  @keyframes microShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .shake { animation: microShake 0.3s ease-in-out; }
+
+  @keyframes heatPulse {
+    0%, 100% { border-color: var(--ink); }
+    50% { border-color: var(--crimson); }
+  }
+  .hud-danger { animation: heatPulse 1s ease-in-out infinite; background: #fde2df; }
+
+  @keyframes stampSlam {
+    0% { transform: scale(1.7) rotate(-8deg); opacity: 0; }
+    100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+  }
+  .slam-title { animation: stampSlam 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* Crisp Perforated Transport Ticket */
+  .ticket {
+    background-image: linear-gradient(to right, rgba(26,20,18,0.06) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+  .ticket .tcard-meta {
+    border-top: 2px dashed rgba(26,20,18,0.35);
+    padding-top: 5px;
+    margin-top: 2px;
+  }
 </style>
 </head>
 <body>
@@ -545,6 +714,13 @@
     ['Sikke', 'Eight hidden brass tokens earned for clever runs.']
   ];
 
+  // === CONTEXTUAL 2-ROUND COVER STORIES ===
+  const COVER_STORIES = [
+    { id: 'merchant', label: 'Shaadi Ka Samaan (Merchant)', desc: 'Spice, scent & wedding gifts for a family function.' },
+    { id: 'babu', label: 'Daftar Ka Kaam (Babu / Clerk)', desc: 'Official parcels & paperwork for the customs yard.' },
+    { id: 'dockhand', label: 'Jetty / Mistri Parts (Dockhand)', desc: 'Spare hardware & tools shifted from the harbour.' }
+  ];
+
   // === STORAGE ===
   function getAlias() { return localStorage.getItem(LS_ALIAS) || ''; }
   function setAlias(name) { localStorage.setItem(LS_ALIAS, name.trim()); }
@@ -555,24 +731,73 @@
   function getDailyState(dateStr) { try { return JSON.parse(localStorage.getItem(LS_DAILY_PREFIX + dateStr) || 'null'); } catch { return null; } }
   function saveDailyState(dateStr, st) { localStorage.setItem(LS_DAILY_PREFIX + dateStr, JSON.stringify(st)); }
 
-  // === CRYPTIC DAILY PUZZLE ===
-  function buildDailyPuzzle(dateStr) {
-    const rng = mulberry32(hashStr('TASKARI-' + dateStr));
+  // === FULLY INTERCONNECTED CAT DILR DAILY PUZZLE ENGINE (V5) ===
+  function buildDailyPuzzle(dateStr, seedPrefix = 'TASKARI-DAILY-') {
+    const rng = mulberry32(hashStr(seedPrefix + dateStr));
     const pareshLaneLeg1 = rng() < 0.5 ? 'road' : 'railwater';
     const tawdeLaneLeg1 = pareshLaneLeg1 === 'road' ? 'railwater' : 'road';
-    const crackPool = ['kasturi', 'ghoda', 'saffron', 'watches', 'tapes'];
-    const c1 = crackPool[Math.floor(rng() * crackPool.length)];
-    let c2 = crackPool[Math.floor(rng() * crackPool.length)];
-    if (c2 === c1) c2 = crackPool[(crackPool.indexOf(c1) + 1) % crackPool.length];
-    const m1 = MAAL_LIST.find(m => m.id === c1);
-    const m2 = MAAL_LIST.find(m => m.id === c2);
-    const startRokda = 680 + Math.floor(rng() * 4) * 30;
-    const targetRokda = 2950 + Math.floor(rng() * 4) * 100;
     const hotDest = DESTINATIONS[Math.floor(rng() * DESTINATIONS.length)];
 
-    const patrolClue = pareshLaneLeg1 === 'road'
-      ? 'Honest boots are squeaking near the cab stands today. Steel tracks smell like cheap chai.'
-      : 'Strict whistles are echoing off the iron tracks and jetty today. Asphalt looks greasy.';
+    // Daily-shifted Maal prices & payouts so every day feels fresh
+    const maalMap = {};
+    MAAL_LIST.forEach(m => {
+      const costShift = Math.floor(rng() * 3) * 10 - 10; // -10, 0, +10
+      const valShift = Math.floor(rng() * 5) * 20 - 40;  // -40 .. +40
+      maalMap[m.id] = {
+        cost: Math.max(30, m.cost + costShift),
+        value: Math.max(200, m.value + valShift)
+      };
+    });
+
+    const startRokda = 680 + Math.floor(rng() * 4) * 30;
+    const targetRokda = 2950 + Math.floor(rng() * 4) * 100;
+
+    // Daily Twist adds tactical complexity without locking out free will
+    const twists = [
+      { id: 'monsoon', name: 'Monsoon Surge', text: 'Rain flooded the tar—Road tickets burn +1 extra Chaal today, making perishable runs tighter.' },
+      { id: 'strike', name: 'Harbour Strike', text: 'Padlocks on the jetty—Harbour Ferry is shut on Pehla Padaav today, pushing water-route smugglers onto the Local Train.' },
+      { id: 'hafta', name: 'Tight Ledger', text: 'The thulla raised his hafta (+10% bribe cut)—greasing palms eats deeper into your payout.' },
+      { id: 'quiet', name: 'Quiet Tracks', text: 'Signals are dead—Rail & Water runs cooler (-1 Heat on your Leg 1 ticket), tempting bolder cargo.' }
+    ];
+    const twist = twists[Math.floor(rng() * twists.length)];
+
+    // Interlocked Fielding Pair: X from Hot Seth's buyers; Y shares X's expiry status (non-decoy)
+    const xId = hotDest.buys[Math.floor(rng() * hotDest.buys.length)];
+    const xItem = MAAL_LIST.find(m => m.id === xId);
+    const xIsPerish = xItem.chaal < 99;
+    const yPool = MAAL_LIST.filter(m => m.id !== xId && (m.chaal < 99) === xIsPerish && m.id !== 'masala');
+    const yItem = yPool[Math.floor(rng() * yPool.length)];
+    const pairCost = maalMap[xItem.id].cost + maalMap[yItem.id].cost;
+    const pairHeat = xItem.heat + yItem.heat;
+
+    // Hot Seth buyers (Clue 2)
+    const b1 = MAAL_LIST.find(m => m.id === hotDest.buys[0]);
+    const b2 = MAAL_LIST.find(m => m.id === hotDest.buys[1]);
+    const buySum = maalMap[b1.id].value + maalMap[b2.id].value;
+    const zeroHeatBuy = (b1.heat === 0 || b2.heat === 0) ? 'one carries 0 Heat' : 'neither carries 0 Heat';
+
+    const clue1 = pareshLaneLeg1 === 'road'
+      ? 'Clue 1 · The Beat (60%): The thulla who takes setting refused any ticket with 0 Heat and 3 Chaal. No Ferry crosses the honest mammu on Pehla Padaav.'
+      : 'Clue 1 · The Beat (60%): Only rubber tires can buy silence with rokda today. The honest mammu holds the lane where steel meets salt water.';
+
+    const clue2 = `Clue 2 · The Hot Seth (75%): One Stop #1 buyer pays +20% on two items totaling ₹${buySum} in today's base Payout; ${zeroHeatBuy}, and his shop sits ${hotDest.water ? 'by the tide' : 'deep inland'}.`;
+
+    const expiryLabel = xIsPerish ? 'both spoil on a slow run' : 'neither has an expiry clock';
+    const clue3 = `Clue 3 · The Fielding (85%): Cops set tight fielding on X and Y—X is one of Clue 2's items, ${expiryLabel}, neither is a khota sikka, and together they total ₹${pairCost} Cost / ${pairHeat} Heat.`;
+
+    let twistAdvice = '';
+    if (twist.id === 'monsoon') {
+      twistAdvice = pareshLaneLeg1 === 'road'
+        ? 'Tar is slow AND honest today—steel/water buys you time if you can handle the thulla.'
+        : 'Tar takes +1 Chaal today—check your expiry math before packing perishables for Tawde\'s road.';
+    } else if (twist.id === 'strike') {
+      twistAdvice = 'With the Ferry locked, only the Local Train touches Rail & Water—watch the extra Heat if you carry bootleg reels.';
+    } else if (twist.id === 'hafta') {
+      twistAdvice = 'A heavier bribe cut makes dodging the hot mammu or packing cooler cargo pay off harder.';
+    } else {
+      twistAdvice = 'Cooler tracks invite heavier iron—remember who waits at the end of the line.';
+    }
+    const clue4 = `Clue 4 · Today's Twist (95% · ${twist.name}): ${twist.text} ${twistAdvice}`;
 
     return {
       date: dateStr,
@@ -580,14 +805,19 @@
       targetRokda,
       pareshLaneLeg1,
       tawdeLaneLeg1,
-      crackdown: [c1, c2],
+      crackdown: [xItem.id, yItem.id],
       hotDestId: hotDest.id,
-      tips: [
-        patrolClue,
-        `Docks are twitchy—anything like ${m1.clue} or ${m2.clue} goes straight in the locker if grilled.`,
-        `Rumour says ${hotDest.clue} is paying sweeter than usual on the first stop.`
-      ]
+      maalMap,
+      twist,
+      tips: [clue1, clue2, clue3, clue4]
     };
+  }
+
+  function getMaalStats(id) {
+    const base = MAAL_LIST.find(m => m.id === id);
+    const puz = state.activePuzzle || state.puzzle;
+    const dyn = (puz && puz.maalMap && puz.maalMap[id]) ? puz.maalMap[id] : { cost: base.cost, value: base.value };
+    return { ...base, cost: dyn.cost, value: dyn.value };
   }
 
   async function postKhata(payload) {
@@ -616,8 +846,53 @@
     khataData: null,
     khataLoading: false,
     run: null,
-    toastTimer: null
+    toastTimer: null,
+    nkTimer: null,
+    nkTimeLeft: 60,
+    nkTimeMax: 60,
+    checkedClues: {},
+    shakeNow: false
   };
+
+  function stopNakabandiTimer() {
+    if (state.nkTimer) { clearInterval(state.nkTimer); state.nkTimer = null; }
+  }
+  function startNakabandiTimer(seconds) {
+    stopNakabandiTimer();
+    state.nkTimeMax = seconds;
+    state.nkTimeLeft = seconds;
+    state.nkTimer = setInterval(() => {
+      if (state.screen !== 'game' || !state.run || state.run.phase !== 'nakabandi') {
+        stopNakabandiTimer();
+        return;
+      }
+      state.nkTimeLeft -= 1;
+      const bar = document.getElementById('nkTimerBar');
+      const lbl = document.getElementById('nkTimerLabel');
+      if (bar && lbl) {
+        const pct = Math.max(0, (state.nkTimeLeft / state.nkTimeMax) * 100);
+        bar.style.width = pct + '%';
+        bar.style.backgroundColor = state.nkTimeLeft <= 10 ? '#c9332b' : (state.nkTimeLeft <= 20 ? '#e6a817' : '#1f8a4c');
+        lbl.textContent = `TIME LEFT: ${state.nkTimeLeft}s`;
+      }
+      if (state.nkTimeLeft <= 0) {
+        stopNakabandiTimer();
+        triggerTimeoutLoss();
+      }
+    }, 1000);
+  }
+  function triggerTimeoutLoss() {
+    const r = state.run;
+    r.confiscated = [...r.bag];
+    r.bag = [];
+    r.postMortem = 'Time ran out at the Nakabandi! Entire Jhola confiscated — instant Tadipaar.';
+    showToast('TIME UP! Entire Jhola confiscated!');
+    finishRun(true);
+  }
+  function triggerShake() {
+    state.shakeNow = true;
+    setTimeout(() => { state.shakeNow = false; }, 350);
+  }
 
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -643,20 +918,7 @@
     state.mode = mode;
     const isTut = mode === 'tutorial';
     const puz = isTut
-      ? {
-          date: 'TRAINING',
-          startRokda: 760,
-          targetRokda: 2400,
-          pareshLaneLeg1: 'road',
-          tawdeLaneLeg1: 'railwater',
-          crackdown: ['tapes', 'watches'],
-          hotDestId: 'chor',
-          tips: [
-            'Training clue: honest boots on asphalt today; greased palms on rail and water.',
-            'Word is out: glowing dials and bootleg reels are getting locked up on failure.',
-            'The scrap lanes are quiet and paying sweeter on stop one.'
-          ]
-        }
+      ? buildDailyPuzzle('TRAINING-01', 'TASKARI-TUTORIAL-')
       : state.puzzle;
 
     let daily = null;
@@ -693,6 +955,10 @@
       bluffRound: 1,
       bluffWon: 0,
       lastBluffAction: null,
+      coverStory: null,
+      r1Passed: false,
+      usedShaanR1: false,
+      storyConsistent: null,
       won: false,
       finalPayout: 0,
       multiplier: 1,
@@ -833,7 +1099,7 @@
         <div class="hud-item"><span class="hud-label">Rokda</span><span class="hud-val">₹${r.rokda}</span></div>
         <div class="hud-item"><span class="hud-label">Target</span><span class="hud-val">₹${puz.targetRokda}</span></div>
         <div class="hud-item"><span class="hud-label">Chaal</span><span>${renderPips(r.chaalUsed, r.maxChaal, 'chaal')}</span></div>
-        <div class="hud-item"><span class="hud-label">Heat</span><span>${renderPips(r.heat, 5, 'heat')}</span></div>
+        <div class="hud-item ${r.heat >= 4 ? 'hud-danger' : ''}"><span class="hud-label">Heat</span><span>${renderPips(r.heat, 5, 'heat')}</span></div>
       </div>
       ${r.phase !== 'loadout' ? renderJholaTray() : ''}
     `;
@@ -862,12 +1128,19 @@
     const r = state.run;
     const puz = state.activePuzzle;
     const isTut = state.mode === 'tutorial';
-    const tipsHtml = puz.tips.map(t => `<li>${t}</li>`).join('');
+    const tipsHtml = puz.tips.map((t, i) => {
+      const chk = !!state.checkedClues[i];
+      return `<button class="clue-slip ${chk ? 'checked' : ''}" onclick="window.TASKARI.toggleClue(${i})">
+        <span class="clue-check">${chk ? '✓' : ''}</span>
+        <span style="font-size:0.83rem;font-weight:600;line-height:1.3;">${t}</span>
+      </button>`;
+    }).join('');
     const intelHtml = r.intel.length
       ? `<div class="panel panel-crimson" style="padding:10px;"><strong>Previous Try Notes:</strong><ul class="tip-list">${r.intel.map(i=>`<li>${i}</li>`).join('')}</ul></div>`
       : '';
 
-    const maalCards = MAAL_LIST.map(m => {
+    const maalCards = MAAL_LIST.map(raw => {
+      const m = getMaalStats(raw.id);
       const sel = r.bag.includes(m.id);
       const canAfford = r.rokda >= m.cost;
       const disabled = !sel && (r.bag.length >= 3 || !canAfford);
@@ -906,7 +1179,7 @@
         <div class="char-avatar">${SVG_CHARS.munna}</div>
         <div>
           <div class="display" style="font-size:0.86rem;">MUNNA KHABRI'S WHISPERS</div>
-          <ul class="tip-list">${tipsHtml}</ul>
+          <div class="clue-slips">${tipsHtml}</div>
         </div>
       </div>
       ${intelHtml}
@@ -943,7 +1216,8 @@
 
     const destObj = DESTINATIONS.find(d => d.id === r.selectedDest);
     const transCards = TRANSPORTS.map(t => {
-      const blocked = (t.waterOnly && destObj && !destObj.water) || r.rokda < t.cost;
+      const strikeBlock = state.activePuzzle.twist && state.activePuzzle.twist.id === 'strike' && t.id === 'ferry';
+      const blocked = strikeBlock || (t.waterOnly && destObj && !destObj.water) || r.rokda < t.cost;
       const sel = r.selectedTransport === t.id;
       return `
         <button class="tcard ticket ${sel ? 'selected' : ''} ${blocked ? 'disabled' : ''}"
@@ -973,29 +1247,77 @@
     `;
   }
 
+  const GMAT_CR_CHOICES = [
+    { id: 'merchant', text: 'Rail cuts transit loss for perishable goods bound for southern buyers.' },
+    { id: 'babu', text: 'Official municipal dispatches bypass road checks via courier routes.' },
+    { id: 'dockhand', text: 'Harbour contractors ordered spare mechanical parts; off-peak avoids delays.' },
+    { id: 'iron', text: 'Unlabelled ironware moves nightly here, so manifests are never issued.' }
+  ];
+
   function renderNakabandi() {
     const r = state.run;
     const isParesh = r.copMeeting === 'paresh';
     const copName = isParesh ? 'PARESH PANDU' : 'THULLA TAWDE';
-    const quote = isParesh
-      ? '"Bag kholo! Imandaar afsar ke saamne koi chaal nahi."'
-      : `"Arre chhote... ₹${r.bribeQuote} kharcha-paani de, warna maal gaya."`;
+    const transName = (TRANSPORTS.find(t => t.id === r.selectedTransport) || {}).name || 'foot';
+    const destName = (DESTINATIONS.find(d => d.id === r.selectedDest) || {}).name || 'Crawford Market';
+    const crackHit = r.bag.some(id => state.activePuzzle.crackdown.includes(id));
+
+    let quote = '';
+    if (r.bluffRound === 1) {
+      quote = isParesh
+        ? `"Ae shaane, ${transName} se ${destName} ja raha hai${crackHit ? ' aur jhola bhaari lag raha hai' : ''}? Seedha bol—justify this trip."`
+        : `"Ae pantar, ${transName} pe akela ghoom raha hai ${destName} ki taraf. Setting karega ya solid jawab dega?"`;
+    } else if (r.usedShaanR1) {
+      quote = isParesh
+        ? `"Ae shaane, that paper was too clean. Now defend what's actually in the jhola—one slip and it opens."`
+        : `"Ae pantar, clever trick—now give me a real answer, or the hafta gets heavier."`;
+    } else {
+      quote = isParesh
+        ? `"Ae shaane, prove your Round 1 claim matches ${destName} and what's in that jhola."`
+        : `"Ae pantar, double down cleanly on your story, or cough up ₹${r.bribeQuote} kharcha-paani."`;
+    }
+
+    const hasBluffShaan = r.shaanpati.some(id => id === 'manifest' || id === 'tipoff');
+    const pct = Math.max(0, (state.nkTimeLeft / state.nkTimeMax) * 100);
+    const barColor = state.nkTimeLeft <= 10 ? '#c9332b' : (state.nkTimeLeft <= 20 ? '#e6a817' : '#1f8a4c');
+
+    const storyBtns = GMAT_CR_CHOICES.map((c, idx) => {
+      const letter = ['A','B','C','D'][idx];
+      return `
+        <button class="tcard" style="width:100%;" onclick="window.TASKARI.pickCoverStory('${c.id}')">
+          <div class="tcard-meta" style="font-size:0.84rem;color:#1a1412;"><strong>${letter}.</strong> ${c.text}</div>
+        </button>
+      `;
+    }).join('');
 
     return `
-      <div class="panel panel-crimson">
+      <div class="panel panel-crimson nakabandi-live ${state.shakeNow ? 'shake' : ''}">
         <div class="char-strip">
           <div class="char-avatar ${isParesh ? 'cop-honest' : 'cop-corrupt'}">${isParesh ? SVG_CHARS.paresh : SVG_CHARS.tawde}</div>
-          <div>
-            <div class="display" style="font-size:1rem;">NAKABANDI PUCHHTAACH</div>
-            <div class="badge badge-ink" style="margin:4px 0;">${copName} · ROUND ${r.bluffRound}/2</div>
-            <div style="font-size:0.86rem;font-weight:700;">${quote}</div>
-            ${r.lastBluffAction ? `<div class="mono" style="font-size:0.72rem;margin-top:4px;color:var(--crimson);">Repeating the same story raises suspicion!</div>` : ''}
+          <div style="flex:1;">
+            <div class="row-between">
+              <div class="display" style="font-size:1rem;">NAKABANDI PUCHHTAACH</div>
+              <span class="stamp">${copName} · R${r.bluffRound}/2</span>
+            </div>
+            <div class="speech-bubble">${quote}</div>
           </div>
         </div>
+        <div class="timer-wrap">
+          <div id="nkTimerBar" class="timer-bar" style="width:${pct}%;background-color:${barColor};"></div>
+          <div id="nkTimerLabel" class="timer-label">TIME LEFT: ${state.nkTimeLeft}s</div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="mono" style="font-size:0.7rem;font-weight:700;margin-bottom:6px;">
+            PICK THE BEST-SUPPORTED STATEMENT FOR YOUR JHOLA &amp; ROUTE:
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">${storyBtns}</div>
+        </div>
         <div class="actions">
-          <button class="btn btn-primary" onclick="window.TASKARI.nakabandiAction('bluff')">TALK SMOOTH (BLUFF)</button>
-          <button class="btn btn-teal" onclick="window.TASKARI.nakabandiAction('cover')">SHOW COVER STORY</button>
-          ${!isParesh ? `<button class="btn btn-danger" ${r.rokda < r.bribeQuote ? 'disabled' : ''} onclick="window.TASKARI.nakabandiAction('bribe')">KHARCHA-PAANI (₹${r.bribeQuote})</button>`
+          <button class="btn btn-teal" ${!hasBluffShaan ? 'disabled' : ''} onclick="window.TASKARI.nakabandiAction('shaan')">
+            ${!hasBluffShaan ? 'USE SHAANPATI CARD (NONE LEFT)' : 'USE SHAANPATI CARD'}
+          </button>
+          ${!isParesh
+            ? `<button class="btn btn-danger" ${r.rokda < r.bribeQuote ? 'disabled' : ''} onclick="window.TASKARI.nakabandiAction('bribe')">KHARCHA-PAANI (₹${r.bribeQuote})</button>`
             : `<button class="btn btn-danger" onclick="window.TASKARI.nakabandiAction('bribe')">TRY BRIBE (RISKY)</button>`}
         </div>
       </div>
@@ -1008,7 +1330,7 @@
     const puz = state.activePuzzle;
 
     const bagCards = r.bag.map(id => {
-      const m = MAAL_LIST.find(x => x.id === id);
+      const m = getMaalStats(id);
       const wants = dest.buys.includes(id);
       const mult = dest.id === puz.hotDestId && wants ? 1.2 : 1;
       const salePrice = Math.round(m.value * (wants ? 0.85 : 0.55) * mult);
@@ -1072,7 +1394,7 @@
     return `
       <div class="panel panel-teal">
         <div class="display" style="font-size:0.95rem;">DUSRA PADAAV · ${dest.name.toUpperCase()} → CRAWFORD MARKET</div>
-        <div style="font-size:0.82rem;font-weight:700;margin-top:4px;">Word is the cops swapped beats while you stopped. Pick your final ticket carefully.</div>
+        <div style="font-size:0.82rem;font-weight:700;margin-top:4px;">Cops swapped beats while you docked. Check your Jhola—your remaining Chaal and Heat decide whether you buy a Shaanpati card, offload an item under fielding, or push straight to Naaji.</div>
       </div>
       <div class="panel">
         <div class="section-title">CHOOSE FINAL TRANSPORT TICKET</div>
@@ -1115,7 +1437,7 @@
       ${renderTopNav(isTut ? 'TRAINING RESULT' : 'RUN RESULT')}
       <div class="panel ${r.won ? 'panel-mustard' : 'panel-crimson'}" style="text-align:center;">
         ${animHtml}
-        <div class="display" style="font-size:1.5rem;">${r.won ? 'SHABAASH CHHOTE!' : 'TADIPAAR!'}</div>
+        <div class="display slam-title" style="font-size:1.65rem;">${r.won ? 'SHABAASH CHHOTE!' : 'TADIPAAR!'}</div>
         <div style="font-weight:700;margin:4px 0 8px;">${r.won ? 'Naaji Kaftaan is impressed.' : 'Kya gunda banega re tu?'}</div>
         <div class="mono" style="font-size:0.86rem;font-weight:700;">
           Final Payout: ₹${r.finalPayout} / Target: ₹${puz.targetRokda} ${r.multiplier > 1 ? `(${r.multiplier.toFixed(2)}x bonus)` : ''}
@@ -1213,10 +1535,11 @@
     openScreen(scr) { state.screen = scr; render(); },
     async openKhata() { state.screen = 'khata'; state.khataLoading = true; render(); state.khataData = await fetchKhata(); state.khataLoading = false; render(); },
     setKhataTab(tab) { state.khataTab = tab; render(); },
+    toggleClue(idx) { state.checkedClues[idx] = !state.checkedClues[idx]; render(); },
     start(mode) { startNewRun(mode); },
     toggleMaal(id) {
       const r = state.run;
-      const m = MAAL_LIST.find(x => x.id === id);
+      const m = getMaalStats(id);
       const idx = r.bag.indexOf(id);
       if (idx >= 0) { r.bag.splice(idx, 1); r.rokda += m.cost; }
       else if (r.bag.length >= 3) showToast('Bag full! Max 3 Maal.');
@@ -1246,8 +1569,12 @@
       const t = TRANSPORTS.find(x => x.id === r.selectedTransport);
       const dest = DESTINATIONS.find(d => d.id === r.selectedDest);
       r.rokda -= t.cost;
-      r.chaalUsed += t.chaal;
+      let extraChaal = (state.activePuzzle.twist && state.activePuzzle.twist.id === 'monsoon' && t.lane === 'road') ? 1 : 0;
+      r.chaalUsed += t.chaal + extraChaal;
       let laneHeat = t.heat;
+      if (legNum === 1 && state.activePuzzle.twist && state.activePuzzle.twist.id === 'quiet' && t.lane === 'railwater') {
+        laneHeat = Math.max(0, laneHeat - 1);
+      }
 
       // ONE-TIME-USE Shaanpati triggers
       if (t.lane === 'road' && consumeShaan('kurta', 'Babu Kurta used (-1 Heat) — discarded!')) laneHeat = Math.max(0, laneHeat - 1);
@@ -1261,63 +1588,127 @@
       if (ghodaTrigger && consumeShaan('manifest', 'Fake Manifest masked your Ghoda — discarded!')) ghodaTrigger = false;
 
       if (r.heat >= 3 || ghodaTrigger) {
-        const bagVal = r.bag.reduce((s,id)=>s+MAAL_LIST.find(m=>m.id===id).value, 0);
+        const bagVal = r.bag.reduce((s,id)=>s+getMaalStats(id).value, 0);
         r.copMeeting = cop;
-        r.bribeQuote = Math.max(150, Math.round((bagVal * (0.16 + Math.random()*0.12) + r.heat*45)/10)*10);
+        const haftaMult = (state.activePuzzle.twist && state.activePuzzle.twist.id === 'hafta') ? 1.10 : 1.0;
+        r.bribeQuote = Math.max(150, Math.round(((bagVal * (0.16 + Math.random()*0.12) + r.heat*45) * haftaMult)/10)*10);
         r.bluffRound = 1;
         r.bluffWon = 0;
         r.lastBluffAction = null;
+        r.coverStory = null;
+        r.r1Passed = false;
+        r.usedShaanR1 = false;
         r.leg = legNum;
         r.phase = 'nakabandi';
+        startNakabandiTimer(60);
         render();
         return;
       }
 
       if (legNum === 1) { r.phase = 'stopover'; render(); } else { finishRun(); }
     },
+    pickCoverStory(storyId) {
+      stopNakabandiTimer();
+      const r = state.run;
+      const isParesh = r.copMeeting === 'paresh';
+      const t = TRANSPORTS.find(x => x.id === r.selectedTransport) || {};
+      const d = DESTINATIONS.find(x => x.id === r.selectedDest) || {};
+
+      // Evaluate statement against REAL Jhola, Transport & Destination
+      let match = 0;
+      if (storyId === 'merchant') {
+        if (r.bag.some(id => ['saffron','attar','masala'].includes(id))) match += 1;
+        if (r.bag.some(id => ['ghoda','tapes'].includes(id))) match -= 1;
+      } else if (storyId === 'babu') {
+        if (t.lane === 'road') match += 1;
+        if (r.heat >= 4) match -= 1;
+      } else if (storyId === 'dockhand') {
+        if (t.lane === 'railwater' || d.water || d.id === 'chor') match += 1;
+        if (r.bag.includes('ghoda')) match -= 1;
+      } else if (storyId === 'iron') {
+        if (r.bag.includes('ghoda')) match -= 2; // Hasty generalization trap
+        else match -= 1;
+      }
+
+      let chance = isParesh ? 0.38 : 0.50;
+      chance += match * 0.22;
+
+      if (r.bluffRound === 2) {
+        if (r.coverStory === storyId) {
+          chance += r.usedShaanR1 ? 0.08 : 0.16; // Halved consistency bonus silently
+        } else if (r.coverStory) {
+          chance -= 0.34;
+        }
+        // Hidden blowback if Shaanpati card was burned in Round 1
+        if (r.usedShaanR1) chance -= 0.25;
+      } else {
+        r.coverStory = storyId;
+      }
+
+      chance = Math.max(0.08, Math.min(0.90, chance));
+      const passed = Math.random() < chance;
+      if (passed) {
+        r.bluffWon += 1;
+        if (r.bluffRound === 1) r.r1Passed = true;
+        showToast(r.bluffRound === 1 ? 'Statement held up for now!' : 'Story cleared! Cop backed off.');
+      } else {
+        const heatHit = (r.bluffRound === 2 && r.usedShaanR1) ? 2 : 1;
+        r.heat = Math.min(5, r.heat + heatHit);
+        triggerShake();
+        showToast(r.bluffRound === 2 && r.coverStory !== storyId
+          ? `Caught changing your story! Heat +${heatHit}.`
+          : `Cop spotted the flaw! Heat +${heatHit}.`);
+      }
+
+      if (r.bluffRound < 2) {
+        r.bluffRound += 1;
+        startNakabandiTimer(r.r1Passed ? 45 : 30);
+        render();
+      } else {
+        const cleared = isParesh ? (r.bluffWon >= 2) : (r.bluffWon >= 1 && r.heat < 5);
+        if (cleared) showToast('Bach gaya chhote! Nakabandi clear.');
+        else confiscateCrackdown();
+        advanceAfterNakabandi();
+      }
+    },
     nakabandiAction(act) {
+      stopNakabandiTimer();
       const r = state.run;
       const isParesh = r.copMeeting === 'paresh';
 
       if (act === 'bribe') {
         if (isParesh) {
           r.heat = Math.min(5, r.heat + 1);
-          showToast('Paresh bhadek gaya! Heat +1 & crackdown!');
+          triggerShake();
+          showToast('Ae shaane! Bribe backfired — Heat +1 & fielding seizure!');
           confiscateCrackdown();
           return advanceAfterNakabandi();
         }
         r.rokda -= r.bribeQuote;
         r.usedBribe = true;
-        showToast(`Kharcha-paani diya (₹${r.bribeQuote}). Tawde ne rasta diya.`);
+        showToast(`Kharcha-paani diya (₹${r.bribeQuote}). Tawde ne aankh band kar li.`);
         return advanceAfterNakabandi();
       }
 
-      // Stricter bluff odds + anti-spam penalty + one-time Shaanpati consumption
-      let chance = isParesh ? (act === 'bluff' ? 0.36 : 0.42) : (act === 'bluff' ? 0.46 : 0.44);
-      if (r.lastBluffAction === act) chance -= 0.28; // anti-spam!
-      if (act === 'bluff' && consumeShaan('tipoff', 'Decoy Tip-Off used — discarded!')) chance += 0.30;
-      if (act === 'cover' && consumeShaan('manifest', 'Fake Manifest used — discarded!')) chance += 0.28;
-      chance = Math.max(0.12, Math.min(0.88, chance));
-      r.lastBluffAction = act;
-
-      const passed = Math.random() < chance;
-      if (passed) {
+      if (act === 'shaan') {
+        const used = consumeShaan('manifest', 'Fake Manifest used — discarded!') || consumeShaan('tipoff', 'Decoy Tip-Off used — discarded!');
+        if (!used) {
+          startNakabandiTimer(Math.max(10, state.nkTimeLeft));
+          return showToast('No bluff Shaanpati left!');
+        }
         r.bluffWon += 1;
-        showToast('Sahi baat! Cop halka pad gaya.');
-      } else {
-        r.heat = Math.min(5, r.heat + 1); // +1 Heat on failed bluff round!
-        showToast('Shaq gehra hua! Heat +1.');
-      }
-
-      if (r.bluffRound < 2) {
-        r.bluffRound += 1;
-        render();
-      } else {
-        // Must pass BOTH rounds against Paresh, or at least 1 + Heat < 5 against Tawde
-        const cleared = isParesh ? (r.bluffWon >= 2) : (r.bluffWon >= 1 && r.heat < 5);
-        if (cleared) showToast('Bach gaya chhote! Nakabandi clear.');
-        else confiscateCrackdown();
-        advanceAfterNakabandi();
+        if (r.bluffRound === 1) {
+          // Silent hidden blowback for Round 2!
+          r.usedShaanR1 = true;
+          r.r1Passed = true;
+          if (!isParesh) r.bribeQuote = Math.round((r.bribeQuote * 1.2) / 10) * 10;
+          r.bluffRound += 1;
+          startNakabandiTimer(45);
+          render();
+        } else {
+          showToast('Shaanpati cleared the checkpoint!');
+          advanceAfterNakabandi();
+        }
       }
     },
     sellAtStop(id, price) {
@@ -1361,7 +1752,8 @@
     if (r.leg === 1) { r.phase = 'stopover'; render(); } else { finishRun(); }
   }
 
-  function finishRun() {
+  function finishRun(forceLoss = false) {
+    stopNakabandiTimer();
     const r = state.run;
     const puz = state.activePuzzle;
     const isTut = state.mode === 'tutorial';
@@ -1369,7 +1761,7 @@
     let bagTotal = 0;
     const expired = [];
     r.bag.forEach(id => {
-      const m = MAAL_LIST.find(x => x.id === id);
+      const m = getMaalStats(id);
       let isExpired = m.chaal < 99 && r.chaalUsed > m.chaal;
       // One-time Cooler Box saves 1 perishable
       if (isExpired && consumeShaan('cooler', `Cooler Box saved ${m.name} — discarded!`)) isExpired = false;
@@ -1387,7 +1779,7 @@
     }
     r.multiplier = mult;
     r.finalPayout = Math.round(bagTotal * mult) + Math.max(0, r.rokda);
-    r.won = r.finalPayout >= puz.targetRokda;
+    r.won = !forceLoss && r.finalPayout >= puz.targetRokda;
 
     const reasons = [];
     if (r.confiscated.length) reasons.push(`Seized: ${r.confiscated.map(id=>MAAL_LIST.find(m=>m.id===id).name).join(', ')}.`);
