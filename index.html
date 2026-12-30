@@ -55,7 +55,6 @@
     font-family: 'IBM Plex Mono', monospace;
   }
 
-  /* Top Bar (minimal on non-welcome screens) */
   .topbar {
     display: flex;
     align-items: center;
@@ -97,15 +96,11 @@
     padding: 16px;
     margin-bottom: 14px;
   }
-  .panel-dark {
-    background: var(--ink);
-    color: var(--cream);
-  }
   .panel-mustard { background: #fbe192; }
   .panel-teal { background: #d6ebe9; }
   .panel-crimson { background: #f8d4d1; }
 
-  /* Welcome Screen */
+  /* Welcome Screen & 1970s Bollywood Banner */
   .welcome-wrap {
     flex: 1;
     display: flex;
@@ -217,20 +212,37 @@
     gap: 6px;
   }
   .hub-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px var(--ink); }
-  .hub-card h3 {
+  .hub-card h3 { font-family: 'Bungee', sans-serif; font-size: 1.05rem; margin: 0; }
+  .hub-card p { margin: 0; font-size: 0.88rem; color: #463a35; font-weight: 600; }
+  .hub-card.hero { background: var(--mustard); grid-column: 1 / -1; }
+
+  /* Character Roster Cards (Training Screen) */
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+  }
+  .roster-card {
+    background: #fffdf5;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .roster-card h4 {
     font-family: 'Bungee', sans-serif;
-    font-size: 1.05rem;
-    margin: 0;
+    font-size: 0.82rem;
+    margin: 0 0 3px;
   }
-  .hub-card p {
+  .roster-card p {
     margin: 0;
-    font-size: 0.88rem;
-    color: #463a35;
+    font-size: 0.74rem;
     font-weight: 600;
-  }
-  .hub-card.hero {
-    background: var(--mustard);
-    grid-column: 1 / -1;
+    color: #3d312c;
+    line-height: 1.28;
   }
 
   /* Status HUD */
@@ -250,33 +262,12 @@
     flex-direction: column;
     gap: 3px;
   }
-  .hud-label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    opacity: 0.72;
-  }
-  .hud-val {
-    font-family: 'Bungee', sans-serif;
-    font-size: 0.95rem;
-  }
+  .hud-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; opacity: 0.72; }
+  .hud-val { font-family: 'Bungee', sans-serif; font-size: 0.95rem; }
 
   /* Pips */
-  .pips {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .pip {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 2px solid var(--ink);
-    display: inline-block;
-    background: transparent;
-  }
+  .pips { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .pip { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; background: transparent; }
   .pip.chaal.filled { background: var(--emerald); }
   .pip.heat.filled { background: var(--crimson); }
   .pip-sm { width: 9px; height: 9px; border-width: 1.8px; }
@@ -284,7 +275,7 @@
   /* Card Grids */
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 10px;
   }
   .card-grid-wide {
@@ -308,20 +299,10 @@
     text-align: left;
   }
   .tcard:hover:not(.disabled) { transform: translate(-1px, -2px); box-shadow: 4px 4px 0px var(--ink); }
-  .tcard.selected {
-    background: #fde598;
-    box-shadow: 0 0 0 3px var(--teal), 4px 4px 0px var(--ink);
-  }
-  .tcard.recommended {
-    box-shadow: 0 0 0 3px var(--emerald), 4px 4px 0px var(--ink);
-  }
-  .tcard.crackdown {
-    border-color: var(--crimson);
-  }
-  .tcard.disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+  .tcard.selected { background: #fde598; box-shadow: 0 0 0 3px var(--teal), 4px 4px 0px var(--ink); }
+  .tcard.recommended { box-shadow: 0 0 0 3px var(--emerald), 4px 4px 0px var(--ink); }
+  .tcard.crackdown { border-color: var(--crimson); }
+  .tcard.disabled { opacity: 0.45; cursor: not-allowed; }
 
   .tcard-art {
     width: 100%;
@@ -368,12 +349,7 @@
   .badge-green { background: var(--emerald); color: #fff; }
   .badge-ink { background: var(--ink); color: var(--mustard); }
 
-  /* Tips & Character Box */
-  .char-strip {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-  }
+  .char-strip { display: flex; gap: 12px; align-items: flex-start; }
   .char-avatar {
     width: 58px;
     height: 58px;
@@ -391,20 +367,10 @@
   .char-avatar.cop-corrupt { background: #f2cf9e; }
   .char-avatar.kingpin { background: #e8c7c4; }
 
-  .tip-list {
-    margin: 6px 0 0;
-    padding-left: 18px;
-    font-size: 0.86rem;
-    font-weight: 600;
-  }
+  .tip-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.86rem; font-weight: 600; }
   .tip-list li { margin-bottom: 4px; }
 
-  /* Ticket styling for transport */
-  .ticket {
-    border-style: dashed;
-    border-width: 3px;
-    background: #fff6dc;
-  }
+  .ticket { border-style: dashed; border-width: 3px; background: #fff6dc; }
   .cop-tag {
     position: absolute;
     top: 6px;
@@ -419,7 +385,6 @@
   .cop-paresh { background: var(--crimson); color: #fff; }
   .cop-tawde { background: var(--mustard); color: var(--ink); }
 
-  /* End-of-Run Animation Stage */
   .end-stage {
     display: flex;
     justify-content: center;
@@ -433,46 +398,19 @@
     margin-bottom: 12px;
     overflow: hidden;
   }
-  @keyframes bounceHappy {
-    0%, 100% { transform: translateY(0) rotate(-2deg); }
-    50% { transform: translateY(-10px) rotate(2deg); }
-  }
-  @keyframes shakeCaught {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px) rotate(-2deg); }
-    75% { transform: translateX(5px) rotate(2deg); }
-  }
-  @keyframes floatCoin {
-    0% { transform: translateY(0) scale(0.9); opacity: 0.9; }
-    50% { transform: translateY(-14px) scale(1.1); opacity: 1; }
-    100% { transform: translateY(0) scale(0.9); opacity: 0.9; }
-  }
+  @keyframes bounceHappy { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+  @keyframes shakeCaught { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-2deg); } 75% { transform: translateX(5px) rotate(2deg); } }
+  @keyframes floatCoin { 0% { transform: translateY(0) scale(0.9); opacity: 0.9; } 50% { transform: translateY(-14px) scale(1.1); opacity: 1; } 100% { transform: translateY(0) scale(0.9); opacity: 0.9; } }
   .anim-happy { animation: bounceHappy 1.4s ease-in-out infinite; }
   .anim-caught { animation: shakeCaught 0.65s ease-in-out infinite; }
   .anim-coin { animation: floatCoin 1.2s ease-in-out infinite; }
 
-  /* Tables */
   .table-wrap { overflow-x: auto; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.84rem;
-  }
-  th, td {
-    border: 2px solid var(--ink);
-    padding: 7px 9px;
-    text-align: left;
-  }
-  th {
-    background: var(--ink);
-    color: var(--mustard);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { border: 2px solid var(--ink); padding: 7px 9px; text-align: left; }
+  th { background: var(--ink); color: var(--mustard); font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; text-transform: uppercase; }
   tr:nth-child(even) td { background: #f8efd4; }
 
-  /* Tabs */
   .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .tab {
     font-family: 'Bungee', sans-serif;
@@ -486,32 +424,11 @@
   }
   .tab.active { background: var(--teal); color: #fff; }
 
-  /* Sikke Grid */
-  .sikke-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-    gap: 10px;
-  }
-  .sikke-card {
-    border: 2.5px solid var(--ink);
-    border-radius: 10px;
-    padding: 10px;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-    opacity: 0.55;
-  }
-  .sikke-card.earned {
-    opacity: 1;
-    background: #fde598;
-  }
+  .sikke-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+  .sikke-card { border: 2.5px solid var(--ink); border-radius: 10px; padding: 10px; background: #fff; box-shadow: var(--shadow-sm); opacity: 0.55; }
+  .sikke-card.earned { opacity: 1; background: #fde598; }
 
-  .actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 12px;
-    align-items: center;
-  }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
 
   .toast {
     position: fixed;
@@ -532,34 +449,9 @@
     text-align: center;
   }
 
-  .section-title {
-    font-family: 'Bungee', sans-serif;
-    font-size: 1rem;
-    margin: 0 0 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .row-between {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .share-box {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.78rem;
-    background: #1a1412;
-    color: #f6eed6;
-    padding: 12px;
-    border-radius: 10px;
-    white-space: pre-wrap;
-    margin-top: 10px;
-  }
+  .section-title { font-family: 'Bungee', sans-serif; font-size: 1rem; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .share-box { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; background: #1a1412; color: #f6eed6; padding: 12px; border-radius: 10px; white-space: pre-wrap; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -576,13 +468,9 @@
   const LS_SIKKE = 'taskari_sikke_v1';
   const LS_DAILY_PREFIX = 'taskari_daily_v1_';
 
-  // === DATE & SEEDED RNG ===
   function todayKey() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
   function hashStr(str) {
     let h = 2166136261 >>> 0;
@@ -601,7 +489,7 @@
     };
   }
 
-  // === INLINE RUBBER-HOSE SVG ART ===
+  // === CHARACTER ART & DESCRIPTIONS ===
   const SVG_CHARS = {
     naaji: `<svg viewBox="0 0 80 80" width="58" height="58">
       <rect width="80" height="80" fill="#e8c7c4"/>
@@ -645,16 +533,23 @@
     </svg>`
   };
 
+  const CHARACTER_CARDS = [
+    { id: 'naaji', name: 'Naaji Kaftaan', role: 'Kingpin', cls: 'kingpin', badge: 'badge-ink', desc: 'Waits at Crawford Market. Pays the full haul—plus a 1.2x–1.5x bonus if you hold your bag.' },
+    { id: 'munna', name: 'Munna Khabri', role: 'Informant', cls: '', badge: 'badge-gold', desc: 'Feeds daily intel on crackdowns and patrols. Pops up with "Bachke Chhote!" when heat climbs.' },
+    { id: 'paresh', name: 'Paresh Pandu', role: 'Honest Cop', cls: 'cop-honest', badge: 'badge-red', desc: 'Zero tolerance. Bribes backfire and trigger confiscation. Bluff or mask your maal to slip past.' },
+    { id: 'tawde', name: 'Thulla Tawde', role: 'Corrupt Cop', cls: 'cop-corrupt', badge: 'badge-teal', desc: 'Loves a cut. Accepts dynamic Kharcha-paani scaled to your bag value and Heat.' }
+  ];
+
   function maalSVG(id) {
     const map = {
       kasturi: `<svg viewBox="0 0 100 60" width="84" height="50"><polygon points="20,46 32,16 68,16 80,46" fill="#e6a817" stroke="#1a1412" stroke-width="3.5"/><line x1="36" y1="24" x2="64" y2="24" stroke="#fff8e7" stroke-width="3"/><text x="50" y="40" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1412">GOLD</text></svg>`,
       ghoda: `<svg viewBox="0 0 100 60" width="84" height="50">
-      <path d="M18 22 H72 V29 H58 L54 34 H40 L34 50 H20 L25 32 H18 Z" fill="#2d3033" stroke="#1a1412" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="34" y="18" width="18" height="14" rx="2" fill="#c9332b" stroke="#1a1412" stroke-width="2.5"/>
-      <rect x="66" y="17" width="8" height="6" fill="#e6a817" stroke="#1a1412" stroke-width="2"/>
-      <path d="M42 34 Q44 41 38 41" fill="none" stroke="#e6a817" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M22 47 L26 33" stroke="#a33e1c" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>`,
+        <path d="M18 22 H72 V29 H58 L54 34 H40 L34 50 H20 L25 32 H18 Z" fill="#2d3033" stroke="#1a1412" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="34" y="18" width="18" height="14" rx="2" fill="#c9332b" stroke="#1a1412" stroke-width="2.5"/>
+        <rect x="66" y="17" width="8" height="6" fill="#e6a817" stroke="#1a1412" stroke-width="2"/>
+        <path d="M42 34 Q44 41 38 41" fill="none" stroke="#e6a817" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M22 47 L26 33" stroke="#a33e1c" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
       saffron: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="30" y="12" width="40" height="36" rx="8" fill="#d94e1f" stroke="#1a1412" stroke-width="3.5"/><path d="M36 22 Q50 14 64 22" stroke="#e6a817" stroke-width="3.5" fill="none"/><circle cx="50" cy="34" r="7" fill="#e6a817" stroke="#1a1412" stroke-width="2.5"/></svg>`,
       watches: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="42" y="6" width="16" height="48" rx="4" fill="#176b68" stroke="#1a1412" stroke-width="3"/><circle cx="50" cy="30" r="14" fill="#fff8e7" stroke="#1a1412" stroke-width="3.5"/><path d="M50 30 V22 M50 30 L57 34" stroke="#1f8a4c" stroke-width="3" stroke-linecap="round"/></svg>`,
       attar: `<svg viewBox="0 0 100 60" width="84" height="50"><path d="M40 16 H60 L66 48 H34 Z" fill="#176b68" stroke="#1a1412" stroke-width="3.5"/><rect x="44" y="8" width="12" height="8" fill="#e6a817" stroke="#1a1412" stroke-width="2.5"/><circle cx="50" cy="34" r="6" fill="#fff8e7" opacity="0.8"/></svg>`,
@@ -748,30 +643,13 @@
   // === STORAGE HELPERS ===
   function getAlias() { return localStorage.getItem(LS_ALIAS) || ''; }
   function setAlias(name) { localStorage.setItem(LS_ALIAS, name.trim()); }
-  function getLocalRuns() {
-    try { return JSON.parse(localStorage.getItem(LS_RUNS) || '[]'); } catch { return []; }
-  }
-  function saveLocalRun(run) {
-    const runs = getLocalRuns();
-    runs.push(run);
-    localStorage.setItem(LS_RUNS, JSON.stringify(runs));
-  }
-  function getEarnedSikke() {
-    try { return JSON.parse(localStorage.getItem(LS_SIKKE) || '[]'); } catch { return []; }
-  }
-  function addEarnedSikke(list) {
-    const cur = new Set(getEarnedSikke());
-    list.forEach(s => cur.add(s));
-    localStorage.setItem(LS_SIKKE, JSON.stringify([...cur]));
-  }
-  function getDailyState(dateStr) {
-    try { return JSON.parse(localStorage.getItem(LS_DAILY_PREFIX + dateStr) || 'null'); } catch { return null; }
-  }
-  function saveDailyState(dateStr, st) {
-    localStorage.setItem(LS_DAILY_PREFIX + dateStr, JSON.stringify(st));
-  }
+  function getLocalRuns() { try { return JSON.parse(localStorage.getItem(LS_RUNS) || '[]'); } catch { return []; } }
+  function saveLocalRun(run) { const runs = getLocalRuns(); runs.push(run); localStorage.setItem(LS_RUNS, JSON.stringify(runs)); }
+  function getEarnedSikke() { try { return JSON.parse(localStorage.getItem(LS_SIKKE) || '[]'); } catch { return []; } }
+  function addEarnedSikke(list) { const cur = new Set(getEarnedSikke()); list.forEach(s => cur.add(s)); localStorage.setItem(LS_SIKKE, JSON.stringify([...cur])); }
+  function getDailyState(dateStr) { try { return JSON.parse(localStorage.getItem(LS_DAILY_PREFIX + dateStr) || 'null'); } catch { return null; } }
+  function saveDailyState(dateStr, st) { localStorage.setItem(LS_DAILY_PREFIX + dateStr, JSON.stringify(st)); }
 
-  // === DAILY PUZZLE GENERATOR ===
   function buildDailyPuzzle(dateStr) {
     const rng = mulberry32(hashStr('TASKARI-' + dateStr));
     const pareshLaneLeg1 = rng() < 0.5 ? 'road' : 'railwater';
@@ -780,7 +658,7 @@
     const c1 = crackPool[Math.floor(rng() * crackPool.length)];
     let c2 = crackPool[Math.floor(rng() * crackPool.length)];
     if (c2 === c1) c2 = crackPool[(crackPool.indexOf(c1) + 1) % crackPool.length];
-    const startRokda = 420 + Math.floor(rng() * 4) * 20;
+    const startRokda = 680 + Math.floor(rng() * 4) * 30;
     const targetRokda = 2850 + Math.floor(rng() * 4) * 100;
     const hotDest = DESTINATIONS[Math.floor(rng() * DESTINATIONS.length)];
     return {
@@ -800,7 +678,6 @@
     };
   }
 
-  // === KHATA NETWORK ===
   async function postKhata(payload) {
     saveLocalRun(payload);
     try {
@@ -811,9 +688,7 @@
         body: JSON.stringify(payload)
       });
       return true;
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   }
 
   async function fetchKhata() {
@@ -826,10 +701,9 @@
     return { rows: getLocalRuns(), live: false };
   }
 
-  // === APP STATE ===
   const state = {
     screen: getAlias() ? 'hub' : 'welcome',
-    mode: 'daily', // 'daily' | 'tutorial'
+    mode: 'daily',
     puzzle: buildDailyPuzzle(todayKey()),
     khataTab: 'today',
     khataData: null,
@@ -852,7 +726,7 @@
     const puz = isTut
       ? {
           date: 'TRAINING',
-          startRokda: 520,
+          startRokda: 760,
           targetRokda: 2400,
           pareshLaneLeg1: 'road',
           tawdeLaneLeg1: 'railwater',
@@ -880,7 +754,7 @@
 
     state.activePuzzle = puz;
     state.run = {
-      phase: 'loadout', // loadout | leg1 | nakabandi | stopover | leg2 | result
+      phase: 'loadout',
       rokda: puz.startRokda,
       heat: 0,
       chaalUsed: 0,
@@ -913,27 +787,18 @@
 
   function renderPips(count, max, type, small = false) {
     let out = `<span class="pips">`;
-    for (let i = 0; i < max; i++) {
-      out += `<span class="pip ${type} ${i < count ? 'filled' : ''} ${small ? 'pip-sm' : ''}"></span>`;
-    }
+    for (let i = 0; i < max; i++) out += `<span class="pip ${type} ${i < count ? 'filled' : ''} ${small ? 'pip-sm' : ''}"></span>`;
     return out + `</span>`;
   }
 
   function currentCopForLane(lane, leg) {
     const puz = state.activePuzzle;
-    if (leg === 1) {
-      if (puz.pareshLaneLeg1 === lane) return 'paresh';
-      return 'tawde';
-    } else {
-      // rotated after Pehla Padaav!
-      if (puz.pareshLaneLeg1 === lane) return 'tawde';
-      return 'paresh';
-    }
+    if (leg === 1) return puz.pareshLaneLeg1 === lane ? 'paresh' : 'tawde';
+    return puz.pareshLaneLeg1 === lane ? 'tawde' : 'paresh';
   }
 
   function hasShaan(id) { return state.run.shaanpati.includes(id); }
 
-  // === RENDERERS ===
   function render() {
     const root = document.getElementById('app');
     if (state.screen === 'welcome') return root.innerHTML = renderWelcome();
@@ -1019,6 +884,25 @@
     `;
   }
 
+  function renderCharacterRoster() {
+    const cards = CHARACTER_CARDS.map(c => `
+      <div class="roster-card">
+        <div class="char-avatar ${c.cls}">${SVG_CHARS[c.id]}</div>
+        <div>
+          <h4>${c.name}</h4>
+          <span class="badge ${c.badge}" style="margin-bottom:4px;">${c.role}</span>
+          <p>${c.desc}</p>
+        </div>
+      </div>
+    `).join('');
+    return `
+      <div class="panel panel-teal">
+        <div class="section-title">MEET THE CREW &amp; COPS</div>
+        <div class="roster-grid">${cards}</div>
+      </div>
+    `;
+  }
+
   function renderGame() {
     const r = state.run;
     const puz = state.activePuzzle;
@@ -1058,6 +942,7 @@
   function renderLoadout() {
     const r = state.run;
     const puz = state.activePuzzle;
+    const isTut = state.mode === 'tutorial';
     const tipsHtml = puz.tips.map(t => `<li>${t}</li>`).join('');
     const intelHtml = r.intel.length
       ? `<div class="panel panel-crimson" style="padding:10px;"><strong>Previous Try Intel:</strong><ul class="tip-list">${r.intel.map(i=>`<li>${i}</li>`).join('')}</ul></div>`
@@ -1102,6 +987,7 @@
     }).join('');
 
     return `
+      ${isTut ? renderCharacterRoster() : ''}
       <div class="panel panel-mustard char-strip">
         <div class="char-avatar">${SVG_CHARS.munna}</div>
         <div>
@@ -1203,7 +1089,7 @@
         <div class="char-strip">
           <div class="char-avatar ${isParesh ? 'cop-honest' : 'cop-corrupt'}">${isParesh ? SVG_CHARS.paresh : SVG_CHARS.tawde}</div>
           <div>
-            <div class="display" style="font-size:1rem;">NAKABANDI PUCHHTAAACH</div>
+            <div class="display" style="font-size:1rem;">NAKABANDI PUCHHTAACH</div>
             <div class="badge badge-ink" style="margin:4px 0;">${copName} · ROUND ${r.bluffRound}/2</div>
             <div style="font-size:0.86rem;font-weight:700;">${quote}</div>
           </div>
@@ -1230,8 +1116,8 @@
       const salePrice = Math.round(m.value * (wants ? 0.85 : 0.55) * mult);
       return `
         <div class="tcard">
-          <div class="tcard-art">${maalSVG(id)}</div>
           <div class="tcard-title">${m.name}</div>
+          <div class="tcard-art">${maalSVG(id)}</div>
           <div class="tcard-meta">
             <span>${wants ? 'Local Buyer Wants It' : 'Quick Dump'}</span>
             <span>Offer: <strong>₹${salePrice}</strong> (-1 Heat)</span>
@@ -1328,20 +1214,16 @@
     const canRetry = !isTut && daily && !daily.finished && !r.won;
 
     const animHtml = r.won
-      ? `
-        <div class="end-stage">
-          <div class="anim-coin" style="font-size:1.8rem;">🪙</div>
-          <div class="anim-happy char-avatar kingpin" style="width:92px;height:92px;">${SVG_CHARS.naaji}</div>
-          <div class="anim-coin" style="font-size:1.8rem;animation-delay:0.4s;">🪙</div>
-        </div>
-      `
-      : `
-        <div class="end-stage">
-          <div class="anim-caught char-avatar cop-honest" style="width:76px;height:76px;">${SVG_CHARS.paresh}</div>
-          <div class="anim-caught char-avatar kingpin" style="width:84px;height:84px;animation-delay:0.2s;">${SVG_CHARS.naaji}</div>
-          <div class="anim-caught char-avatar cop-corrupt" style="width:76px;height:76px;animation-delay:0.35s;">${SVG_CHARS.tawde}</div>
-        </div>
-      `;
+      ? `<div class="end-stage">
+           <div class="anim-coin" style="font-size:1.8rem;">🪙</div>
+           <div class="anim-happy char-avatar kingpin" style="width:92px;height:92px;">${SVG_CHARS.naaji}</div>
+           <div class="anim-coin" style="font-size:1.8rem;animation-delay:0.4s;">🪙</div>
+         </div>`
+      : `<div class="end-stage">
+           <div class="anim-caught char-avatar cop-honest" style="width:76px;height:76px;">${SVG_CHARS.paresh}</div>
+           <div class="anim-caught char-avatar kingpin" style="width:84px;height:84px;animation-delay:0.2s;">${SVG_CHARS.naaji}</div>
+           <div class="anim-caught char-avatar cop-corrupt" style="width:76px;height:76px;animation-delay:0.35s;">${SVG_CHARS.tawde}</div>
+         </div>`;
 
     const sikkeHtml = r.earnedSikke.length
       ? r.earnedSikke.map(id => {
@@ -1476,10 +1358,7 @@
       state.screen = 'hub';
       render();
     },
-    openScreen(scr) {
-      state.screen = scr;
-      render();
-    },
+    openScreen(scr) { state.screen = scr; render(); },
     async openKhata() {
       state.screen = 'khata';
       state.khataLoading = true;
@@ -1488,10 +1367,7 @@
       state.khataLoading = false;
       render();
     },
-    setKhataTab(tab) {
-      state.khataTab = tab;
-      render();
-    },
+    setKhataTab(tab) { state.khataTab = tab; render(); },
     start(mode) { startNewRun(mode); },
     toggleMaal(id) {
       const r = state.run;
@@ -1530,15 +1406,8 @@
       r.phase = 'leg1';
       render();
     },
-    pickDest(id) {
-      state.run.selectedDest = id;
-      state.run.selectedTransport = null;
-      render();
-    },
-    pickTransport(id) {
-      state.run.selectedTransport = id;
-      render();
-    },
+    pickDest(id) { state.run.selectedDest = id; state.run.selectedTransport = null; render(); },
+    pickTransport(id) { state.run.selectedTransport = id; render(); },
     travelLeg(legNum) {
       const r = state.run;
       const t = TRANSPORTS.find(x => x.id === r.selectedTransport);
@@ -1568,12 +1437,7 @@
         return;
       }
 
-      if (legNum === 1) {
-        r.phase = 'stopover';
-        render();
-      } else {
-        finishRun();
-      }
+      if (legNum === 1) { r.phase = 'stopover'; render(); } else { finishRun(); }
     },
     nakabandiAction(act) {
       const r = state.run;
@@ -1592,22 +1456,13 @@
       }
 
       const chance = act === 'bluff' ? (hasShaan('tipoff') ? 0.72 : 0.52) : (hasShaan('manifest') ? 0.75 : 0.55);
-      if (Math.random() < chance) {
-        r.bluffWon += 1;
-        showToast('Sahi baat! Cop halka pad gaya.');
-      } else {
-        showToast('Shaq gehra hua...');
-      }
+      if (Math.random() < chance) { r.bluffWon += 1; showToast('Sahi baat! Cop halka pad gaya.'); }
+      else showToast('Shaq gehra hua...');
 
-      if (r.bluffRound < 2) {
-        r.bluffRound += 1;
-        render();
-      } else {
-        if (r.bluffWon >= 1) {
-          showToast('Bach gaya chhote! Nakabandi clear.');
-        } else {
-          confiscateCrackdown();
-        }
+      if (r.bluffRound < 2) { r.bluffRound += 1; render(); }
+      else {
+        if (r.bluffWon >= 1) showToast('Bach gaya chhote! Nakabandi clear.');
+        else confiscateCrackdown();
         advanceAfterNakabandi();
       }
     },
@@ -1634,14 +1489,8 @@
         render();
       }
     },
-    goLeg2() {
-      state.run.selectedTransport = null;
-      state.run.phase = 'leg2';
-      render();
-    },
-    copyShare(txt) {
-      navigator.clipboard?.writeText(txt).then(() => showToast('Share text copied!'));
-    }
+    goLeg2() { state.run.selectedTransport = null; state.run.phase = 'leg2'; render(); },
+    copyShare(txt) { navigator.clipboard?.writeText(txt).then(() => showToast('Share text copied!')); }
   };
 
   function confiscateCrackdown() {
@@ -1664,12 +1513,7 @@
 
   function advanceAfterNakabandi() {
     const r = state.run;
-    if (r.leg === 1) {
-      r.phase = 'stopover';
-      render();
-    } else {
-      finishRun();
-    }
+    if (r.leg === 1) { r.phase = 'stopover'; render(); } else { finishRun(); }
   }
 
   function finishRun() {
@@ -1683,16 +1527,11 @@
     r.bag.forEach(id => {
       const m = MAAL_LIST.find(x => x.id === id);
       const isExpired = m.chaal < 99 && r.chaalUsed > (m.chaal + coolerBonus);
-      if (isExpired) {
-        expired.push(m.name);
-        bagTotal += Math.round(m.value * 0.45);
-      } else {
-        bagTotal += m.value;
-      }
+      if (isExpired) { expired.push(m.name); bagTotal += Math.round(m.value * 0.45); }
+      else bagTotal += m.value;
     });
     r.expiredItems = expired;
 
-    // Hold-the-Bag multiplier (1.2x - 1.5x)
     let mult = 1;
     if (!r.soldInLeg1 && r.bag.length > 0) {
       const riskBonus = Math.min(0.2, r.heat * 0.04);
@@ -1703,14 +1542,12 @@
     r.finalPayout = Math.round(bagTotal * mult) + Math.max(0, r.rokda);
     r.won = r.finalPayout >= puz.targetRokda;
 
-    // Post-mortem intel
     const reasons = [];
     if (r.confiscated.length) reasons.push(`Seized at Nakabandi: ${r.confiscated.map(id=>MAAL_LIST.find(m=>m.id===id).name).join(', ')}.`);
     if (expired.length) reasons.push(`Spoiled on route: ${expired.join(', ')}.`);
     if (!r.won) reasons.push(`Short by ₹${puz.targetRokda - r.finalPayout}. Try holding your bag for the 1.2x–1.5x bonus or dodging the hot cop lane.`);
     r.postMortem = reasons.join(' ');
 
-    // Sikke evaluation
     const sikke = [];
     if (r.won) {
       if (r.confiscated.length === 0 && !r.usedBribe) sikke.push('pakka');
@@ -1732,14 +1569,7 @@
       if (r.won || daily.triesUsed >= 3) {
         daily.finished = true;
         daily.lastResult = { ...r };
-        postKhata({
-          date: puz.date,
-          alias: getAlias(),
-          won: r.won,
-          tries: daily.triesUsed,
-          rokda: r.finalPayout,
-          sikke
-        });
+        postKhata({ date: puz.date, alias: getAlias(), won: r.won, tries: daily.triesUsed, rokda: r.finalPayout, sikke });
       }
       saveDailyState(puz.date, daily);
     }
