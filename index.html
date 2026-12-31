@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>TASKARI</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@700&family=Rozha+One&family=Shrikhand&family=Space+Grotesk:wght@500;700&display=swap');
@@ -515,15 +515,235 @@
   }
   .slam-title { animation: stampSlam 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-  /* Crisp Perforated Transport Ticket */
-  .ticket {
-    background-image: linear-gradient(to right, rgba(26,20,18,0.06) 1px, transparent 1px);
-    background-size: 12px 12px;
+  /* === V34 RETRO 1970s BOMBAY TRANSPORT TICKET STUBS & RECEIPTS === */
+  .ticket-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 12px;
   }
-  .ticket .tcard-meta {
-    border-top: 2px dashed rgba(26,20,18,0.35);
-    padding-top: 5px;
-    margin-top: 2px;
+  .ticket-stub {
+    position: relative;
+    background: #fff9e6;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: 3px 4px 0px var(--ink);
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-align: left;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    color: var(--ink);
+  }
+  .ticket-stub:hover:not(.disabled) {
+    transform: translate(-1px, -3px) rotate(-0.4deg);
+    box-shadow: 5px 6px 0px var(--ink);
+  }
+  .ticket-stub.selected {
+    transform: translate(-1px, -3px) rotate(-0.8deg);
+    box-shadow: 0 0 0 3px var(--teal), 6px 7px 0px var(--ink);
+  }
+  .ticket-stub.disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    filter: grayscale(0.35);
+  }
+
+  /* Per-transport vintage paper & ink header themes */
+  .ticket-stub.stub-cab { background: #fff8dc; }
+  .ticket-stub.stub-cab .stub-head {
+    background: repeating-linear-gradient(
+      -45deg,
+      #1a1412,
+      #1a1412 6px,
+      #e6a817 6px,
+      #e6a817 12px
+    );
+    color: #fff8e7;
+  }
+  .ticket-stub.stub-cab .stub-head-inner {
+    background: #1a1412;
+    color: #e6a817;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .ticket-stub.stub-bus { background: #fdf0e6; }
+  .ticket-stub.stub-bus .stub-head { background: #c9332b; color: #fff8e7; }
+
+  .ticket-stub.stub-local { background: #efe6cc; }
+  .ticket-stub.stub-local .stub-head { background: #176b68; color: #fff8e7; }
+
+  .ticket-stub.stub-ferry { background: #e3f2f0; }
+  .ticket-stub.stub-ferry .stub-head {
+    background: #176b68;
+    color: #fbe192;
+    border-bottom: 3px double #fbe192;
+  }
+
+  .ticket-stub.stub-walk {
+    background: #f0e6ce;
+    border-style: dashed;
+  }
+  .ticket-stub.stub-walk .stub-head { background: #2d3033; color: #f6eed6; }
+
+  .stub-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-bottom: 2.5px solid var(--ink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .stub-serial {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    opacity: 0.92;
+    white-space: nowrap;
+  }
+
+  .stub-body {
+    padding: 8px 10px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .stub-art {
+    width: 100%;
+    height: 50px;
+    border: 2px solid rgba(26,20,18,0.28);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .stub-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .stub-name {
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.84rem;
+    line-height: 1.1;
+  }
+  .stub-lane {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border: 1.8px solid var(--ink);
+    border-radius: 4px;
+    background: #fff;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .stub-lane.lane-rw { background: #d6ebe9; color: #0e4a47; }
+  .stub-lane.lane-rd { background: #fbe192; color: #1a1412; }
+
+  /* Perforated tear line with authentic circular side punch notches */
+  .stub-perf {
+    position: relative;
+    height: 12px;
+    display: flex;
+    align-items: center;
+    margin: 0;
+  }
+  .stub-perf::before,
+  .stub-perf::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+  .stub-perf::before { left: -9px; }
+  .stub-perf::after { right: -9px; }
+  .stub-perf-line {
+    width: 100%;
+    border-top: 2px dashed rgba(26,20,18,0.45);
+    margin: 0 8px;
+  }
+
+  .stub-foot {
+    padding: 5px 10px 9px;
+    background: rgba(26,20,18,0.035);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stub-fare-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .stub-fare-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    opacity: 0.72;
+    text-transform: uppercase;
+  }
+  .stub-fare-val {
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .stub-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+  }
+  .stub-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--crimson);
+    margin-top: 1px;
+  }
+
+  /* Rubber-stamp overlay when selected or blocked */
+  .stub-stamp {
+    position: absolute;
+    top: 32px;
+    right: 8px;
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.64rem;
+    padding: 2px 6px;
+    border: 2.5px dashed var(--crimson);
+    color: var(--crimson);
+    background: rgba(255,248,231,0.92);
+    border-radius: 4px;
+    transform: rotate(-10deg);
+    letter-spacing: 0.06em;
+    pointer-events: none;
+    z-index: 3;
+    box-shadow: 1px 1px 0px rgba(26,20,18,0.25);
+  }
+  .stub-stamp.punched {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: rgba(214,235,233,0.95);
+    transform: rotate(-8deg);
   }
   /* === BOLI STREET NOTEPAD === */
   .notepad {
@@ -741,7 +961,7 @@
     border: 1.8px solid var(--ink);
     border-radius: 6px;
     padding: 2px 7px;
-    font-size: 0.68rem;
+    font-size: 0.74rem;
     font-weight: 700;
   }
   .dock-chip.tool { background: #d6ebe9; }
@@ -844,10 +1064,58 @@
     margin-bottom: 6px;
   }
   .murdle-row-name { font-weight: 800; font-size: 0.76rem; color: var(--ink); }
+
+  /* === V35 RED-HERRING NOTE, SFX TOGGLE & RETRO SHARE RECEIPT === */
+  .herring-hint {
+    margin-top: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--crimson);
+    background: rgba(255, 248, 231, 0.85);
+    border: 2px dashed var(--crimson);
+    border-radius: 7px;
+    padding: 4px 8px;
+    display: inline-block;
+  }
+  .sfx-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    background: #fff8e7;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  .sfx-btn.muted {
+    background: #e5dcc5;
+    opacity: 0.75;
+  }
+  .receipt-preview-wrap {
+    margin: 12px auto 6px;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .receipt-canvas {
+    width: 100%;
+    height: auto;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 5px 6px 0px var(--ink);
+    background: #f6eed6;
+    display: block;
+  }
+
   .murdle-row-sub {
     display: block;
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.62rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: #5b4942;
     margin-top: 2px;
@@ -862,11 +1130,125 @@
 <script>
 (() => {
   const KHATA_URL = 'https://script.google.com/macros/s/AKfycby1w8QQhpWhz3ZgvdLjsMlfTSbahwULGhsL-n8TkGLm0e-zRX2TljvP5pYsbES9SOWY/exec';
+  /*
+   * Google Apps Script validator (paste into your Sheet script doPost):
+   *   const p = JSON.parse(e.postData.contents || '{}');
+   *   if (!p.date || !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) return bad('date');
+   *   if (typeof p.alias !== 'string' || !p.alias.trim() || p.alias.length > 60) return bad('alias');
+   *   const tries = Number(p.tries), rokda = Number(p.rokda);
+   *   if (!Number.isInteger(tries) || tries < 1 || tries > 3) return bad('tries');
+   *   if (!Number.isFinite(rokda) || rokda < 0 || rokda > 15000) return bad('rokda');
+   */
+
   const LS_ALIAS = 'taskari_alias_v1';
   const LS_RUNS = 'taskari_runs_v1';
   const LS_SIKKE = 'taskari_sikke_v1';
   const LS_DAILY_PREFIX = 'taskari_daily_v1_';
   const LS_TUT_DONE = 'taskari_tut_done_v1';
+  const LS_SFX = 'taskari_sfx_v1';
+
+  // === V35 PROCEDURAL RETRO WEB AUDIO SFX ENGINE (ZERO EXTERNAL FILES) ===
+  const SFX = (() => {
+    let ctx = null;
+    let enabled = localStorage.getItem(LS_SFX) !== '0';
+
+    function ensureCtx() {
+      if (!enabled) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function tone(freq, dur, type = 'triangle', gainVal = 0.12, endFreq = null, delay = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function noise(dur, filterFreq = 1200, gainVal = 0.08, delay = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const bufSize = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const flt = c.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(filterFreq, now);
+      const g = c.createGain();
+      g.gain.setValueAtTime(gainVal, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(c.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    }
+
+    return {
+      isOn: () => enabled,
+      toggle() {
+        enabled = !enabled;
+        localStorage.setItem(LS_SFX, enabled ? '1' : '0');
+        if (enabled) this.punch();
+        return enabled;
+      },
+      // Crisp metal ticket-punch click
+      punch() {
+        tone(520, 0.045, 'square', 0.07, 180);
+        noise(0.035, 2400, 0.06);
+      },
+      // Soft paper rustle for turning pages / dock
+      page() {
+        noise(0.09, 1400, 0.07);
+        tone(220, 0.05, 'sine', 0.03, 150, 0.01);
+      },
+      // Heavy rubber-stamp thud
+      stamp() {
+        tone(135, 0.14, 'triangle', 0.22, 46);
+        noise(0.06, 600, 0.1, 0.01);
+      },
+      // Subtle clock tick for final 10s of Nakabandi
+      tick(urgent = false) {
+        tone(urgent ? 980 : 760, 0.03, 'triangle', urgent ? 0.09 : 0.05, urgent ? 640 : 520);
+      },
+      // Warm brass/marimba pass chime
+      good() {
+        tone(440, 0.11, 'triangle', 0.11, 440, 0);
+        tone(587.3, 0.16, 'triangle', 0.12, 587.3, 0.08);
+      },
+      // Coin clink for selling / payout
+      coin() {
+        tone(1320, 0.08, 'sine', 0.09, 1320, 0);
+        tone(1760, 0.14, 'sine', 0.08, 1760, 0.06);
+      },
+      // Low muted buzzer for mistake / busted
+      bad() {
+        tone(165, 0.18, 'sawtooth', 0.1, 95, 0);
+        tone(120, 0.22, 'sawtooth', 0.09, 75, 0.1);
+      }
+    };
+  })();
+
+
+
 
   // === V18 BOMBAY ALIAS GENERATOR REPOSITORY ===
   const ALIAS_PREFIXES = [
@@ -981,7 +1363,10 @@
       watches: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="42" y="6" width="16" height="48" rx="4" fill="#176b68" stroke="#1a1412" stroke-width="3"/><circle cx="50" cy="30" r="14" fill="#fff8e7" stroke="#1a1412" stroke-width="3.5"/><path d="M50 30 V22 M50 30 L57 34" stroke="#1f8a4c" stroke-width="3" stroke-linecap="round"/></svg>`,
       attar: `<svg viewBox="0 0 100 60" width="84" height="50"><path d="M40 16 H60 L66 48 H34 Z" fill="#176b68" stroke="#1a1412" stroke-width="3.5"/><rect x="44" y="8" width="12" height="8" fill="#e6a817" stroke="#1a1412" stroke-width="2.5"/><circle cx="50" cy="34" r="6" fill="#fff8e7" opacity="0.8"/></svg>`,
       tapes: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="20" y="12" width="60" height="36" rx="5" fill="#2d3033" stroke="#1a1412" stroke-width="3.5"/><rect x="26" y="18" width="48" height="14" fill="#e6a817" stroke="#1a1412" stroke-width="2"/><circle cx="38" cy="38" r="5" fill="#fff8e7"/><circle cx="62" cy="38" r="5" fill="#fff8e7"/></svg>`,
-      masala: `<svg viewBox="0 0 100 60" width="84" height="50"><circle cx="50" cy="30" r="21" fill="#d9b382" stroke="#1a1412" stroke-width="3.5"/><circle cx="50" cy="30" r="6" fill="#c9332b" stroke="#1a1412" stroke-width="2"/><circle cx="39" cy="24" r="4" fill="#e6a817"/><circle cx="61" cy="24" r="4" fill="#1f8a4c"/><circle cx="39" cy="38" r="4" fill="#d94e1f"/><circle cx="61" cy="38" r="4" fill="#fff8e7"/></svg>`
+      masala: `<svg viewBox="0 0 100 60" width="84" height="50"><circle cx="50" cy="30" r="21" fill="#d9b382" stroke="#1a1412" stroke-width="3.5"/><circle cx="50" cy="30" r="6" fill="#c9332b" stroke="#1a1412" stroke-width="2"/><circle cx="39" cy="24" r="4" fill="#e6a817"/><circle cx="61" cy="24" r="4" fill="#1f8a4c"/><circle cx="39" cy="38" r="4" fill="#d94e1f"/><circle cx="61" cy="38" r="4" fill="#fff8e7"/></svg>`,
+      videshi: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="38" y="8" width="24" height="10" rx="2" fill="#e6a817" stroke="#1a1412" stroke-width="2.5"/><path d="M34 18 H66 L70 50 H30 Z" fill="#176b68" stroke="#1a1412" stroke-width="3.5"/><rect x="36" y="28" width="28" height="14" fill="#fff8e7" stroke="#1a1412" stroke-width="2"/><text x="50" y="38" text-anchor="middle" font-size="7" font-weight="bold" fill="#c9332b">IMP</text></svg>`,
+      purze: `<svg viewBox="0 0 100 60" width="84" height="50"><circle cx="34" cy="34" r="14" fill="#2d3033" stroke="#1a1412" stroke-width="3.5"/><circle cx="34" cy="34" r="5" fill="#e6a817" stroke="#1a1412" stroke-width="2"/><rect x="54" y="14" width="26" height="22" rx="3" fill="#e6a817" stroke="#1a1412" stroke-width="3"/><line x1="60" y1="22" x2="74" y2="22" stroke="#1a1412" stroke-width="2.5"/><line x1="60" y1="29" x2="70" y2="29" stroke="#1a1412" stroke-width="2.5"/></svg>`,
+      dabbe: `<svg viewBox="0 0 100 60" width="84" height="50"><rect x="20" y="12" width="60" height="36" rx="4" fill="#2d3033" stroke="#1a1412" stroke-width="3.5"/><rect x="27" y="18" width="26" height="18" fill="#176b68" stroke="#1a1412" stroke-width="2"/><circle cx="67" cy="24" r="4" fill="#e6a817"/><circle cx="67" cy="34" r="4" fill="#c9332b"/></svg>`
     };
     return map[id] || '';
   }
@@ -1016,7 +1401,10 @@
     { id: 'watches', name: 'Radium Watches', cost: 130, value: 850, heat: 2, chaal: 99, tag: 'BALANCED', desc: 'Reliable mid-tier haul with manageable heat.', clue: 'glowing dials that tick' },
     { id: 'attar', name: 'Attar-e-Khas', cost: 110, value: 820, heat: 0, chaal: 2, tag: 'STEALTH', desc: 'Zero heat cover—just move fast before it spoils.', clue: 'bottled smoke and jasmine' },
     { id: 'tapes', name: 'Chakkar Tapes', cost: 90, value: 720, heat: 2, chaal: 3, tag: 'RAIL HOT', desc: 'Light payout; adds +1 extra Heat on the Local Train.', clue: 'bootleg reels from abroad' },
-    { id: 'masala', name: 'Masala Dabba', cost: 40, value: 260, heat: 0, chaal: 99, tag: 'DECOY', desc: 'Low value, zero heat. Smart pawn to offload at Pehla Padaav.', clue: 'a harmless kitchen tin' }
+    { id: 'masala', name: 'Masala Dabba', cost: 40, value: 260, heat: 0, chaal: 99, tag: 'DECOY', desc: 'Low value, zero heat. Smart pawn to offload at Pehla Padaav.', clue: 'a harmless kitchen tin' },
+    { id: 'videshi', name: 'Imported Daaru', cost: 190, value: 1180, heat: 3, chaal: 3, tag: 'IMPORT', desc: 'Duty-free foreign bottles. Heavy clink and heat—moves best on cool lanes.', clue: 'sealed Gulf & Scotch crates' },
+    { id: 'purze', name: 'Spare parts', cost: 145, value: 920, heat: 1, chaal: 99, tag: 'SPARES', desc: 'Car spare parts & bearings. No expiry; attracts dock-side buyers.', clue: 'greased engine blocks & valves' },
+    { id: 'dabbe', name: 'Foreign Baaja', cost: 175, value: 1090, heat: 2, chaal: 99, tag: 'TECH', desc: 'Unmarked stereos & transistor kits. Solid margin if you dodge checks.', clue: 'flat cartons of foreign gear' }
   ];
 
   // ALL Shaanpati cards are strictly ONE-TIME USE (consumed when triggered)
@@ -1030,11 +1418,11 @@
   ];
 
   const DESTINATIONS = [
-    { id: 'sassoon', name: 'Sassoon Dock', water: true, perk: 'Buys Gold & Saffron', buys: ['kasturi', 'saffron'], market: ['dockpass', 'cooler'], heatMod: 0, clue: 'fishy air down by the trawlers' },
+    { id: 'sassoon', name: 'Sassoon Dock', water: true, perk: 'Buys Gold, Saffron & Imported Daaru', buys: ['kasturi', 'saffron', 'videshi'], market: ['dockpass', 'cooler'], heatMod: 0, clue: 'fishy air down by the trawlers' },
     { id: 'marine', name: 'Marine Drive', water: true, perk: 'Buys Attar & Watches', buys: ['attar', 'watches'], market: ['kurta', 'manifest'], heatMod: 0, clue: 'lamps along the sea wall' },
-    { id: 'chor', name: 'Chor Bazaar', water: false, perk: '-1 Heat · Buys Watches & Tapes', buys: ['watches', 'tapes'], market: ['switch', 'tipoff'], heatMod: -1, clue: 'the scrap lanes that buy anything' },
+    { id: 'chor', name: 'Chor Bazaar', water: false, perk: '-1 Heat · Buys Watches, Tapes & Foreign Baaja', buys: ['watches', 'tapes', 'dabbe'], market: ['switch', 'tipoff'], heatMod: -1, clue: 'the scrap lanes that buy anything' },
     { id: 'dadar', name: 'Dadar Yard', water: false, perk: 'Buys Saffron & Tapes', buys: ['saffron', 'tapes'], market: ['cooler', 'manifest'], heatMod: 0, clue: 'the noisy central junction' },
-    { id: 'dharavi', name: 'Dharavi Depot', water: false, perk: 'Buys Ghoda & Masala', buys: ['ghoda', 'masala'], market: ['switch', 'kurta'], heatMod: 1, clue: 'the cramped leather alleys' }
+    { id: 'dharavi', name: 'Dharavi Depot', water: false, perk: 'Buys Ghoda, Spare parts & Masala', buys: ['ghoda', 'purze', 'masala'], market: ['switch', 'kurta'], heatMod: 1, clue: 'the cramped leather alleys' }
   ];
 
   const TRANSPORTS = [
@@ -1042,8 +1430,31 @@
     { id: 'bus', name: 'BEST Bus', lane: 'road', cost: 60, chaal: 2, heat: 1 },
     { id: 'local', name: 'Local Train', lane: 'railwater', cost: 40, chaal: 1, heat: 2 },
     { id: 'ferry', name: 'Harbour Ferry', lane: 'railwater', cost: 120, chaal: 2, heat: 0, waterOnly: true },
-    { id: 'walk', name: 'Walk', lane: 'road', cost: 0, chaal: 3, heat: 0 }
+    { id: 'walk', name: 'Walk', lane: 'road', cost: 0, chaal: 3, heat: 2 }
   ];
+
+  const STOP_CONTACTS = {
+    sassoon: [
+      { name: 'Pinto', specialty: 'imports', bonusMult: 1.14, line: 'Trawler tally man · favors foreign bottles & Gulf spice' },
+      { name: 'Raziya', specialty: 'dry', bonusMult: 1.06, line: 'Pier clerk · steady on saffron & hardware' }
+    ],
+    marine: [
+      { name: 'Lalli', specialty: 'stealth', bonusMult: 1.12, line: 'Sea-wall broker · smooth on attar & watches' },
+      { name: 'Anwar', specialty: 'ledger', bonusMult: 1.05, line: 'Promenade runner · watches the late shift' }
+    ],
+    chor: [
+      { name: 'Bhiku', specialty: 'scrap', bonusMult: 1.15, line: 'Chawl fixer · pays up for tapes, baaja & watches' },
+      { name: 'Chhotu', specialty: 'switch', bonusMult: 1.07, line: 'Back-lane boy · keeps heat off small swaps' }
+    ],
+    dadar: [
+      { name: 'Shanta bai', specialty: 'transit', bonusMult: 1.12, line: 'Junction matron · moves saffron & reels fast' },
+      { name: 'Kaka', specialty: 'parcel', bonusMult: 1.06, line: 'Platform hand · clean on short hops' }
+    ],
+    dharavi: [
+      { name: 'Gopal', specialty: 'iron', bonusMult: 1.15, line: 'Tannery boss · backs heavy iron, spares & tins' },
+      { name: 'Babloo', specialty: 'yard', bonusMult: 1.06, line: 'Kiln runner · quiet on quick dumps' }
+    ]
+  };
 
   const SIKKE_LIST = [
     { id: 'pakka', name: 'Pakka Khiladi', desc: 'By the book.' },
@@ -1060,7 +1471,8 @@
     ['Pehla Padaav', 'First leg out of Ballard Pier toward your stopover.'],
     ['Dusra Padaav', 'Final dash to Crawford Market where Naaji waits.'],
     ['Chaal', 'Time pips ticking away. Move slow and perishables spoil.'],
-    ['Heat', 'Cop attention pips. Too much Heat pulls you into a roadblock.'],
+    ['Sawari', 'Your ride for the leg—Kaali-Peeli, BEST Bus, Local Train, Harbour Ferry, or on foot.'],
+    ['Heat', 'Cop attention pips. Every leg has a nakabandi; more Heat means less time to answer.'],
     ['Nakabandi Puchhtaach', 'Timed roadblock grilling. Bluff Paresh, grease Tawde, or lose it all.'],
     ['Fielding', 'Items the cops are specifically hunting for today at Nakabandi.'],
     ['Kharcha-paani', 'Live cash bribe scaled to your bag. Works on Tawde, backfires on Paresh.'],
@@ -1074,7 +1486,7 @@
     ['Thulla', 'Street slang for a beat cop you can sometimes buy off (Tawde).'],
     ['Pantar', 'Sidekick / small-time runner—how Thulla Tawde calls you out.'],
     ['Shaane', 'Wise-guy / smart-aleck—how Paresh Pandu greets you at a roadblock.'],
-    ['Khota Sikka', 'A decoy or low-value piece (like Masala Dabba) used to cool Heat.'],
+    ['Khota Sikka', 'A decoy or low-value piece (like Masala Dabba) packed alongside hot cargo to mask Heat at Nakabandi.'],
     ['Peti', 'A fat payout or stack of cash waiting with the right buyer.'],
     ['Tadipaar', 'Run out of town. What happens when you fail the target or time runs out.'],
     ['Khabri Parchhi', 'Torn informant slips with today\'s street tips on cops, buyers, and fielding.'],
@@ -1101,124 +1513,115 @@
   function isTutorialDone() { return localStorage.getItem(LS_TUT_DONE) === '1' || getLocalRuns().length > 0; }
   function markTutorialDone() { localStorage.setItem(LS_TUT_DONE, '1'); }
 
-  // === V16 TOUGHENED CAT DILR + EXACT 2 S / 3 A / 4 B DAILY SOLVER ===
+  // === V19 DYNAMIC DAILY META + EXACT 2 S / 3 A / 4 B SOLVER ===
+  // === ONE RULEBOOK: used by both the game and the solver ===
+  function legRules(puz, leg, bag, destId, t, cards) {
+    const used = [], dest = DESTINATIONS.find(d => d.id === destId), tw = puz.twist.id;
+    let lane = t.heat;
+    if (tw === 'quiet' && leg === 1 && t.lane === 'railwater') lane = Math.max(0, lane - 1);
+    if (t.lane === 'road' && cards.includes('kurta')) { lane -= 1; used.push('kurta'); }
+    if (t.lane === 'railwater' && cards.includes('dockpass')) { lane -= 1; used.push('dockpass'); }
+    lane = Math.max(0, lane) + (t.id === 'local' && bag.includes('tapes') ? 1 : 0);
+    let cover = 0; // concealment now comes off total Heat
+    if (bag.includes('masala') && bag.some(id => ['ghoda', 'kasturi', 'videshi'].includes(id))) cover += 1;
+    if (bag.includes('attar') && bag.includes('saffron')) cover += 1;
+    const heatAfter = h => Math.max(0, Math.min(5, Math.max(0, h + (leg === 1 ? dest.heatMod : 0)) + lane) - cover);
+    const cop = (puz.pareshLaneLeg1 === t.lane) === (leg === 1) ? 'paresh' : 'tawde';
+    let ghodaTrigger = cop === 'paresh' && bag.includes('ghoda');
+    if (ghodaTrigger && cards.includes('manifest')) { ghodaTrigger = false; used.push('manifest'); }
+    const chaal = t.chaal + (tw === 'monsoon' && t.lane === 'road' ? 1 : 0);
+    return { chaal, heatAfter, cop, ghodaTrigger, used };
+  }
+  function salePrice(puz, id, destId, contactBonus = 1.0) {
+    const wants = DESTINATIONS.find(d => d.id === destId).buys.includes(id);
+    return Math.round(puz.maalMap[id].value * (wants ? 0.85 : 0.55) * (wants && destId === puz.hotDestId ? 1.2 : 1) * contactBonus);
+  }
+  function holdPayout(puz, bag, destId, chaal, heat, cooler, rides = []) {
+    let goods = 0, coolerUsed = false; const expired = [];
+    for (const id of bag) {
+      const limit = MAAL_LIST.find(m => m.id === id).chaal, value = puz.maalMap[id].value;
+      let spoiled = limit < 99 && chaal > limit;
+      if (spoiled && cooler && !coolerUsed) { spoiled = false; coolerUsed = true; }
+      if (spoiled) expired.push(id);
+      goods += spoiled ? Math.round(value * 0.45) : value;
+    }
+    const destMult = destId === puz.hotDestId ? 1.25 : destId === puz.coldDestId ? 0.85 : 1;
+    const mult = bag.length ? Math.min(1.6, (1.15 + Math.min(0.2, heat * 0.04) + (expired.length ? 0 : 0.1)) * destMult) : 1;
+    const penalty = 220 * bag.filter(id => puz.crackdown.includes(id)).length; // per hunted item still held
+    const walkLegs = rides.filter(x => x === 'walk').length;
+    const walkDrag = walkLegs * 300;
+    const laneVarietyBonus = (rides.length === 2 && rides[0] !== rides[1] && !rides.includes('walk')) ? 140 : 0;
+    return { total: Math.round(goods * mult) - penalty - walkDrag + laneVarietyBonus, mult, expired, coolerUsed, walkDrag, laneVarietyBonus };
+  }
+
   function simulateTopRoutes(puz) {
-    const { maalMap, pareshLaneLeg1, hotDestId, crackdown, twist, startRokda } = puz;
-    const hotDest = DESTINATIONS.find(d => d.id === hotDestId);
-    const items = MAAL_LIST.map(m => ({ ...m, cost: maalMap[m.id].cost, value: maalMap[m.id].value }));
-
-    // Generate unique 3-item (and 2-item) bag combinations within startRokda
+    const ids = puz.activeMaalIds.filter(id => id !== puz.bannedMaalId);
     const bags = [];
-    for (let i = 0; i < items.length; i++) {
-      for (let j = i + 1; j < items.length; j++) {
-        const b2 = [items[i], items[j]];
-        const c2 = b2[0].cost + b2[1].cost;
-        if (c2 <= startRokda) bags.push(b2);
-        for (let k = j + 1; k < items.length; k++) {
-          const b3 = [items[i], items[j], items[k]];
-          const c3 = c2 + b3[2].cost;
-          if (c3 <= startRokda) bags.push(b3);
-        }
-      }
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+      bags.push([ids[i], ids[j]]);
+      for (let k = j + 1; k < ids.length; k++) bags.push([ids[i], ids[j], ids[k]]);
     }
-
-    const routes = [];
-    const seen = new Set();
-
+    const coolerCost = SHAANPATI_POOL.find(c => c.id === 'cooler').cost;
+    const best = new Map(); // payout -> one plan that reaches it
     for (const bag of bags) {
-      const bagCost = bag.reduce((s, x) => s + x.cost, 0);
-      const bagHeat = bag.reduce((s, x) => s + x.heat, 0);
-      const remRokda = startRokda - bagCost;
-      const hasFielding = bag.some(x => crackdown.includes(x.id));
-
-      for (const dest of DESTINATIONS) {
-        const l1Trans = TRANSPORTS.filter(t => {
-          if (twist.id === 'strike' && t.id === 'ferry') return false;
-          if (t.waterOnly && !dest.water) return false;
-          if (t.cost > remRokda) return false;
-          return true;
-        });
-
-        for (const t1 of l1Trans) {
-          const extraC = (twist.id === 'monsoon' && t1.lane === 'road') ? 1 : 0;
-          const chaal1 = t1.chaal + extraC;
-          let h1 = Math.max(0, bagHeat + dest.heatMod + t1.heat);
-          if (twist.id === 'quiet' && t1.lane === 'railwater') h1 = Math.max(0, h1 - 1);
-          if (t1.id === 'local' && bag.some(x => x.id === 'tapes')) h1 += 1;
-          const cop1 = pareshLaneLeg1 === t1.lane ? 'paresh' : 'tawde';
-          if (cop1 === 'paresh' && bag.some(x => x.id === 'ghoda')) continue;
-
-          // Best Leg 2 transport for holding bag
-          const l2Trans = TRANSPORTS.filter(t => {
-            if (t.waterOnly && !dest.water) return false;
-            return t.cost <= (remRokda - t1.cost);
-          });
-          if (!l2Trans.length) continue;
-
-          const t2 = l2Trans.reduce((best, cur) => (cur.chaal < best.chaal || (cur.chaal === best.chaal && cur.heat < best.heat)) ? cur : best, l2Trans[0]);
-          const totalChaal = chaal1 + t2.chaal;
-          const totalHeat = Math.min(5, h1 + t2.heat);
-
-          // Hold-the-bag score
-          let expiredCount = 0;
-          let bagVal = 0;
-          for (const x of bag) {
-            const exp = x.chaal < 99 && totalChaal > x.chaal;
-            if (exp) { expiredCount += 1; bagVal += Math.round(x.value * 0.45); }
-            else bagVal += x.value;
-          }
-          const riskBonus = Math.min(0.2, totalHeat * 0.04);
-          const freshBonus = expiredCount === 0 ? 0.1 : 0;
-          const mult = Math.min(1.5, 1.2 + riskBonus + freshBonus);
-          const cashLeft = Math.max(0, remRokda - t1.cost - t2.cost);
-          const holdPenalty = hasFielding ? 180 : 0;
-          const holdPayout = Math.round(bagVal * mult) + cashLeft - holdPenalty;
-
-          const sig = `${bag.map(x=>x.id).sort().join('+')}|${dest.id}|${t1.id}|${t2.id}`;
-          if (!seen.has(sig)) {
-            seen.add(sig);
-            routes.push({ sig, payout: holdPayout });
+      const cash = puz.startRokda - bag.reduce((n, id) => n + puz.maalMap[id].cost, 0);
+      if (cash < 0) continue;
+      const heat0 = bag.reduce((n, id) => n + puz.maalMap[id].heat, 0);
+      for (const d of DESTINATIONS) for (const t1 of TRANSPORTS) {
+        if ((puz.twist.id === 'strike' && t1.id === 'ferry') || (t1.waterOnly && !d.water) || t1.cost > cash) continue;
+        const a = legRules(puz, 1, bag, d.id, t1, []);
+        if (a.ghodaTrigger) continue;
+        for (let mask = 0; mask < (1 << bag.length); mask++) { // every stopover sale choice
+          const sold = bag.filter((_, i) => mask & (1 << i)), kept = bag.filter((_, i) => !(mask & (1 << i)));
+          const h1 = Math.max(0, a.heatAfter(heat0) - sold.length);
+          const cBonus = (STOP_CONTACTS[d.id] && STOP_CONTACTS[d.id][0]) ? STOP_CONTACTS[d.id][0].bonusMult : 1.0;
+          const afterSale = cash - t1.cost + sold.reduce((n, id) => n + salePrice(puz, id, d.id, cBonus), 0);
+          for (const t2 of TRANSPORTS) {
+            if ((t2.waterOnly && !d.water) || t2.cost > afterSale) continue;
+            const b = legRules(puz, 2, kept, d.id, t2, []);
+            if (b.ghodaTrigger) continue;
+            for (const cooler of [false, true]) {
+              const left = afterSale - t2.cost - (cooler ? coolerCost : 0);
+              if (left < 0) continue;
+              const p = holdPayout(puz, kept, d.id, a.chaal + b.chaal, b.heatAfter(h1), cooler, [t1.id, t2.id]);
+              if (cooler && !p.coolerUsed) continue;
+              const total = p.total + left + 150; // matches +150 clean interrogation nerve bonus
+              if (!best.has(total)) best.set(total, { bag, dest: d.id, t1: t1.id, sold, t2: t2.id, cooler });
+            }
           }
         }
       }
     }
-
-    routes.sort((a, b) => b.payout - a.payout);
-    // Exact multiplicity anchors:
-    // Top 2 distinct payouts => S-tier
-    // Next 3 distinct payouts => A-tier
-    // Next 4 distinct payouts => B-tier
-    const uniquePayouts = [];
-    for (const rt of routes) {
-      if (!uniquePayouts.includes(rt.payout)) uniquePayouts.push(rt.payout);
-      if (uniquePayouts.length >= 12) break;
-    }
-
-    const sCut = uniquePayouts[1] ?? 3200; // 2nd best distinct route
-    const aCut = uniquePayouts[4] ?? 2800; // 5th best distinct route
-    const bCut = uniquePayouts[8] ?? 2400; // 9th best distinct route
-
-    return { sCut, aCut, bCut, topPayouts: uniquePayouts.slice(0, 9) };
+    const top = [...best.keys()].sort((x, y) => y - x).slice(0, 9);
+    const at = n => top[Math.min(n, top.length) - 1];
+    return { sCut: at(2), aCut: at(5), bCut: at(9), topPayouts: top, bestPlan: best.get(top[0]) };
   }
 
   function buildDailyPuzzle(dateStr, seedPrefix = 'TASKARI-DAILY-') {
-    const rng = mulberry32(hashStr(seedPrefix + dateStr));
+    const effectiveSeed = seedPrefix + dateStr;
+    const rng = mulberry32(hashStr(effectiveSeed));
     const pareshLaneLeg1 = rng() < 0.5 ? 'road' : 'railwater';
     const tawdeLaneLeg1 = pareshLaneLeg1 === 'road' ? 'railwater' : 'road';
     const hotDest = DESTINATIONS[Math.floor(rng() * DESTINATIONS.length)];
+    const coldPool = DESTINATIONS.filter(d => d.id !== hotDest.id);
+    const coldDest = coldPool[Math.floor(rng() * coldPool.length)];
 
-    // Daily-shifted Maal prices & payouts
+    const banRoll = rng();
+    const bannedMaalId = banRoll < 0.25 ? 'ghoda' : (banRoll < 0.45 ? 'kasturi' : null);
+
     const maalMap = {};
     MAAL_LIST.forEach(m => {
-      const costShift = Math.floor(rng() * 3) * 10 - 10;
-      const valShift = Math.floor(rng() * 5) * 20 - 40;
+      const costShift = Math.floor(rng() * 5) * 15 - 30;
+      const valShift = Math.floor(rng() * 7) * 40 - 120;
+      const heatShift = (m.id !== 'masala' && rng() < 0.25) ? 1 : 0;
       maalMap[m.id] = {
         cost: Math.max(30, m.cost + costShift),
-        value: Math.max(200, m.value + valShift)
+        value: Math.max(200, m.value + valShift),
+        heat: Math.min(4, m.heat + heatShift)
       };
     });
 
-    const startRokda = 680 + Math.floor(rng() * 4) * 30;
+    const startRokda = 660 + Math.floor(rng() * 5) * 35;
 
     const twists = [
       { id: 'monsoon', name: 'Monsoon Surge', text: 'Tar is flooded—Road tickets burn +1 extra Chaal today.' },
@@ -1228,36 +1631,162 @@
     ];
     const twist = twists[Math.floor(rng() * twists.length)];
 
-    // Interlocked Fielding Pair: X from Hot Seth's buyers; Y shares X's expiry status (non-decoy)
-    const xId = hotDest.buys[Math.floor(rng() * hotDest.buys.length)];
-    const xItem = MAAL_LIST.find(m => m.id === xId);
+    const rotatable = MAAL_LIST.filter(m => m.id !== 'masala' && m.id !== bannedMaalId).map(m => m.id);
+    for (let i = rotatable.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [rotatable[i], rotatable[j]] = [rotatable[j], rotatable[i]];
+    }
+    const activeMaalIds = [...rotatable.slice(0, 5), 'masala'];
+
+    const goods = MAAL_LIST.filter(m => activeMaalIds.includes(m.id) && m.id !== 'masala');
+    const pairs = [];
+    goods.forEach((a, n) => goods.slice(n + 1).forEach(b => { if ((a.chaal < 99) === (b.chaal < 99)) pairs.push([a, b]); }));
+    const hotPairs = pairs.filter(p => p.some(m => hotDest.buys.includes(m.id)));
+    const pool = hotPairs.length ? hotPairs : pairs;
+    const [xItem, yItem] = pool[Math.floor(rng() * pool.length)];
     const xIsPerish = xItem.chaal < 99;
-    const yPool = MAAL_LIST.filter(m => m.id !== xId && (m.chaal < 99) === xIsPerish && m.id !== 'masala');
-    const yItem = yPool[Math.floor(rng() * yPool.length)];
     const pairCost = maalMap[xItem.id].cost + maalMap[yItem.id].cost;
-    const pairHeat = xItem.heat + yItem.heat;
+    const pairHeat = maalMap[xItem.id].heat + maalMap[yItem.id].heat;
+    const pairKey = [xItem.id, yItem.id].sort().join('+');
 
-    // Hot Seth buyers — toughened clue uses a tighter range & indirect phrasing
-    const b1 = MAAL_LIST.find(m => m.id === hotDest.buys[0]);
-    const b2 = MAAL_LIST.find(m => m.id === hotDest.buys[1]);
-    const buySum = maalMap[b1.id].value + maalMap[b2.id].value;
-    const buyLow = Math.floor((buySum - 40) / 10) * 10;
-    const buyHigh = Math.ceil((buySum + 40) / 10) * 10;
-    const zeroHeatBuy = (b1.heat === 0 || b2.heat === 0) ? 'at least one slips past at 0 Heat' : 'both bring heat to the table';
+    // Extensive typed predicate bank (atomic, relational, parity, cost/heat, and crowd-fit)
+    const legalPairs = pairs.map(p => [p[0].id, p[1].id].sort().join('+'));
+    const twIds = ['monsoon', 'strike', 'hafta', 'quiet'];
+    const worlds = [];
+    for (const lane of ['road', 'railwater']) {
+      for (const tw of twIds) {
+        for (const h of DESTINATIONS) {
+          for (const c of DESTINATIONS) {
+            if (c.id === h.id) continue;
+            for (const pr of legalPairs) {
+              worlds.push({ lane, tw, hot: h.id, cold: c.id, pair: pr });
+            }
+          }
+        }
+      }
+    }
+    const destById = Object.fromEntries(DESTINATIONS.map(d => [d.id, d]));
+    const pairHeatSum = pr => pr.split('+').reduce((s, id) => s + (maalMap[id]?.heat || 0), 0);
+    const pairCostSum = pr => pr.split('+').reduce((s, id) => s + (maalMap[id]?.cost || 0), 0);
+    const pairPerish = pr => MAAL_LIST.find(m => m.id === pr.split('+')[0]).chaal < 99;
+    const hotOverlap = w => w.pair.split('+').filter(id => destById[w.hot].buys.includes(id)).length;
+    const coldOverlap = w => w.pair.split('+').filter(id => destById[w.cold].buys.includes(id)).length;
 
-    const clue1 = pareshLaneLeg1 === 'road'
-      ? 'Only the lane where salt meets steel opens for setting today; the ticket that takes 0 Heat and 3 Chaal walks straight into the honest mammu.'
-      : 'If it runs on rubber, rokda can hush it on Pehla Padaav. The mammu with the clean badge owns the tracks and the tide.';
+    const buyVal = dId => destById[dId].buys.filter(id => activeMaalIds.includes(id)).reduce((s, id) => s + (maalMap[id]?.value || 0), 0);
+    const buyCnt = dId => destById[dId].buys.filter(id => activeMaalIds.includes(id)).length;
+    const tHotVal = buyVal(hotDest.id);
+    const tColdVal = buyVal(coldDest.id);
+    const tHotCnt = buyCnt(hotDest.id);
+    const tColdCnt = buyCnt(coldDest.id);
+    const tHotOv = hotOverlap({ hot: hotDest.id, pair: pairKey });
+    const tColdOv = coldOverlap({ cold: coldDest.id, pair: pairKey });
 
-    const clue2 = `One Stop #1 buyer adds +20% on a pair whose base payouts sit between ₹${buyLow} and ₹${buyHigh}; ${zeroHeatBuy}, and his shutters open ${hotDest.water ? 'to the sea breeze' : 'inland off the harbour'}.`;
+    const bank = [
+      { field: 'lane_parity', label: '👮 Beat', test: w => (w.lane === 'road') === destById[w.hot].water,
+        text: 'Whoever runs the first beat mirrors the tide—dry jetty, wet tar, or vice versa.' },
+      { field: 'lane_exact', label: '👮 Beat', test: w => w.lane === pareshLaneLeg1,
+        text: pareshLaneLeg1 === 'road'
+          ? 'Word is Pandu’s cuffs smell of tar today; the other side keeps a softer ledger.'
+          : 'Pandu left his car keys on the chowki desk—tracks and tide answer to him first.' },
+      { field: 'hot_water', label: '📍 Stop', test: w => destById[w.hot].water === destById[hotDest.id].water,
+        text: destById[hotDest.id].water
+          ? 'The hungry seth’s shutters catch sea spray before noon.'
+          : 'The hungry seth works inland—no salt breeze near his godown.' },
+      { field: 'cold_water', label: '📍 Stop', test: w => destById[w.cold].water === destById[coldDest.id].water,
+        text: destById[coldDest.id].water
+          ? 'A harbour-side yard turns sour on late arrivals today.'
+          : 'An inland chawl yard shaves your cut if you dock there.' },
+      { field: 'hot_mod', label: '🌡️ Heat', test: w => destById[w.hot].heatMod === destById[hotDest.id].heatMod,
+        text: destById[hotDest.id].heatMod < 0
+          ? 'The big buyer’s lane cools the collar on entry.'
+          : (destById[hotDest.id].heatMod > 0 ? 'Expect a sharper stare at the big buyer’s gate.' : 'The big buyer’s gate neither cools nor warms the collar.') },
+      { field: 'cold_mod', label: '🌡️ Heat', test: w => destById[w.cold].heatMod === destById[coldDest.id].heatMod,
+        text: destById[coldDest.id].heatMod < 0
+          ? 'The bitter yard sits in a cooler alley than most.'
+          : (destById[coldDest.id].heatMod > 0 ? 'The bitter yard already runs hot before you arrive.' : 'The bitter yard’s street mood sits right at neutral.') },
+      { field: 'hot_buys_val', label: '💰 Ledger', test: w => buyVal(w.hot) === tHotVal,
+        text: `The hungry seth’s usual dock lots add up to ₹${tHotVal} on today’s board.` },
+      { field: 'cold_buys_val', label: '💰 Ledger', test: w => buyVal(w.cold) === tColdVal,
+        text: `The cold yard’s active stock list totals ₹${tColdVal} today.` },
+      { field: 'hot_buys_cnt', label: '📦 Stock', test: w => buyCnt(w.hot) === tHotCnt,
+        text: `The hungry seth has ${tHotCnt} of his usual lots open on the docks today.` },
+      { field: 'cold_buys_cnt', label: '📦 Stock', test: w => buyCnt(w.cold) === tColdCnt,
+        text: `The cold yard sees ${tColdCnt} of its usual lots on today’s manifest.` },
+      { field: 'twist_exact', label: '⚡ Twist', test: w => w.tw === twist.id,
+        text: twist.id === 'strike'
+          ? 'Chains rattle on the jetty—no boatman moves on the first leg.'
+          : (twist.id === 'monsoon'
+              ? 'Puddles drag on rubber if you rush the first stretch.'
+              : (twist.id === 'hafta'
+                  ? 'Chai money runs tighter at the chowki today.'
+                  : 'Signals stay dim for boats and locals on the opener.')) },
+      { field: 'pair_perish', label: '📦 Maal', test: w => pairPerish(w.pair) === xIsPerish,
+        text: xIsPerish ? 'Both flagged lots lose their edge if you drag your feet.' : 'Neither flagged lot fears a slow clock.' },
+      { field: 'pair_heat_exact', label: '🚨 Fielding', test: w => pairHeatSum(w.pair) === pairHeat,
+        text: `Put the two hunted lots together and they draw ${pairHeat} garmi.` },
+      { field: 'pair_cost_exact', label: '💰 Ledger', test: w => pairCostSum(w.pair) === pairCost,
+        text: `Buying both hunted lots off the pier sets you back ₹${pairCost}.` },
+      { field: 'hot_overlap', label: '🤝 Crowd', test: w => hotOverlap(w) === tHotOv,
+        text: tHotOv === 2
+          ? 'Both flagged crates are on the hungry seth’s shopping list.'
+          : (tHotOv === 1 ? 'Exactly one flagged crate is on the hungry seth’s list.' : 'Neither flagged crate is on the hungry seth’s list.') },
+      { field: 'cold_overlap', label: '🤝 Crowd', test: w => coldOverlap(w) === tColdOv,
+        text: tColdOv === 0
+          ? 'The cold yard doesn’t touch either of the flagged crates.'
+          : `The cold yard buys ${tColdOv} of today’s flagged crates.` }
+    ];
 
-    const expiryLabel = xIsPerish ? 'both go bad if you drag your feet' : 'neither ticks down on the clock';
-    const clue3 = `Fielding is locked on X and Y—X comes from that hot buyer's pair, ${expiryLabel}, neither is a khota sikka, and together they cost ₹${pairCost} for ${pairHeat} Heat.`;
+    const truthWorld = { lane: pareshLaneLeg1, tw: twist.id, hot: hotDest.id, cold: coldDest.id, pair: pairKey };
+    const trueBank = bank.filter(b => b.test(truthWorld))
+      .sort((a, b) => hashStr(effectiveSeed + a.field) - hashStr(effectiveSeed + b.field));
 
-    const clue4 = `${twist.name} — ${twist.text} Factor that into your Leg 1 ticket and whether you hold or offload before the beat swap.`;
+    // Deterministic greedy elimination + redundancy pruning (guarantees 1-world solve every day)
+    let remWorlds = worlds.slice();
+    let chosen = [];
+    const avail = trueBank.slice();
+    while (remWorlds.length > 1 && avail.length && chosen.length < 6) {
+      let bestIdx = 0;
+      let bestCount = Infinity;
+      for (let i = 0; i < avail.length; i++) {
+        const cnt = remWorlds.filter(w => avail[i].test(w)).length;
+        if (cnt < bestCount) { bestCount = cnt; bestIdx = i; }
+      }
+      const pick = avail.splice(bestIdx, 1)[0];
+      if (bestCount < remWorlds.length) {
+        chosen.push(pick);
+        remWorlds = remWorlds.filter(w => pick.test(w));
+      }
+    }
+    // Prune any clue that isn't strictly needed for the 1-world solve
+    const minimal = [];
+    for (let i = 0; i < chosen.length; i++) {
+      const without = [...minimal, ...chosen.slice(i + 1)];
+      const cnt = worlds.filter(w => without.every(c => c.test(w))).length;
+      if (cnt === 1) continue;
+      minimal.push(chosen[i]);
+    }
+    chosen = minimal;
+
+    // Plant 1 plausible red herring that contradicts truthWorld
+    const usedFields = new Set(chosen.map(c => c.field));
+    const herringBank = [
+      { field: 'herring_lane', label: '👮 Beat', text: pareshLaneLeg1 === 'road' ? 'Pandu’s on the harbour rails first—tar is wide open.' : 'Pandu’s holding the tar road first—tracks are quiet.' },
+      { field: 'herring_water', label: '📍 Stop', text: destById[hotDest.id].water ? 'The hungry seth’s godown sits far inland today.' : 'The hungry seth’s shutters face the sea breeze today.' },
+      { field: 'herring_perish', label: '📦 Maal', text: xIsPerish ? 'Neither flagged lot cares about the clock today.' : 'Both flagged lots spoil fast if you linger.' }
+    ];
+    const redHerring = herringBank[Math.floor(rng() * herringBank.length)];
+
+    const survivingTrue = worlds.filter(w => chosen.every(c => c.test(w)));
+    const uniqueTrue = survivingTrue.length === 1;
+    const nonRedundant = chosen.every((_, idx) =>
+      worlds.filter(w => chosen.filter((__, j) => j !== idx).every(c => c.test(w))).length > 1
+    );
+
+    const slips = [...chosen, redHerring].sort((a, b) => hashStr(a.text + effectiveSeed) - hashStr(b.text + effectiveSeed));
 
     const puz = {
       date: dateStr,
+      activeMaalIds,
       startRokda,
       targetRokda: 2950,
       tierCuts: { sCut: 3200, aCut: 2800, bCut: 2400 },
@@ -1265,20 +1794,27 @@
       tawdeLaneLeg1,
       crackdown: [xItem.id, yItem.id],
       hotDestId: hotDest.id,
+      coldDestId: coldDest.id,
+      bannedMaalId,
       maalMap,
       twist,
-      tips: [clue1, clue2, clue3, clue4],
-      tipTags: [
-        ['👮 Cops', '🚋 Transport'],
-        ['📍 Destination', '💰 Payout'],
-        ['📦 Maal', '🚨 Fielding'],
-        ['⚡ Twist', '🚋 Transport']
-      ]
+      redHerringText: redHerring.text,
+      clueGate: {
+        unique: uniqueTrue,
+        nonRedundant,
+        survivingCount: survivingTrue.length,
+        totalWorlds: worlds.length,
+        fieldsUsed: chosen.map(c => c.field)
+      },
+      tips: slips.map(s => s.text),
+      tipTags: slips.map(s => [s.label, 'Parchhi'])
     };
 
     const solved = simulateTopRoutes(puz);
     puz.tierCuts = { sCut: solved.sCut, aCut: solved.aCut, bCut: solved.bCut };
-    puz.targetRokda = solved.aCut; // A-tier floor = winning target
+    puz.topPayouts = solved.topPayouts;
+    puz.targetRokda = solved.aCut;
+    puz.bestPlan = solved.bestPlan;
     return puz;
   }
 
@@ -1286,7 +1822,7 @@
     const base = MAAL_LIST.find(m => m.id === id);
     const puz = state.activePuzzle || state.puzzle;
     const dyn = (puz && puz.maalMap && puz.maalMap[id]) ? puz.maalMap[id] : { cost: base.cost, value: base.value };
-    return { ...base, cost: dyn.cost, value: dyn.value };
+    return { ...base, cost: dyn.cost, value: dyn.value, heat: (dyn.heat !== undefined ? dyn.heat : base.heat) };
   }
 
   async function postKhata(payload) {
@@ -1341,6 +1877,7 @@
         return;
       }
       state.nkTimeLeft -= 1;
+      if (state.nkTimeLeft > 0 && state.nkTimeLeft <= 10) SFX.tick(state.nkTimeLeft <= 4);
       const bar = document.getElementById('nkTimerBar');
       const lbl = document.getElementById('nkTimerLabel');
       if (bar && lbl) {
@@ -1388,9 +1925,28 @@
 
   function hasShaan(id) { return state.run.shaanpati.includes(id); }
 
+  function persistActiveRun() {
+    if (state.mode !== 'daily' || !state.run || !state.activePuzzle) return;
+    if (state.run.phase === 'result') return;
+    const daily = getDailyState(state.activePuzzle.date);
+    if (!daily || daily.finished) return;
+    daily.activeRun = {
+      run: JSON.parse(JSON.stringify(state.run)),
+      nkTimeLeft: state.nkTimeLeft,
+      murdle: { ...state.murdle }
+    };
+    saveDailyState(state.activePuzzle.date, daily);
+  }
+
   function startNewRun(mode) {
-    state.mode = mode;
     const isTut = mode === 'tutorial';
+    if (!isTut && state.mode === 'daily' && state.run && state.run.phase !== 'result' && state.activePuzzle && state.activePuzzle.date === todayKey()) {
+      state.screen = 'game';
+      if (state.run.phase === 'nakabandi') startNakabandiTimer(state.nkTimeLeft);
+      render();
+      return;
+    }
+    state.mode = mode;
     const puz = isTut
       ? buildDailyPuzzle('TRAINING-01', 'TASKARI-TUTORIAL-')
       : state.puzzle;
@@ -1403,13 +1959,25 @@
         showToast('Pehle Dhande Ka Training khatam kar chhote!');
         return;
       }
-      daily = getDailyState(puz.date) || { date: puz.date, triesUsed: 0, finished: false, lastResult: null, intel: [] };
+      daily = getDailyState(puz.date) || { date: puz.date, triesUsed: 0, finished: false, lastResult: null, intel: [], activeRun: null };
       if (daily.finished) {
         state.run = daily.lastResult;
         state.screen = 'result';
         render();
         return;
       }
+      if (daily.activeRun && daily.activeRun.run) {
+        state.activePuzzle = puz;
+        state.run = daily.activeRun.run;
+        state.murdle = daily.activeRun.murdle || {};
+        state.screen = 'game';
+        if (state.run.phase === 'nakabandi') startNakabandiTimer(Math.max(10, daily.activeRun.nkTimeLeft || 30));
+        showToast('Purana daav wapas chalu!');
+        render();
+        return;
+      }
+      if (daily.triesUsed >= 3) { showToast('Aaj ke teeno try khatam.'); return; }
+      daily.triesUsed += 1;
       saveDailyState(puz.date, daily);
     }
 
@@ -1426,6 +1994,7 @@
       selectedTransport: null,
       leg: 1,
       soldInLeg1: false,
+      ridesHistory: [],
       usedBribe: false,
       confiscated: [],
       sacrificed: false,
@@ -1444,7 +2013,7 @@
       multiplier: 1,
       earnedSikke: [],
       intel: isTut ? [] : (daily.intel || []),
-      tryNum: isTut ? 1 : (daily.triesUsed + 1),
+      tryNum: isTut ? 1 : daily.triesUsed,
       postMortem: ''
     };
     state.screen = 'game';
@@ -1539,11 +2108,17 @@
     if (state.screen === 'kitaab') return root.innerHTML = renderKitaab();
     if (state.screen === 'boli') return root.innerHTML = renderBoli();
     if (state.screen === 'game') {
+      persistActiveRun();
       root.classList.add('has-dock');
       return root.innerHTML = renderGame();
     }
     root.classList.remove('has-dock');
-    if (state.screen === 'result') return root.innerHTML = renderResult();
+    if (state.screen === 'result') {
+      root.innerHTML = renderResult();
+      const cv = document.getElementById('shareReceiptCanvas');
+      if (cv && state.run) drawShareReceiptCanvas(cv, state.activePuzzle || state.puzzle, state.run);
+      return;
+    }
   }
 
   function renderWelcome() {
@@ -1576,12 +2151,15 @@
 
     return `
       <div class="topbar">
-        <div class="badge badge-ink">ALIAS: ${alias}</div>
-        <div class="badge badge-teal">${state.puzzle.date}</div>
+        <div class="badge badge-ink">ALIAS: ${esc(alias)}</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="badge badge-teal">${state.puzzle.date}</div>
+          ${renderSfxBtn()}
+        </div>
       </div>
       <div class="panel panel-mustard" style="text-align:center;">
         <div class="display" style="font-size:1.5rem;">THE ADDA</div>
-        <div class="mono" style="font-size:0.78rem;font-weight:700;">Crawford target today: ₹${state.puzzle.targetRokda}</div>
+        <div class="mono" style="font-size:0.78rem;font-weight:700;">Solve the morning slips. Hit Crawford Market before the heat catches up.</div>
       </div>
       ${(() => {
         const isNewPlayer = !isTutorialDone();
@@ -1603,8 +2181,13 @@
     `;
   }
 
+  function renderSfxBtn() {
+    const on = SFX.isOn();
+    return `<button class="sfx-btn ${on ? '' : 'muted'}" onclick="window.TASKARI.toggleSfx()">${on ? '🔊 SFX' : '🔇 MUTE'}</button>`;
+  }
+
   function renderTopNav(title) {
-    return `<div class="topbar"><button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button><span class="badge badge-ink">${title}</span></div>`;
+    return `<div class="topbar"><button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button><div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-ink">${title}</span>${renderSfxBtn()}</div></div>`;
   }
 
   function renderCharacterRoster() {
@@ -1651,7 +2234,7 @@
       ${renderTopNav(isTut ? 'TRAINING' : `AAJ KA DHANDA · TRY ${r.tryNum}/3`)}
       <div class="hud">
         <div class="hud-item"><span class="hud-label">Rokda</span><span class="hud-val">₹${r.rokda}</span></div>
-        <div class="hud-item"><span class="hud-label">Target</span><span class="hud-val">₹${puz.targetRokda}</span></div>
+        <div class="hud-item"><span class="hud-label">Cutoffs</span><span class="hud-val">HIDDEN</span></div>
         <div class="hud-item"><span class="hud-label">Chaal</span><span>${renderPips(r.chaalUsed, r.maxChaal, 'chaal')}</span></div>
         <div class="hud-item ${r.heat >= 4 ? 'hud-danger' : ''}"><span class="hud-label">Heat</span><span>${renderPips(r.heat, 5, 'heat')}</span></div>
       </div>
@@ -1684,7 +2267,9 @@
     const tab = state.murdleTab || 'maal';
     let rows = [], cols = [];
     if (tab === 'maal') {
-      rows = MAAL_LIST.map(base => {
+      const puz = state.activePuzzle || state.puzzle;
+      const activeSet = new Set((puz && puz.activeMaalIds) || MAAL_LIST.map(m => m.id));
+      rows = MAAL_LIST.filter(base => activeSet.has(base.id)).map(base => {
         const m = getMaalStats(base.id);
         const exp = m.chaal < 99 ? `${m.chaal}C` : 'No Exp';
         const sub = `₹${m.cost} cost · ₹${m.value} pay · ${m.heat}H · ${exp}`;
@@ -1699,7 +2284,7 @@
         const sub = `${loc} · Buys: ${buys} · ${hMod}`;
         return [d.id, d.name, sub];
       });
-      cols = [['hot','Hot +20%'], ['safe','Safe'], ['skip','Skip']];
+      cols = [['hot','Hot Stop'], ['safe','Safe'], ['skip','Skip']];
     } else {
       rows = TRANSPORTS.map(t => {
         const lane = t.lane === 'road' ? 'Road' : 'Rail/Water';
@@ -1721,11 +2306,11 @@
     }).join('');
     return `
       <div class="panel panel-teal">
-        <div class="section-title">HISAB-KITAAB (TAP TO TICK ✓ / CROSS ✗)</div>
+        <div class="row-between" style="margin-bottom:4px;"><div class="section-title" style="margin:0;">HISAB-KITAAB (✓ / ✗)</div><button class="btn btn-sm" onclick="window.TASKARI.clearMurdleTab()">CLEAR TAB</button></div>
         <div class="tabs" style="margin-bottom:6px;">
           <button class="tab ${tab==='maal'?'active':''}" onclick="window.TASKARI.setMurdleTab('maal')">📦 MAAL</button>
           <button class="tab ${tab==='dest'?'active':''}" onclick="window.TASKARI.setMurdleTab('dest')">📍 STOPS</button>
-          <button class="tab ${tab==='trans'?'active':''}" onclick="window.TASKARI.setMurdleTab('trans')">👮 COPS / ROUTES</button>
+          <button class="tab ${tab==='trans'?'active':''}" onclick="window.TASKARI.setMurdleTab('trans')">👮 COPS / SAWARI</button>
         </div>
         <div class="murdle-wrap">
           <table class="murdle-table"><thead><tr><th>Item &amp; Stats</th>${header}</tr></thead><tbody>${body}</tbody></table>
@@ -1756,6 +2341,7 @@
           <div class="char-avatar">${SVG_CHARS.munna}</div>
           <div style="flex:1;">
             <div class="display" style="font-size:0.86rem;">KHABRI PARCHHI</div>
+            <div class="herring-hint">⚠ Careful chhote — 1 slip today is planted street gossip. Cross-check before you pack.</div>
             <div class="clue-slips">${tipsHtml}</div>
           </div>
         </div>
@@ -1776,17 +2362,19 @@
     const hotDest = DESTINATIONS.find(d => d.id === puz.hotDestId) || DESTINATIONS[0];
     const recIds = isTut ? hotDest.buys.filter(id => !puz.crackdown.includes(id)) : [];
 
-    const maalCards = MAAL_LIST.map(raw => {
+    const activeSet = new Set(puz.activeMaalIds || MAAL_LIST.map(m => m.id));
+    const maalCards = MAAL_LIST.filter(m => activeSet.has(m.id)).map(raw => {
       const m = getMaalStats(raw.id);
       const sel = r.bag.includes(m.id);
       const rec = isTut && recIds.includes(m.id);
       const canAfford = r.rokda >= m.cost;
-      const disabled = !sel && (r.bag.length >= 3 || !canAfford);
+      const isBanned = puz.bannedMaalId === m.id;
+      const disabled = isBanned || (!sel && (r.bag.length >= 3 || !canAfford));
       const expiryTxt = m.chaal < 99 ? `${m.chaal} Chaal` : 'No Expiry';
       return `
         <button class="tcard ${sel ? 'selected' : ''} ${rec ? 'rec-pick' : ''} ${disabled ? 'disabled' : ''}"
           onclick="window.TASKARI.toggleMaal('${m.id}')">
-          ${rec ? '<span class="rec-tag">Smart Pick</span>' : ''}
+          ${isBanned ? '<span class="rec-tag" style="background:#c9332b;">NO STOCK</span>' : (rec ? '<span class="rec-tag">Smart Pick</span>' : '')}
           <div class="tcard-title">${m.name}</div>
           <div class="tcard-art">${maalSVG(m.id)}</div>
           <div class="tcard-meta">
@@ -1847,6 +2435,56 @@
     `;
   }
 
+  const TICKET_META = {
+    cab:   { auth: 'BOMBAY TAXI',  serial: '#BY-402', sub: 'METER RECEIPT',   note: '' },
+    bus:   { auth: 'B.E.S.T.',     serial: '#BS-077', sub: 'STAGE 01 → 02',   note: '' },
+    local: { auth: 'WESTERN RLY',  serial: '#WR-808', sub: 'II CLASS · FAST', note: '' },
+    ferry: { auth: 'PORT TRUST',   serial: '#BPT-19', sub: 'JETTY PASS',      note: 'WATER ONLY' },
+    walk:  { auth: 'PAADAL PASS',  serial: '#0000',   sub: 'ON FOOT',         note: 'SLOW · ₹300 DRAG' }
+  };
+
+  function renderTransportTicket(t, { blocked, blockReason, selected, monsoonRoad }) {
+    const meta = TICKET_META[t.id] || { auth: 'TICKET', serial: '#001', sub: '', note: '' };
+    const laneTxt = t.lane === 'road' ? 'ROAD' : 'RAIL/WATER';
+    const laneCls = t.lane === 'road' ? 'lane-rd' : 'lane-rw';
+    const effChaal = t.chaal + (monsoonRoad && t.lane === 'road' ? 1 : 0);
+    const stampHtml = blocked
+      ? `<span class="stub-stamp">${blockReason || 'LOCKED'}</span>`
+      : (selected ? `<span class="stub-stamp punched">PUNCHED ✓</span>` : '');
+    const headInner = t.id === 'cab'
+      ? `<span class="stub-head-inner">${meta.auth}</span><span class="stub-head-inner stub-serial">${meta.serial}</span>`
+      : `<span>${meta.auth}</span><span class="stub-serial">${meta.serial}</span>`;
+
+    return `
+      <button class="ticket-stub stub-${t.id} ${selected ? 'selected' : ''} ${blocked ? 'disabled' : ''}"
+        ${blocked ? 'disabled' : ''}
+        onclick="window.TASKARI.pickTransport('${t.id}')">
+        ${stampHtml}
+        <div class="stub-head">${headInner}</div>
+        <div class="stub-body">
+          <div class="stub-art">${transportSVG(t.id)}</div>
+          <div class="stub-title-row">
+            <span class="stub-name">${t.name}</span>
+            <span class="stub-lane ${laneCls}">${laneTxt}</span>
+          </div>
+          <div class="mono" style="font-size:0.6rem;opacity:0.74;font-weight:700;">${meta.sub}</div>
+        </div>
+        <div class="stub-perf"><span class="stub-perf-line"></span></div>
+        <div class="stub-foot">
+          <div class="stub-fare-row">
+            <span class="stub-fare-label">Fare</span>
+            <span class="stub-fare-val">₹${t.cost}</span>
+          </div>
+          <div class="stub-stats">
+            <span>C: ${renderPips(effChaal, Math.max(3, effChaal), 'chaal', true)}</span>
+            <span>H: ${renderPips(t.heat, 2, 'heat', true)}</span>
+          </div>
+          ${meta.note ? `<div class="stub-note">${meta.note}</div>` : (monsoonRoad && t.lane === 'road' ? `<div class="stub-note">MONSOON +1 CHAAL</div>` : '')}
+        </div>
+      </button>
+    `;
+  }
+
   function renderLeg1() {
     const r = state.run;
     const isTut = state.mode === 'tutorial';
@@ -1866,22 +2504,14 @@
     }).join('');
 
     const destObj = DESTINATIONS.find(d => d.id === r.selectedDest);
+    const isMonsoon = state.activePuzzle.twist && state.activePuzzle.twist.id === 'monsoon';
     const transCards = TRANSPORTS.map(t => {
       const strikeBlock = state.activePuzzle.twist && state.activePuzzle.twist.id === 'strike' && t.id === 'ferry';
-      const blocked = strikeBlock || (t.waterOnly && destObj && !destObj.water) || r.rokda < t.cost;
-      const sel = r.selectedTransport === t.id;
-      return `
-        <button class="tcard ticket ${sel ? 'selected' : ''} ${blocked ? 'disabled' : ''}"
-          onclick="window.TASKARI.pickTransport('${t.id}')">
-          <div class="tcard-art">${transportSVG(t.id)}</div>
-          <div class="tcard-title">${t.name}</div>
-          <div class="tcard-meta">
-            <span>Cost: <strong>₹${t.cost}</strong></span>
-            <span>Chaal: ${renderPips(t.chaal, 3, 'chaal', true)}</span>
-            <span>Heat: ${renderPips(t.heat, 2, 'heat', true)}</span>
-          </div>
-        </button>
-      `;
+      const waterBlock = t.waterOnly && destObj && !destObj.water;
+      const cashBlock = r.rokda < t.cost;
+      const blocked = strikeBlock || waterBlock || cashBlock;
+      const blockReason = strikeBlock ? 'STRIKE' : (waterBlock ? 'WATER ONLY' : (cashBlock ? 'LOW ROKDA' : ''));
+      return renderTransportTicket(t, { blocked, blockReason, selected: r.selectedTransport === t.id, monsoonRoad: isMonsoon });
     }).join('');
 
     return `
@@ -1892,19 +2522,82 @@
       </div>
       <div class="panel"><div class="section-title">CHOOSE DESTINATION</div><div class="card-grid">${destCards}</div></div>
       <div class="panel">
-        <div class="section-title">CHOOSE TRANSPORT TICKET</div>
-        <div class="card-grid">${transCards}</div>
+        <div class="section-title">CHOOSE SAWARI TICKET</div>
+        <div class="ticket-grid">${transCards}</div>
         <div class="actions" style="justify-content:space-between;"><button class="btn" onclick="window.TASKARI.setPhase('shaan')">← BACK</button><button class="btn btn-primary" ${!r.selectedDest || !r.selectedTransport ? 'disabled' : ''} onclick="window.TASKARI.travelLeg(1)">ROLL OUT →</button></div>
       </div>
     `;
   }
 
-  const GMAT_CR_CHOICES = [
-    { id: 'merchant', text: 'Train is faster boss—wedding spice & scent go bad sitting in traffic.' },
-    { id: 'babu', text: "Seth's office papers on road—babus don't stop for dock checks." },
-    { id: 'dockhand', text: 'Spare parts for the jetty workshop; late train avoids the morning bheed.' },
-    { id: 'iron', text: 'Everyone hauls heavy metal at night here—nobody carries a slip, mammu.' }
-  ];
+  // === NAKABANDI: built from the player's own bag, ride and destination ===
+  const COVER = {
+    ghoda: ['a mechanic’s heavy iron', 'something that barks only once'], kasturi: ['yellow paperweights', 'bricks no mason would use'],
+    saffron: ['red threads for a wedding kitchen', 'Gulf colour for biryani'], watches: ['time that glows at night', 'ticking presents'],
+    attar: ['a bride’s scent', 'jasmine in small bottles'], tapes: ['songs on spools', 'something for a tape deck'],
+    masala: ['my aunty’s kitchen tin', 'tadka for tonight'], videshi: ['medicine that clinks', 'bottles with foreign manners'],
+    purze: ['greasy bits for a gearbox', 'bearings for a tired engine'], dabbe: ['a box that sings', 'radios still in their cartons']
+  };
+  const PLACE = {
+    sassoon: ['where the trawlers stink', 'by the fish auction'], marine: ['along the sea wall', 'under the Queen’s Necklace lamps'],
+    chor: ['where stolen things find owners', 'in the scrap lanes'], dadar: ['at the noisy junction', 'where the lines cross'],
+    dharavi: ['in the leather alleys', 'where the tanneries are', 'past the timber kilns']
+  };
+  const RIDE = {
+    cab: ['I took a kaali-peeli', 'a meter was running'], bus: ['a BEST conductor punched my ticket', 'I rode the red double-decker'],
+    local: ['I hung off an iron door', 'the Churchgate fast carried me'], ferry: ['I came with the gulls', 'a boatman took my fare'],
+    walk: ['I walked', 'my chappals did the work', 'on foot, saving bus change']
+  };
+  function buildQuestion(puz, r) {
+    const leg = r.leg, round = r.bluffRound;
+    const destId = r.selectedDest || puz.hotDestId;
+    const crowd = STOP_CONTACTS[destId] || STOP_CONTACTS.sassoon;
+    const otherCrowd = Object.entries(STOP_CONTACTS)
+      .filter(([k]) => k !== destId)
+      .flatMap(([, list]) => list);
+    const seedKey = [puz.date, leg, round, destId, r.selectedTransport, r.soldInLeg1 ? 'sold' : 'held', ...r.bag].join('|');
+    const rng = mulberry32(hashStr(seedKey));
+    const shuffle = a => a.map(x => [rng(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    const say = list => list[Math.floor(rng() * list.length)];
+
+    const defaultContact = crowd[0].name;
+    const truth = {
+      goods: [...r.bag],
+      dest: destId,
+      ride: r.selectedTransport,
+      name: r.contact || defaultContact
+    };
+    const others = (all, not) => say(all.filter(x => !not.includes(x)));
+    const soldNote = r.soldInLeg1 ? 'offloaded one crate at the stop' : 'kept the whole jhola sealed';
+
+    const lies = [
+      { name: others(otherCrowd.map(c => c.name), [truth.name]) },
+      { dest: others(Object.keys(PLACE), [truth.dest]) },
+      { ride: others(Object.keys(RIDE), [truth.ride]) },
+      { goods: r.bag.length ? [...r.bag.slice(1), others(Object.keys(COVER), r.bag)] : [others(Object.keys(COVER), [])] }
+    ];
+    if (r.contact) lies.push({ name: others(crowd.map(c => c.name), [r.contact]) });
+
+    const wanted = (r.heat >= 3 ? 3 : 2);
+    const chosen = shuffle(lies).slice(0, wanted);
+    const text = f => {
+      const bagPhrase = f.goods.length ? f.goods.map(g => say(COVER[g])).join(', ') : 'only my tiffin';
+      return `“${bagPhrase} — ${soldNote}. ${f.name} waits ${say(PLACE[f.dest])}; ${say(RIDE[f.ride])}.”`;
+    };
+    const options = shuffle([{}, ...chosen].map((lie, n) => {
+      const f = { ...truth, ...lie };
+      return { ok: n === 0, name: f.name, text: text(f) };
+    }));
+
+    const paresh = r.copMeeting === 'paresh';
+    const quote = paresh
+      ? (round === 1
+          ? '“Cross-check time, shaane. Match your crowd, your ride, and what’s still in that jhola.”'
+          : '“Your first line is on my slate. Don’t swap names or crates on Round 2.”')
+      : (round === 1
+          ? '“Ledger check, pantar. Who’s backing the deal at this stop—and did you lighten up?”'
+          : '“Hafta’s thin if your story drifts. Keep the same contact and route.”');
+    return { key: `${leg}-${round}`, quote, options };
+  }
 
   function renderNakabandi() {
     const r = state.run;
@@ -1914,33 +2607,17 @@
     const destName = (DESTINATIONS.find(d => d.id === r.selectedDest) || {}).name || 'Crawford Market';
     const crackHit = r.bag.some(id => state.activePuzzle.crackdown.includes(id));
 
-    let quote = '';
-    if (r.bluffRound === 1) {
-      quote = isParesh
-        ? `"Ae shaane, ${transName} se ${destName} ja raha hai${crackHit ? ' aur jhola bhaari lag raha hai' : ''}? Seedha bol—justify this trip."`
-        : `"Ae pantar, ${transName} pe akela ghoom raha hai ${destName} ki taraf. Setting karega ya solid jawab dega?"`;
-    } else if (r.usedShaanR1) {
-      quote = isParesh
-        ? `"Ae shaane, that paper was too clean. Now defend what's actually in the jhola—one slip and it opens."`
-        : `"Ae pantar, clever trick—now give me a real answer, or the hafta gets heavier."`;
-    } else {
-      quote = isParesh
-        ? `"Ae shaane, prove your Round 1 claim matches ${destName} and what's in that jhola."`
-        : `"Ae pantar, double down cleanly on your story, or cough up ₹${r.bribeQuote} kharcha-paani."`;
-    }
+    if (!r.nk || r.nk.key !== `${r.leg}-${r.bluffRound}`) r.nk = buildQuestion(state.activePuzzle, r);
+    const quote = r.nk.quote;
 
     const hasBluffShaan = r.shaanpati.some(id => id === 'manifest' || id === 'tipoff');
     const pct = Math.max(0, (state.nkTimeLeft / state.nkTimeMax) * 100);
     const barColor = state.nkTimeLeft <= 10 ? '#c9332b' : (state.nkTimeLeft <= 20 ? '#e6a817' : '#1f8a4c');
 
-    const storyBtns = GMAT_CR_CHOICES.map((c, idx) => {
-      const letter = ['A','B','C','D'][idx];
-      return `
-        <button class="tcard" style="width:100%;" onclick="window.TASKARI.pickCoverStory('${c.id}')">
-          <div class="tcard-meta" style="font-size:0.84rem;color:#1a1412;"><strong>${letter}.</strong> ${c.text}</div>
-        </button>
-      `;
-    }).join('');
+    const storyBtns = r.nk.options.map((c, idx) => `
+        <button class="tcard" style="width:100%;" onclick="window.TASKARI.pickCoverStory(${idx})">
+          <div class="tcard-meta" style="font-size:0.84rem;color:#1a1412;"><strong>${'ABCD'[idx]}.</strong> ${c.text}</div>
+        </button>`).join('');
 
     return `
       <div class="panel panel-crimson nakabandi-live ${state.shakeNow ? 'shake' : ''}">
@@ -1960,7 +2637,7 @@
         </div>
         <div style="margin-top:12px;">
           <div class="mono" style="font-size:0.7rem;font-weight:700;margin-bottom:6px;">
-            PICK THE BEST-SUPPORTED STATEMENT FOR YOUR JHOLA &amp; ROUTE:
+            ONLY ONE ANSWER FITS YOUR JHOLA, ROUTE AND EARLIER STORY:
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">${storyBtns}</div>
         </div>
@@ -1984,14 +2661,13 @@
     const bagCards = r.bag.map(id => {
       const m = getMaalStats(id);
       const wants = dest.buys.includes(id);
-      const mult = dest.id === puz.hotDestId && wants ? 1.2 : 1;
-      const salePrice = Math.round(m.value * (wants ? 0.85 : 0.55) * mult);
+      const price = salePrice(puz, id, dest.id, r.contactBonus || 1.0);
       return `
         <div class="tcard">
           <div class="tcard-title">${m.name}</div>
           <div class="tcard-art">${maalSVG(id)}</div>
-          <div class="tcard-meta"><span>${wants ? 'Local Buyer Wants It' : 'Quick Dump'}</span><span>Offer: <strong>₹${salePrice}</strong> (-1 Heat)</span></div>
-          <button class="btn btn-sm btn-primary" onclick="window.TASKARI.sellAtStop('${id}', ${salePrice})">SELL</button>
+          <div class="tcard-meta"><span>${wants ? 'Local Buyer Wants It' : 'Quick Dump'}</span><span>Offer: <strong>₹${price}</strong> (-1 Heat)</span></div>
+          <button class="btn btn-sm btn-primary" onclick="window.TASKARI.sellAtStop('${id}', ${price})">SELL</button>
         </div>
       `;
     }).join('');
@@ -2026,21 +2702,13 @@
   function renderLeg2() {
     const r = state.run;
     const dest = DESTINATIONS.find(d => d.id === r.selectedDest);
+    const isMonsoon = state.activePuzzle.twist && state.activePuzzle.twist.id === 'monsoon';
     const transCards = TRANSPORTS.map(t => {
-      const blocked = (t.waterOnly && !dest.water) || r.rokda < t.cost;
-      const sel = r.selectedTransport === t.id;
-      return `
-        <button class="tcard ticket ${sel ? 'selected' : ''} ${blocked ? 'disabled' : ''}"
-          onclick="window.TASKARI.pickTransport('${t.id}')">
-          <div class="tcard-art">${transportSVG(t.id)}</div>
-          <div class="tcard-title">${t.name}</div>
-          <div class="tcard-meta">
-            <span>Cost: <strong>₹${t.cost}</strong></span>
-            <span>Chaal: ${renderPips(t.chaal, 3, 'chaal', true)}</span>
-            <span>Heat: ${renderPips(t.heat, 2, 'heat', true)}</span>
-          </div>
-        </button>
-      `;
+      const waterBlock = t.waterOnly && !dest.water;
+      const cashBlock = r.rokda < t.cost;
+      const blocked = waterBlock || cashBlock;
+      const blockReason = waterBlock ? 'WATER ONLY' : (cashBlock ? 'LOW ROKDA' : '');
+      return renderTransportTicket(t, { blocked, blockReason, selected: r.selectedTransport === t.id, monsoonRoad: isMonsoon });
     }).join('');
 
     return `
@@ -2049,11 +2717,211 @@
         <div style="font-size:0.82rem;font-weight:700;margin-top:4px;">Cops swapped beats while you docked. Check your Jhola—your remaining Chaal and Heat decide whether you buy a Shaanpati card, offload an item under fielding, or push straight to Naaji.</div>
       </div>
       <div class="panel">
-        <div class="section-title">CHOOSE FINAL TRANSPORT TICKET</div>
-        <div class="card-grid">${transCards}</div>
+        <div class="section-title">CHOOSE FINAL SAWARI TICKET</div>
+        <div class="ticket-grid">${transCards}</div>
         <div class="actions"><button class="btn btn-primary" ${!r.selectedTransport ? 'disabled' : ''} onclick="window.TASKARI.travelLeg(2)">DELIVER TO NAAJI →</button></div>
       </div>
     `;
+  }
+
+  function rideEmoji(id) {
+    return ({ cab: '🚕', bus: '🚌', local: '🚆', ferry: '⛴️', walk: '🚶' })[id] || '🚋';
+  }
+
+  function buildShareText(puz, r) {
+    const rides = (r.ridesHistory && r.ridesHistory.length)
+      ? r.ridesHistory.map(rideEmoji).join('→')
+      : '🚋→🚋';
+    const bagIcons = '📦'.repeat(Math.max(1, r.packedCount || r.bag.length || 1));
+    const cops = (r.nkResults && r.nkResults.length)
+      ? r.nkResults.map(x => x === 'pass' ? '🟩' : (x === 'bribe' ? '🟨' : '🟥')).join('')
+      : (r.won ? '🟩🟩' : '🟥🟥');
+    const heatRow = '🔥'.repeat(Math.min(5, Math.max(0, r.heat || 0))) || '❄️';
+    const tierBadge = r.tier === 'S' ? '🏆 S-TIER' : (r.tier === 'A' ? '🥇 A-TIER' : (r.tier === 'B' ? '🥈 B-TIER' : '🚨 TADIPAAR'));
+    return [
+      `╔══ TASKARI · ${puz.date} ══╗`,
+      `${tierBadge} · "${r.tierMessage}" (${r.tryNum}/3)`,
+      `${bagIcons} · ${rides} · 👮 ${cops}`,
+      `Heat: ${heatRow} · Sikke: 🏅×${r.earnedSikke.length}`,
+      `Payout: ₹${r.finalPayout} / ₹${puz.targetRokda}`,
+      `╚══ BALLARD PIER → CRAWFORD ══╝`
+    ].join('\n');
+  }
+
+  function drawShareReceiptCanvas(canvas, puz, r) {
+    if (!canvas) return;
+    const W = 600, H = 760;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Outer cream background
+    ctx.fillStyle = '#f6eed6';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle retro halftone dots
+    ctx.fillStyle = 'rgba(26,20,18,0.06)';
+    for (let y = 14; y < H; y += 18) {
+      for (let x = 14; x < W; x += 18) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Main paper ticket card with hard ink shadow
+    const cx = 32, cy = 28, cw = W - 64, ch = H - 56;
+    ctx.fillStyle = '#1a1412';
+    ctx.fillRect(cx + 8, cy + 8, cw, ch);
+    ctx.fillStyle = '#fff8e7';
+    ctx.fillRect(cx, cy, cw, ch);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#1a1412';
+    ctx.strokeRect(cx, cy, cw, ch);
+
+    // Mustard Bollywood Header Band
+    ctx.fillStyle = '#e6a817';
+    ctx.fillRect(cx + 2, cy + 2, cw - 4, 132);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 134);
+    ctx.lineTo(cx + cw, cy + 134);
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Title: TASKARI
+    ctx.fillStyle = '#1a1412';
+    ctx.font = 'bold 54px Bungee, Impact, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('TASKARI', W / 2 + 4, cy + 72);
+    ctx.fillStyle = '#c9332b';
+    ctx.fillText('TASKARI', W / 2, cy + 68);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#1a1412';
+    ctx.strokeText('TASKARI', W / 2, cy + 68);
+
+    // Sub-header scripts & receipt tag
+    ctx.fillStyle = '#1a1412';
+    ctx.font = 'bold 17px "IBM Plex Mono", monospace';
+    ctx.fillText(`CRAWFORD MARKET RECEIPT  ·  ${puz.date}`, W / 2, cy + 108);
+
+    // Alias & Try Strip
+    const alias = (getAlias() || 'CHHOTE').slice(0, 30);
+    ctx.fillStyle = '#1a1412';
+    ctx.font = 'bold 18px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`RUNNER: ${alias}`, cx + 26, cy + 174);
+    ctx.textAlign = 'right';
+    ctx.fillText(`TRY ${r.tryNum}/3`, cx + cw - 26, cy + 174);
+
+    // Perforated divider with punch notches
+    const perfY1 = cy + 196;
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(26,20,18,0.45)';
+    ctx.beginPath();
+    ctx.moveTo(cx + 16, perfY1);
+    ctx.lineTo(cx + cw - 16, perfY1);
+    ctx.stroke();
+    ctx.restore();
+    [cx, cx + cw].forEach(nx => {
+      ctx.fillStyle = '#f6eed6';
+      ctx.beginPath();
+      ctx.arc(nx, perfY1, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#1a1412';
+      ctx.stroke();
+    });
+
+    // Diagonal Rubber Tier Stamp
+    const tierColors = {
+      S: { bg: '#fbe192', ink: '#7a4b00', label: 'S-TIER · SHABAASH!' },
+      A: { bg: '#c8f0d8', ink: '#145a32', label: 'A-TIER · CLEAN RUN' },
+      B: { bg: '#f8d4d1', ink: '#922b21', label: 'B-TIER · SURVIVED' },
+      C: { bg: '#f8d4d1', ink: '#c9332b', label: 'TADIPAAR!' }
+    };
+    const tc = tierColors[r.tier] || tierColors.C;
+    ctx.save();
+    ctx.translate(W / 2, cy + 272);
+    ctx.rotate(-0.06);
+    ctx.fillStyle = tc.bg;
+    ctx.fillRect(-195, -36, 390, 72);
+    ctx.lineWidth = 4.5;
+    ctx.setLineDash([10, 6]);
+    ctx.strokeStyle = tc.ink;
+    ctx.strokeRect(-195, -36, 390, 72);
+    ctx.setLineDash([]);
+    ctx.fillStyle = tc.ink;
+    ctx.font = 'bold 28px Bungee, Impact, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tc.label, 0, 10);
+    ctx.restore();
+
+    // Tagline quote
+    ctx.fillStyle = '#c9332b';
+    ctx.font = 'italic bold 22px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`“${r.tierMessage || 'those are rookie numbers'}”`, W / 2, cy + 344);
+
+    // Visual Spoiler-Free Ledger Boxes (2x2 grid)
+    const boxX = cx + 26, boxW = (cw - 68) / 2, boxH = 92;
+    const ridesTxt = (r.ridesHistory && r.ridesHistory.length)
+      ? r.ridesHistory.map(rideEmoji).join(' → ')
+      : '🚋 → 🚋';
+    const bagTxt = '📦'.repeat(Math.max(1, r.packedCount || r.bag.length || 1));
+    const nkTxt = (r.nkResults && r.nkResults.length)
+      ? r.nkResults.map(x => x === 'pass' ? '🟩' : (x === 'bribe' ? '🟨' : '🟥')).join(' ')
+      : (r.won ? '🟩 🟩' : '🟥 🟥');
+    const heatTxt = '●'.repeat(Math.min(5, r.heat || 0)) + '○'.repeat(Math.max(0, 5 - (r.heat || 0)));
+
+    const cards = [
+      { x: boxX, y: cy + 372, k: 'SAWARI (ROUTE)', v: ridesTxt, fill: '#d6ebe9' },
+      { x: boxX + boxW + 16, y: cy + 372, k: 'NAKABANDI', v: nkTxt, fill: '#f8d4d1' },
+      { x: boxX, y: cy + 480, k: 'JHOLA PACKED', v: bagTxt, fill: '#fbe192' },
+      { x: boxX + boxW + 16, y: cy + 480, k: 'FINAL HEAT', v: heatTxt, fill: '#fffdf5' }
+    ];
+    cards.forEach(cd => {
+      ctx.fillStyle = '#1a1412';
+      ctx.fillRect(cd.x + 3, cd.y + 3, boxW, boxH);
+      ctx.fillStyle = cd.fill;
+      ctx.fillRect(cd.x, cd.y, boxW, boxH);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#1a1412';
+      ctx.strokeRect(cd.x, cd.y, boxW, boxH);
+      ctx.fillStyle = '#1a1412';
+      ctx.font = 'bold 13px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(cd.k, cd.x + boxW / 2, cd.y + 26);
+      ctx.font = 'bold 28px "Space Grotesk", sans-serif';
+      ctx.fillText(cd.v, cd.x + boxW / 2, cd.y + 68);
+    });
+
+    // Bottom Payout & Sikke Banner
+    const botY = cy + 594;
+    ctx.fillStyle = '#1a1412';
+    ctx.fillRect(cx + 26, botY, cw - 52, 74);
+    ctx.fillStyle = '#e6a817';
+    ctx.font = 'bold 26px Bungee, Impact, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`₹${r.finalPayout}`, cx + 44, botY + 38);
+    ctx.fillStyle = '#f6eed6';
+    ctx.font = 'bold 13px "IBM Plex Mono", monospace';
+    ctx.fillText(`TARGET: ₹${puz.targetRokda}`, cx + 44, botY + 60);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#e6a817';
+    ctx.font = 'bold 22px Bungee, Impact, sans-serif';
+    ctx.fillText(`🏅 × ${r.earnedSikke.length}`, cx + cw - 44, botY + 38);
+    ctx.fillStyle = '#f6eed6';
+    ctx.font = 'bold 13px "IBM Plex Mono", monospace';
+    ctx.fillText('SIKKE EARNED', cx + cw - 44, botY + 60);
+
+    // Footer micro-stamp
+    ctx.fillStyle = '#5b4942';
+    ctx.font = 'bold 12px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('BALLARD PIER → CRAWFORD MARKET  ·  ZERO SPOILERS', W / 2, cy + ch - 14);
   }
 
   function renderResult() {
@@ -2083,7 +2951,7 @@
         }).join(' ')
       : `<span class="mono" style="font-size:0.78rem;">No new Sikke this run.</span>`;
 
-    const shareText = `TASKARI · ${puz.date}\n${r.tier}-TIER · "${r.tierMessage}" (${r.tryNum}/3)\nPayout: ₹${r.finalPayout} / ₹${puz.targetRokda}\nSikke: ${r.earnedSikke.length}`;
+    const shareText = buildShareText(puz, r);
 
     return `
       ${renderTopNav(isTut ? 'TRAINING RESULT' : 'RUN RESULT')}
@@ -2096,10 +2964,23 @@
           Final Payout: ₹${r.finalPayout} / Target: ₹${puz.targetRokda} ${r.multiplier > 1 ? `(${r.multiplier.toFixed(2)}x bonus)` : ''}
         </div>
         ${r.postMortem ? `<div class="panel" style="margin-top:10px;text-align:left;font-size:0.84rem;font-weight:600;">${r.postMortem}</div>` : ''}
+        <div class="panel" style="margin-top:10px;text-align:left;font-size:0.8rem;font-weight:600;">
+          <div class="display" style="font-size:0.82rem;margin-bottom:4px;">CASE FILE · AAJ KA SACH</div>
+          <div>Paresh L1 Lane: <strong>${puz.pareshLaneLeg1 === 'road' ? 'Road' : 'Rail / Water'}</strong> · Twist: <strong>${puz.twist.name}</strong></div>
+          <div>Hot Seth: <strong>${(DESTINATIONS.find(d=>d.id===puz.hotDestId)||{}).name}</strong> · Cold Stop: <strong>${(DESTINATIONS.find(d=>d.id===puz.coldDestId)||{}).name}</strong></div>
+          <div>Fielding Pair: <strong>${puz.crackdown.map(id=>(MAAL_LIST.find(m=>m.id===id)||{}).name).join(' + ')}</strong></div>
+          <div>Contact: <strong>${esc(r.contact || 'None')}</strong> · Red Herring: <em>${esc(puz.redHerringText || '')}</em></div>
+          <div>Clue Gate: <strong>${puz.clueGate && puz.clueGate.unique ? 'UNIQUE (1 world)' : `${puz.clueGate ? puz.clueGate.survivingCount : '?'} worlds`}</strong></div>
+        </div>
         <div style="margin-top:10px;">${sikkeHtml}</div>
+        <div class="receipt-preview-wrap">
+          <canvas id="shareReceiptCanvas" class="receipt-canvas"></canvas>
+        </div>
         <div class="share-box">${shareText}</div>
         <div class="actions" style="justify-content:center;">
-          <button class="btn btn-teal" onclick="window.TASKARI.copyShare(\`${shareText.replace(/`/g,'')}\`)">COPY SHARE</button>
+          <button class="btn btn-primary" onclick="window.TASKARI.shareReceiptImage()">📤 SHARE CARD</button>
+          <button class="btn btn-teal" onclick="window.TASKARI.downloadReceiptImage()">📥 SAVE PNG</button>
+          <button class="btn" onclick="window.TASKARI.copyShare(\`${shareText.replace(/`/g,'')}\`)">📋 COPY TEXT</button>
           ${canRetry ? `<button class="btn btn-primary" onclick="window.TASKARI.start('daily')">RETRY (${3 - daily.triesUsed} LEFT)</button>` : ''}
           <button class="btn" onclick="window.TASKARI.openKhata()">VIEW KHATA</button>
           <button class="btn" onclick="window.TASKARI.openScreen('hub')">BACK TO ADDA</button>
@@ -2107,6 +2988,8 @@
       </div>
     `;
   }
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   function renderKhata() {
     const data = state.khataData;
@@ -2120,7 +3003,7 @@
         .sort((a,b) => (b.won - a.won) || (a.tries - b.tries) || (b.rokda - a.rokda));
       bodyHtml = todays.length
         ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Alias</th><th>Status</th><th>Tries</th><th>Rokda</th><th>Sikke</th></tr></thead><tbody>
-          ${todays.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${r.alias}</strong></td><td>${r.won?'WIN':'LOSS'}</td><td>${r.tries}/3</td><td>₹${r.rokda}</td><td>${(r.sikke||[]).length}</td></tr>`).join('')}
+          ${todays.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${esc(r.alias)}</strong></td><td>${r.won?'WIN':'LOSS'}</td><td>${Number(r.tries) || 0}/3</td><td>₹${Number(r.rokda) || 0}</td><td>${Array.isArray(r.sikke) ? r.sikke.length : 0}</td></tr>`).join('')}
           </tbody></table></div>`
         : `<div class="mono">No runs logged for ${today} yet.</div>`;
     } else {
@@ -2130,12 +3013,12 @@
         if (!map[key]) map[key] = { alias: key, rokda: 0, runs: 0, sikke: new Set() };
         map[key].rokda += Number(r.rokda) || 0;
         map[key].runs += 1;
-        (r.sikke || []).forEach(s => map[key].sikke.add(s));
+        (Array.isArray(r.sikke) ? r.sikke : []).forEach(s => map[key].sikke.add(s));
       });
       const ranked = Object.values(map).sort((a,b) => b.rokda - a.rokda);
       bodyHtml = ranked.length
         ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Alias</th><th>Total Rokda</th><th>Runs</th><th>Unique Sikke</th></tr></thead><tbody>
-          ${ranked.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${r.alias}</strong></td><td>₹${r.rokda}</td><td>${r.runs}</td><td>${r.sikke.size}</td></tr>`).join('')}
+          ${ranked.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${esc(r.alias)}</strong></td><td>₹${r.rokda}</td><td>${r.runs}</td><td>${r.sikke.size}</td></tr>`).join('')}
           </tbody></table></div>`
         : `<div class="mono">No cumulative runs yet.</div>`;
     }
@@ -2166,7 +3049,7 @@
         <div style="font-size:0.78rem;font-weight:600;margin-top:4px;">${s.desc}</div>
       </div>
     `).join('');
-    const hist = runs.slice().reverse().slice(0, 12).map(r => `<tr><td>${r.date}</td><td>${r.won?'WIN':'LOSS'}</td><td>${r.tries}/3</td><td>₹${r.rokda}</td></tr>`).join('');
+    const hist = runs.slice().reverse().slice(0, 12).map(r => `<tr><td>${r.date}</td><td>${r.won?'WIN':'LOSS'}</td><td>${Number(r.tries) || 0}/3</td><td>₹${Number(r.rokda) || 0}</td></tr>`).join('');
     return `
       ${renderTopNav('KITAAB · RECORD')}
       <div class="panel"><div class="section-title">SIKKE (${earned.size}/${SIKKE_LIST.length})</div><div class="sikke-grid">${sikkeCards}</div></div>
@@ -2195,7 +3078,7 @@
       if (!v) return showToast('Naam daal chhote!');
       const fullAlias = generateUnderworldAlias(v);
       setAlias(fullAlias);
-      showToast(`Tera naya naam: ${fullAlias}`);
+      SFX.stamp(); showToast(`Tera naya naam: ${fullAlias}`);
       state.screen = 'hub';
       render();
     },
@@ -2203,68 +3086,72 @@
     async openKhata() { state.screen = 'khata'; state.khataLoading = true; render(); state.khataData = await fetchKhata(); state.khataLoading = false; render(); },
     setKhataTab(tab) { state.khataTab = tab; render(); },
     toggleClue(idx) { state.checkedClues[idx] = !state.checkedClues[idx]; render(); },
-    setPhase(p) { state.run.phase = p; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); },
+    setPhase(p) { SFX.page(); state.run.phase = p; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); },
     setMurdleTab(t) { state.murdleTab = t; render(); },
-    cycleMurdle(key) { state.murdle[key] = ((state.murdle[key] || 0) + 1) % 3; render(); },
-    openDock(tab) { state.dockOpen = true; state.dockTab = tab; render(); },
-    closeDock() { state.dockOpen = false; render(); },
+    cycleMurdle(key) { SFX.punch(); state.murdle[key] = ((state.murdle[key] || 0) + 1) % 3; render(); },
+    clearMurdleTab() {
+      const prefix = (state.murdleTab || 'maal') + ':';
+      Object.keys(state.murdle).forEach(k => { if (k.startsWith(prefix)) delete state.murdle[k]; });
+      render();
+    },
+    openDock(tab) { SFX.page(); state.dockOpen = true; state.dockTab = tab; render(); },
+    closeDock() { SFX.page(); state.dockOpen = false; render(); },
     selectChar(id) { state.selectedChar = (state.selectedChar === id) ? null : id; render(); },
     start(mode) { startNewRun(mode); },
     toggleMaal(id) {
       const r = state.run;
+      if (state.activePuzzle && state.activePuzzle.bannedMaalId === id) return showToast('No stock on the docks today!');
       const m = getMaalStats(id);
       const idx = r.bag.indexOf(id);
-      if (idx >= 0) { r.bag.splice(idx, 1); r.rokda += m.cost; }
+      if (idx >= 0) { SFX.punch(); r.bag.splice(idx, 1); r.rokda += m.cost; }
       else if (r.bag.length >= 3) showToast('Bag full! Max 3 Maal.');
       else if (r.rokda < m.cost) showToast('Rokda kam hai!');
-      else { r.bag.push(id); r.rokda -= m.cost; }
+      else { SFX.punch(); r.bag.push(id); r.rokda -= m.cost; }
       render();
     },
     toggleShaan(id) {
       const r = state.run;
       const s = SHAANPATI_POOL.find(x => x.id === id);
       const idx = r.shaanpati.indexOf(id);
-      if (idx >= 0) { r.shaanpati.splice(idx, 1); r.rokda += s.cost; }
-      else if (r.rokda >= s.cost) { r.shaanpati.push(id); r.rokda -= s.cost; }
+      if (idx >= 0) { SFX.punch(); r.shaanpati.splice(idx, 1); r.rokda += s.cost; }
+      else if (r.rokda >= s.cost) { SFX.punch(); r.shaanpati.push(id); r.rokda -= s.cost; }
       else showToast('Rokda kam hai!');
       render();
     },
     goLeg1() {
+      SFX.page();
       const r = state.run;
-      r.heat = r.bag.reduce((sum, id) => sum + MAAL_LIST.find(m=>m.id===id).heat, 0);
+      r.packedCount = r.bag.length;
+      r.nkResults = [];
+      r.heat = r.bag.reduce((sum, id) => sum + getMaalStats(id).heat, 0);
+      r.routeHeat = r.heat;
       r.phase = 'leg1';
       render();
     },
-    pickDest(id) { state.run.selectedDest = id; state.run.selectedTransport = null; render(); },
-    pickTransport(id) { state.run.selectedTransport = id; render(); },
+    pickDest(id) { SFX.punch(); state.run.selectedDest = id; state.run.selectedTransport = null; render(); },
+    pickTransport(id) { SFX.punch(); state.run.selectedTransport = id; render(); },
     travelLeg(legNum) {
       const r = state.run;
       const t = TRANSPORTS.find(x => x.id === r.selectedTransport);
       const dest = DESTINATIONS.find(d => d.id === r.selectedDest);
       r.rokda -= t.cost;
-      let extraChaal = (state.activePuzzle.twist && state.activePuzzle.twist.id === 'monsoon' && t.lane === 'road') ? 1 : 0;
-      r.chaalUsed += t.chaal + extraChaal;
-      let laneHeat = t.heat;
-      if (legNum === 1 && state.activePuzzle.twist && state.activePuzzle.twist.id === 'quiet' && t.lane === 'railwater') {
-        laneHeat = Math.max(0, laneHeat - 1);
-      }
+      const leg = legRules(state.activePuzzle, legNum, r.bag, r.selectedDest, t, r.shaanpati);
+      leg.used.forEach(id => consumeShaan(id, `${SHAANPATI_POOL.find(c => c.id === id).name} used — discarded!`));
+      r.ridesHistory = r.ridesHistory || []; r.ridesHistory.push(t.id);
+      r.chaalUsed += leg.chaal;
+      r.heat = leg.heatAfter(r.heat);
+      r.routeHeat = leg.heatAfter(r.routeHeat); // excludes penalty Heat, so getting caught never pays more
+      const cop = leg.cop, ghodaTrigger = leg.ghodaTrigger;
 
-      // ONE-TIME-USE Shaanpati triggers
-      if (t.lane === 'road' && consumeShaan('kurta', 'Babu Kurta used (-1 Heat) — discarded!')) laneHeat = Math.max(0, laneHeat - 1);
-      if (t.lane === 'railwater' && consumeShaan('dockpass', 'Port Pass used (-1 Heat) — discarded!')) laneHeat = Math.max(0, laneHeat - 1);
-      if (t.id === 'local' && r.bag.includes('tapes')) laneHeat += 1;
-      if (legNum === 1 && dest) r.heat = Math.max(0, r.heat + dest.heatMod);
-      r.heat = Math.min(5, r.heat + laneHeat);
-
-      const cop = currentCopForLane(t.lane, legNum);
-      let ghodaTrigger = cop === 'paresh' && r.bag.includes('ghoda');
-      if (ghodaTrigger && consumeShaan('manifest', 'Fake Manifest masked your Ghoda — discarded!')) ghodaTrigger = false;
-
-      if (r.heat >= 3 || ghodaTrigger) {
+      {
+        // Every leg is checked. Heat and an exposed Ghoda decide how little time you get.
+        r.nkSeconds = 60 - (r.heat >= 3 ? 10 : 0) - (r.heat >= 5 ? 10 : 0) - (ghodaTrigger ? 10 : 0);
         const bagVal = r.bag.reduce((s,id)=>s+getMaalStats(id).value, 0);
         r.copMeeting = cop;
+        r.leg = legNum;
+        r.nk = null;
         const haftaMult = (state.activePuzzle.twist && state.activePuzzle.twist.id === 'hafta') ? 1.10 : 1.0;
-        r.bribeQuote = Math.max(150, Math.round(((bagVal * (0.16 + Math.random()*0.12) + r.heat*45) * haftaMult)/10)*10);
+        r.bribeQuote = Math.max(150, Math.round(((bagVal * 0.22 + r.heat*45) * haftaMult)/10)*10);
         r.bluffRound = 1;
         r.bluffWon = 0;
         r.lastBluffAction = null;
@@ -2273,62 +3160,34 @@
         r.usedShaanR1 = false;
         r.leg = legNum;
         r.phase = 'nakabandi';
-        startNakabandiTimer(50);
+        startNakabandiTimer(r.nkSeconds);
         render();
         return;
       }
-
-      if (legNum === 1) { r.phase = 'stopover'; render(); } else { finishRun(); }
     },
-    pickCoverStory(storyId) {
+    pickCoverStory(idx) {
       stopNakabandiTimer();
       const r = state.run;
       const isParesh = r.copMeeting === 'paresh';
-      const t = TRANSPORTS.find(x => x.id === r.selectedTransport) || {};
-      const d = DESTINATIONS.find(x => x.id === r.selectedDest) || {};
-
-      // Evaluate statement against REAL Jhola, Transport & Destination
-      let match = 0;
-      if (storyId === 'merchant') {
-        if (r.bag.some(id => ['saffron','attar','masala'].includes(id))) match += 1;
-        if (r.bag.some(id => ['ghoda','tapes'].includes(id))) match -= 1;
-      } else if (storyId === 'babu') {
-        if (t.lane === 'road') match += 1;
-        if (r.heat >= 4) match -= 1;
-      } else if (storyId === 'dockhand') {
-        if (t.lane === 'railwater' || d.water || d.id === 'chor') match += 1;
-        if (r.bag.includes('ghoda')) match -= 1;
-      } else if (storyId === 'iron') {
-        if (r.bag.includes('ghoda')) match -= 2; // Hasty generalization trap
-        else match -= 1;
+      const opt = r.nk.options[idx];
+      const passed = opt.ok; // no dice
+      const changedName = !!r.contact && opt.name !== r.contact;
+      if (!r.contact) {
+        r.contact = opt.name;
+        const crowd = STOP_CONTACTS[r.selectedDest] || [];
+        const match = crowd.find(c => c.name === opt.name);
+        r.contactBonus = match ? match.bonusMult : 1.0;
       }
-
-      let chance = isParesh ? 0.32 : 0.44;
-      chance += match * 0.20;
-
-      if (r.bluffRound === 2) {
-        if (r.coverStory === storyId) {
-          chance += r.usedShaanR1 ? 0.08 : 0.16; // Halved consistency bonus silently
-        } else if (r.coverStory) {
-          chance -= 0.34;
-        }
-        // Hidden blowback if Shaanpati card was burned in Round 1
-        if (r.usedShaanR1) chance -= 0.25;
-      } else {
-        r.coverStory = storyId;
-      }
-
-      chance = Math.max(0.08, Math.min(0.90, chance));
-      const passed = Math.random() < chance;
       if (passed) {
         r.bluffWon += 1;
         if (r.bluffRound === 1) r.r1Passed = true;
-        showToast(r.bluffRound === 1 ? 'Statement held up for now!' : 'Story cleared! Cop backed off.');
+        SFX.good(); showToast(r.bluffRound === 1 ? 'Statement held up for now!' : 'Story cleared! Cop backed off.');
       } else {
+        r.dirty = true;
         const heatHit = (r.bluffRound === 2 && r.usedShaanR1) ? 2 : 1;
         r.heat = Math.min(5, r.heat + heatHit);
-        triggerShake();
-        showToast(r.bluffRound === 2 && r.coverStory !== storyId
+        SFX.bad(); triggerShake();
+        showToast(changedName
           ? `Caught changing your story! Heat +${heatHit}.`
           : `Cop spotted the flaw! Heat +${heatHit}.`);
       }
@@ -2338,9 +3197,10 @@
         startNakabandiTimer(r.r1Passed ? 35 : 25);
         render();
       } else {
-        const cleared = isParesh ? (r.bluffWon >= 2) : (r.bluffWon >= 1 && r.heat < 5);
-        if (cleared) showToast('Bach gaya chhote! Nakabandi clear.');
-        else confiscateCrackdown();
+        const cleared = isParesh ? (r.bluffWon >= 2) : (r.bluffWon >= 1);
+        r.nkResults = r.nkResults || []; r.nkResults.push(cleared ? 'pass' : 'fail');
+        if (cleared) { SFX.good(); showToast('Bach gaya chhote! Nakabandi clear.'); }
+        else { SFX.bad(); confiscateCrackdown(); }
         advanceAfterNakabandi();
       }
     },
@@ -2353,13 +3213,13 @@
         if (isParesh) {
           r.heat = Math.min(5, r.heat + 1);
           triggerShake();
-          showToast('Ae shaane! Bribe backfired — Heat +1 & fielding seizure!');
+          SFX.bad(); showToast('Ae shaane! Bribe backfired — Heat +1 & fielding seizure!');
           confiscateCrackdown();
           return advanceAfterNakabandi();
         }
-        r.rokda -= r.bribeQuote;
-        r.usedBribe = true;
-        showToast(`Kharcha-paani diya (₹${r.bribeQuote}). Tawde ne aankh band kar li.`);
+        r.rokda = Math.max(0, r.rokda - r.bribeQuote);
+        r.usedBribe = true; r.nkResults = r.nkResults || []; r.nkResults.push('bribe');
+        SFX.coin(); showToast(`Kharcha-paani diya (₹${r.bribeQuote}). Tawde ne aankh band kar li.`);
         return advanceAfterNakabandi();
       }
 
@@ -2373,13 +3233,14 @@
         if (r.bluffRound === 1) {
           // Silent hidden blowback for Round 2!
           r.usedShaanR1 = true;
+          r.dirty = true;
           r.r1Passed = true;
           if (!isParesh) r.bribeQuote = Math.round((r.bribeQuote * 1.2) / 10) * 10;
           r.bluffRound += 1;
           startNakabandiTimer(35);
           render();
         } else {
-          showToast('Shaanpati cleared the checkpoint!');
+          SFX.good(); r.nkResults = r.nkResults || []; r.nkResults.push('pass'); showToast('Shaanpati cleared the checkpoint!');
           advanceAfterNakabandi();
         }
       }
@@ -2391,19 +3252,54 @@
         r.bag.splice(idx, 1);
         r.rokda += price;
         r.heat = Math.max(0, r.heat - 1);
+        r.routeHeat = Math.max(0, r.routeHeat - 1);
         r.soldInLeg1 = true;
         if (id === 'masala') r.sacrificed = true;
-        showToast(`Bech diya! +₹${price} & -1 Heat.`);
+        SFX.coin(); showToast(`Bech diya! +₹${price} & -1 Heat.`);
         render();
       }
     },
     buyMarketShaan(sid) {
       const r = state.run;
       const s = SHAANPATI_POOL.find(x => x.id === sid);
-      if (r.rokda >= s.cost && !r.shaanpati.includes(sid)) { r.rokda -= s.cost; r.shaanpati.push(sid); showToast(`Le liya: ${s.name}`); render(); }
+      if (r.rokda >= s.cost && !r.shaanpati.includes(sid)) { r.rokda -= s.cost; r.shaanpati.push(sid); SFX.punch(); showToast(`Le liya: ${s.name}`); render(); }
     },
-    goLeg2() { state.run.selectedTransport = null; state.run.phase = 'leg2'; render(); },
-    copyShare(txt) { navigator.clipboard?.writeText(txt).then(() => showToast('Share text copied!')); }
+    goLeg2() { SFX.page(); state.run.selectedTransport = null; state.run.phase = 'leg2'; render(); },
+    toggleSfx() {
+      const on = SFX.toggle();
+      showToast(on ? 'Sound effects ON 🔊' : 'Sound effects muted 🔇');
+      render();
+    },
+    downloadReceiptImage() {
+      SFX.punch();
+      const cv = document.getElementById('shareReceiptCanvas');
+      if (!cv) return showToast('Receipt card not ready.');
+      const puz = state.activePuzzle || state.puzzle;
+      const a = document.createElement('a');
+      a.download = `taskari-${puz.date}.png`;
+      a.href = cv.toDataURL('image/png');
+      a.click();
+      showToast('Retro receipt PNG saved!');
+    },
+    async shareReceiptImage() {
+      SFX.punch();
+      const cv = document.getElementById('shareReceiptCanvas');
+      if (!cv) return showToast('Receipt card not ready.');
+      const puz = state.activePuzzle || state.puzzle;
+      const txt = buildShareText(puz, state.run);
+      try {
+        const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+        const file = new File([blob], `taskari-${puz.date}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'TASKARI', text: txt });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      window.TASKARI.downloadReceiptImage();
+    },
+    copyShare(txt) { SFX.punch(); navigator.clipboard?.writeText(txt).then(() => showToast('Retro receipt text copied!')); }
   };
 
   function confiscateCrackdown() {
@@ -2415,8 +3311,12 @@
       r.confiscated.push(target);
       showToast(`SEIZED: ${MAAL_LIST.find(m=>m.id===target).name}!`);
     } else {
+      const fine = Math.min(r.rokda, 250);
+      r.rokda = Math.max(0, r.rokda - fine);
       r.heat = Math.min(5, r.heat + 1);
-      showToast('Crackdown maal nahi mila, Heat +1.');
+      r.dirty = true;
+      r.nakabandiPenalty = (r.nakabandiPenalty || 0) + 220;
+      showToast(`Nakabandi mein phasa! ₹${fine} fine, Heat +1 & S-tier slip.`);
     }
   }
 
@@ -2431,35 +3331,27 @@
     const puz = state.activePuzzle;
     const isTut = state.mode === 'tutorial';
 
-    let bagTotal = 0;
-    const expired = [];
-    r.bag.forEach(id => {
-      const m = getMaalStats(id);
-      let isExpired = m.chaal < 99 && r.chaalUsed > m.chaal;
-      // One-time Cooler Box saves 1 perishable
-      if (isExpired && consumeShaan('cooler', `Cooler Box saved ${m.name} — discarded!`)) isExpired = false;
-      if (isExpired) { expired.push(m.name); bagTotal += Math.round(m.value * 0.45); }
-      else bagTotal += m.value;
-    });
+    const held = holdPayout(puz, r.bag, r.selectedDest, r.chaalUsed, r.routeHeat || 0, r.shaanpati.includes('cooler'), r.ridesHistory || []);
+    if (held.coolerUsed) consumeShaan('cooler', 'Cooler Box used — discarded!');
+    const expired = held.expired.map(id => MAAL_LIST.find(m => m.id === id).name);
     r.expiredItems = expired;
-
-    // Hidden Hold-the-Bag multiplier (not spoiled beforehand)
-    let mult = 1;
-    if (!r.soldInLeg1 && r.bag.length > 0) {
-      const riskBonus = Math.min(0.2, r.heat * 0.04);
-      const freshBonus = expired.length === 0 ? 0.1 : 0;
-      mult = Math.min(1.5, 1.2 + riskBonus + freshBonus);
-    }
-    r.multiplier = mult;
-    r.finalPayout = Math.round(bagTotal * mult) + Math.max(0, r.rokda);
+    r.multiplier = held.mult;
+    r.finalPayout = Math.max(0, held.total + Math.max(0, r.rokda) - (r.nakabandiPenalty || 0));
     const cuts = puz.tierCuts || { sCut: puz.targetRokda + 350, aCut: puz.targetRokda, bCut: Math.max(0, puz.targetRokda - 350) };
-    const cleanInterrogation = !r.usedShaanR1 && !r.usedBribe && r.confiscated.length === 0;
+    const cleanInterrogation = !r.dirty && !r.usedBribe && r.confiscated.length === 0;
+    if (cleanInterrogation && r.copMeeting !== null) {
+      r.finalPayout += 150; // Clean interrogation nerve bonus (real-world street rep)
+    }
     let tier = 'C';
-    if (!forceLoss && r.finalPayout >= cuts.sCut && cleanInterrogation) {
+    const topPayouts = (puz.topPayouts && puz.topPayouts.length) ? puz.topPayouts : [cuts.sCut, cuts.sCut, cuts.aCut, cuts.aCut, cuts.aCut, cuts.bCut, cuts.bCut, cuts.bCut, cuts.bCut];
+    const sFloor = topPayouts[1] ?? cuts.sCut;
+    const aFloor = topPayouts[4] ?? cuts.aCut;
+    const bFloor = topPayouts[8] ?? cuts.bCut;
+    if (!forceLoss && r.finalPayout >= sFloor && cleanInterrogation) {
       tier = 'S';
-    } else if (!forceLoss && r.finalPayout >= cuts.aCut) {
+    } else if (!forceLoss && r.finalPayout >= aFloor && r.confiscated.length === 0) {
       tier = 'A';
-    } else if (!forceLoss && r.finalPayout >= cuts.bCut) {
+    } else if (!forceLoss && r.finalPayout >= bFloor) {
       tier = 'B';
     }
     r.tier = tier;
@@ -2471,7 +3363,7 @@
     const reasons = [];
     if (r.confiscated.length) reasons.push(`Seized: ${r.confiscated.map(id=>MAAL_LIST.find(m=>m.id===id).name).join(', ')}.`);
     if (expired.length) reasons.push(`Spoiled: ${expired.join(', ')}.`);
-    if (!r.won) reasons.push(`Short by ₹${puz.targetRokda - r.finalPayout}.`);
+    if (!r.won) { if (r.finalPayout < puz.targetRokda) reasons.push(`Short by ₹${puz.targetRokda - r.finalPayout}.`); else if (r.confiscated.length) reasons.push('Confiscation blocked A-Tier.'); }
     r.postMortem = reasons.join(' ');
 
     const sikke = [];
@@ -2490,8 +3382,8 @@
     if (!isTut) {
       addEarnedSikke(sikke);
       const daily = getDailyState(puz.date) || { date: puz.date, triesUsed: 0, finished: false, lastResult: null, intel: [] };
-      daily.triesUsed = Math.min(3, daily.triesUsed + 1);
       if (r.postMortem) daily.intel.push(r.postMortem);
+      daily.activeRun = null;
       if (r.won || daily.triesUsed >= 3) {
         daily.finished = true;
         daily.lastResult = { ...r };
@@ -2502,6 +3394,7 @@
 
     r.phase = 'result';
     state.screen = 'result';
+    SFX.stamp(); if (r.won) setTimeout(() => SFX.coin(), 180); else setTimeout(() => SFX.bad(), 180);
     render();
   }
 
