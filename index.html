@@ -1112,6 +1112,119 @@
     display: block;
   }
 
+
+  /* === V38 WELCOME ROSTER, GUIDED TOUR, PINK/GREEN TUTORIAL & UNIFORM GRID === */
+  .welcome-roster {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 18px;
+  }
+  .welcome-roster .char-icon-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (max-width: 560px) {
+    .welcome-roster .char-icon-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* Uniform Hisab-Kitaab row layout so Stops never bloat */
+  .murdle-table td.row-label {
+    white-space: normal;
+    max-width: 240px;
+  }
+  .murdle-row-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 228px;
+    font-size: 0.66rem;
+  }
+
+  /* Pink (S-Tier) & Green (A-Tier) tutorial blueprint borders */
+  .tut-s {
+    box-shadow: 0 0 0 3.5px #e84393, 5px 5px 0px var(--ink) !important;
+  }
+  .tut-a {
+    box-shadow: 0 0 0 3.5px var(--emerald), 5px 5px 0px var(--ink) !important;
+  }
+  .tut-sa {
+    box-shadow: 0 0 0 3px #e84393, 0 0 0 6px var(--emerald), 6px 6px 0px var(--ink) !important;
+  }
+  .tut-pill-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .tut-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border: 1.8px solid var(--ink);
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .tut-pill-s { background: #ffb8dc; color: #5c0a33; }
+  .tut-pill-a { background: #c8f0d8; color: #145a32; }
+  .tut-why {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #463a35;
+    line-height: 1.25;
+  }
+
+  /* Munna Khabri Socratic Helper Strip in Training */
+  .munna-coach {
+    background: #fff2cc;
+    border: 3px solid var(--ink);
+    border-left: 7px solid #e84393;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  /* Anchor recap chip inside Nakabandi */
+  .anchor-recap {
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: rgba(255, 248, 231, 0.9);
+    border: 2px dashed var(--ink);
+    border-radius: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Guided Tour Modal Overlay */
+  .tour-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 20, 18, 0.72);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .tour-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 8px 10px 0px var(--ink);
+    padding: 18px;
+    animation: dealIn 0.22s ease-out both;
+  }
+
   .murdle-row-sub {
     display: block;
     font-family: 'IBM Plex Mono', monospace;
@@ -1395,16 +1508,16 @@
 
   // === DATA ===
   const MAAL_LIST = [
-    { id: 'ghoda', name: 'Ghoda', cost: 280, value: 1550, heat: 4, chaal: 99, tag: 'EXTREME', desc: 'Massive haul. Triggers Paresh Pandu on his lane unless masked.', clue: 'cold iron with a loud bark' },
-    { id: 'kasturi', name: 'Kasturi Gold', cost: 220, value: 1150, heat: 3, chaal: 99, tag: 'HIGH HEAT', desc: 'Heavy payout, but draws serious cop eyes.', clue: 'heavy yellow bricks' },
-    { id: 'saffron', name: 'Irani Saffron', cost: 160, value: 980, heat: 1, chaal: 2, tag: 'FAST RUN', desc: 'High payout, low heat. Drops value if you arrive late.', clue: 'crimson spice from the Gulf' },
-    { id: 'watches', name: 'Radium Watches', cost: 130, value: 850, heat: 2, chaal: 99, tag: 'BALANCED', desc: 'Reliable mid-tier haul with manageable heat.', clue: 'glowing dials that tick' },
-    { id: 'attar', name: 'Attar-e-Khas', cost: 110, value: 820, heat: 0, chaal: 2, tag: 'STEALTH', desc: 'Zero heat cover—just move fast before it spoils.', clue: 'bottled smoke and jasmine' },
-    { id: 'tapes', name: 'Chakkar Tapes', cost: 90, value: 720, heat: 2, chaal: 3, tag: 'RAIL HOT', desc: 'Light payout; adds +1 extra Heat on the Local Train.', clue: 'bootleg reels from abroad' },
-    { id: 'masala', name: 'Masala Dabba', cost: 40, value: 260, heat: 0, chaal: 99, tag: 'DECOY', desc: 'Low value, zero heat. Smart pawn to offload at Pehla Padaav.', clue: 'a harmless kitchen tin' },
-    { id: 'videshi', name: 'Imported Daaru', cost: 190, value: 1180, heat: 3, chaal: 3, tag: 'IMPORT', desc: 'Duty-free foreign bottles. Heavy clink and heat—moves best on cool lanes.', clue: 'sealed Gulf & Scotch crates' },
-    { id: 'purze', name: 'Spare parts', cost: 145, value: 920, heat: 1, chaal: 99, tag: 'SPARES', desc: 'Car spare parts & bearings. No expiry; attracts dock-side buyers.', clue: 'greased engine blocks & valves' },
-    { id: 'dabbe', name: 'Foreign Baaja', cost: 175, value: 1090, heat: 2, chaal: 99, tag: 'TECH', desc: 'Unmarked stereos & transistor kits. Solid margin if you dodge checks.', clue: 'flat cartons of foreign gear' }
+    { id: 'ghoda', name: 'Ghoda', cost: 280, value: 1420, heat: 4, chaal: 99, tag: 'EXTREME', desc: 'Massive haul, extreme heat. Triggers Paresh Pandu on his lane unless masked.', clue: 'cold iron with a loud bark' },
+    { id: 'kasturi', name: 'Kasturi Gold', cost: 230, value: 1140, heat: 3, chaal: 99, tag: 'HIGH HEAT', desc: 'Heavy bullion margin, but draws sharp cop eyes.', clue: 'heavy yellow bricks' },
+    { id: 'saffron', name: 'Irani Saffron', cost: 185, value: 960, heat: 2, chaal: 2, tag: 'EXPIRES 2C', desc: 'Strong margin only if you beat the 2-Chaal clock; spoils fast.', clue: 'crimson spice from the Gulf' },
+    { id: 'watches', name: 'Radium Watches', cost: 150, value: 830, heat: 2, chaal: 99, tag: 'BALANCED', desc: 'Steady margin with moderate heat and no expiry.', clue: 'glowing dials that tick' },
+    { id: 'attar', name: 'Attar-e-Khas', cost: 135, value: 740, heat: 1, chaal: 2, tag: 'EXPIRES 2C', desc: 'Low heat, but tight 2-Chaal expiry cuts value if delayed.', clue: 'bottled smoke and jasmine' },
+    { id: 'tapes', name: 'Chakkar Tapes', cost: 105, value: 640, heat: 2, chaal: 3, tag: 'RAIL HOT', desc: 'Leaner margin; adds +1 extra Heat on the Local Train.', clue: 'bootleg reels from abroad' },
+    { id: 'masala', name: 'Masala Dabba', cost: 55, value: 270, heat: 1, chaal: 99, tag: 'DECOY', desc: 'Low payout, works as a cover pawn—not a free-ride profit play.', clue: 'a harmless kitchen tin' },
+    { id: 'videshi', name: 'Imported Daaru', cost: 210, value: 1120, heat: 3, chaal: 3, tag: 'IMPORT', desc: 'High import payout, heavy 3-Heat weight & 3-Chaal shelf life.', clue: 'sealed Gulf & Scotch crates' },
+    { id: 'purze', name: 'Spare parts', cost: 165, value: 880, heat: 2, chaal: 99, tag: 'SPARES', desc: 'No expiry, but 2-Heat hardware draws routine checks.', clue: 'greased engine blocks & valves' },
+    { id: 'dabbe', name: 'Foreign Baaja', cost: 195, value: 1030, heat: 3, chaal: 99, tag: 'TECH', desc: 'Big stereo carton margin, balanced by 3-Heat scrutiny.', clue: 'flat cartons of foreign gear' }
   ];
 
   // ALL Shaanpati cards are strictly ONE-TIME USE (consumed when triggered)
@@ -1488,7 +1601,7 @@
     ['Shaane', 'Wise-guy / smart-aleck—how Paresh Pandu greets you at a roadblock.'],
     ['Khota Sikka', 'A decoy or low-value piece (like Masala Dabba) packed alongside hot cargo to mask Heat at Nakabandi.'],
     ['Peti', 'A fat payout or stack of cash waiting with the right buyer.'],
-    ['Tadipaar', 'Run out of town. What happens when you fail the target or time runs out.'],
+    ['Tadipaar', 'Run out of town. What happens when your haul falls short of Naaji’s cut or time runs out.'],
     ['Khabri Parchhi', 'Torn informant slips with today\'s street tips on cops, buyers, and fielding.'],
     ['Hisab-Kitaab', 'Your rough math and deduction grid—cross off hot maal, cops, and stops.'],
     ['Sikke', 'Eight hidden brass tokens earned for clever or gutsy runs.']
@@ -1546,12 +1659,14 @@
       goods += spoiled ? Math.round(value * 0.45) : value;
     }
     const destMult = destId === puz.hotDestId ? 1.25 : destId === puz.coldDestId ? 0.85 : 1;
-    const mult = bag.length ? Math.min(1.6, (1.15 + Math.min(0.2, heat * 0.04) + (expired.length ? 0 : 0.1)) * destMult) : 1;
+    const heatSwing = heat >= 4 ? -0.06 : (heat <= 1 ? 0.06 : 0);
+    const mult = bag.length ? Math.max(0.85, Math.min(1.65, (1.15 + heatSwing + (expired.length ? 0 : 0.1)) * destMult)) : 1;
     const penalty = 220 * bag.filter(id => puz.crackdown.includes(id)).length; // per hunted item still held
+    const heatScrutiny = Math.max(0, heat - 2) * 85; // high-heat hauls draw sharper stopover/exit scrutiny
     const walkLegs = rides.filter(x => x === 'walk').length;
     const walkDrag = walkLegs * 300;
     const laneVarietyBonus = (rides.length === 2 && rides[0] !== rides[1] && !rides.includes('walk')) ? 140 : 0;
-    return { total: Math.round(goods * mult) - penalty - walkDrag + laneVarietyBonus, mult, expired, coolerUsed, walkDrag, laneVarietyBonus };
+    return { total: Math.round(goods * mult) - penalty - heatScrutiny - walkDrag + laneVarietyBonus, mult, expired, coolerUsed, walkDrag, laneVarietyBonus, heatScrutiny };
   }
 
   function simulateTopRoutes(puz) {
@@ -1782,6 +1897,27 @@
       worlds.filter(w => chosen.filter((__, j) => j !== idx).every(c => c.test(w))).length > 1
     );
 
+    const DOMAIN_MAP = {
+      lane_parity: ['👮 Beat', '📍 Stop'],
+      lane_exact: ['👮 Beat'],
+      hot_water: ['📍 Stop'],
+      cold_water: ['📍 Stop'],
+      hot_mod: ['🌡️ Heat', '📍 Stop'],
+      cold_mod: ['🌡️ Heat', '📍 Stop'],
+      hot_buys_val: ['💰 Ledger', '📍 Stop'],
+      cold_buys_val: ['💰 Ledger', '📍 Stop'],
+      hot_buys_cnt: ['📦 Stock', '📍 Stop'],
+      cold_buys_cnt: ['📦 Stock', '📍 Stop'],
+      twist_exact: ['⚡ Twist'],
+      pair_perish: ['📦 Maal'],
+      pair_heat_exact: ['🚨 Fielding', '🌡️ Heat'],
+      pair_cost_exact: ['💰 Ledger', '🚨 Fielding'],
+      hot_overlap: ['🤝 Crowd', '🚨 Fielding'],
+      cold_overlap: ['🤝 Crowd', '🚨 Fielding'],
+      herring_lane: ['👮 Beat'],
+      herring_water: ['📍 Stop'],
+      herring_perish: ['📦 Maal']
+    };
     const slips = [...chosen, redHerring].sort((a, b) => hashStr(a.text + effectiveSeed) - hashStr(b.text + effectiveSeed));
 
     const puz = {
@@ -1807,7 +1943,7 @@
         fieldsUsed: chosen.map(c => c.field)
       },
       tips: slips.map(s => s.text),
-      tipTags: slips.map(s => [s.label, 'Parchhi'])
+      tipTags: slips.map(s => DOMAIN_MAP[s.field] || [s.label])
     };
 
     const solved = simulateTopRoutes(puz);
@@ -1861,7 +1997,9 @@
     dockOpen: false,
     dockTab: 'jhola',
     selectedChar: null,
-    shakeNow: false
+    shakeNow: false,
+    tourOpen: false,
+    tourStep: 0
   };
 
   function stopNakabandiTimer() {
@@ -1954,6 +2092,8 @@
     let daily = null;
     if (isTut) {
       markTutorialDone();
+      state.tourOpen = true;
+      state.tourStep = 0;
     } else {
       if (!isTutorialDone()) {
         showToast('Pehle Dhande Ka Training khatam kar chhote!');
@@ -2018,6 +2158,124 @@
     };
     state.screen = 'game';
     render();
+  }
+
+  const TOUR_STEPS = [
+    {
+      title: '1. WHO YOU ARE & THE OBJECTIVE',
+      char: 'naaji',
+      body: 'You’re a 1970s Bombay runner moving contraband from Ballard Pier to Crawford Market. Maximize Naaji’s final payout with zero dead-ends—and keep your cover story airtight.'
+    },
+    {
+      title: '2. CHAAL, HEAT & ROKDA (THE CORE METRICS)',
+      char: 'munna',
+      body: 'Chaal = time pips (slow rides & Monsoon can spoil perishable Maal). Heat = cop attention (higher Heat shrinks your interrogation timer & adds traps). Rokda = cash for Maal, Sawari, bribes & 1× Shaanpati cards.'
+    },
+    {
+      title: '3. KHABRI PARCHHI & HISAB-KITAAB',
+      char: 'munna',
+      body: 'Each day’s true slips solve to 1 logic board—minus 1 planted red herring. Use ✓ / ✗ in Hisab-Kitaab to track fielding pairs, stops, and cops before packing.'
+    },
+    {
+      title: '4. MAAL TRADE-OFFS & SAWARI STUBS',
+      char: 'tawde',
+      body: 'Every Maal trades cost, heat, and expiry against payout—no free lunches. Pink rings = S-Tier blueprint picks; Green = A-Tier alternatives; Paidal Pass is a last-resort drag.'
+    },
+    {
+      title: '5. NAKABANDI & STOPOVER RIPPLE',
+      char: 'paresh',
+      body: 'Both legs have 2-round interrogations. Paresh Pandu requires 2/2 consistency; Thulla Tawde accepts 1/2 or bribes (which block S-Tier). Your Leg 1 contact ripples into Stopover offers.'
+    }
+  ];
+
+  function renderTourModal() {
+    if (!state.tourOpen) return '';
+    const idx = Math.max(0, Math.min(TOUR_STEPS.length - 1, state.tourStep || 0));
+    const st = TOUR_STEPS[idx];
+    const isLast = idx === TOUR_STEPS.length - 1;
+    return `
+      <div class="tour-backdrop">
+        <div class="tour-card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="badge badge-gold">GUIDED TOUR · ${idx + 1}/${TOUR_STEPS.length}</span>
+            <button class="btn btn-sm" onclick="window.TASKARI.closeTour()">SKIP</button>
+          </div>
+          <div class="char-strip">
+            <div class="char-avatar ${st.char === 'paresh' ? 'cop-honest' : (st.char === 'tawde' ? 'cop-corrupt' : (st.char === 'naaji' ? 'kingpin' : ''))}">${SVG_CHARS[st.char]}</div>
+            <div style="flex:1;">
+              <div class="display" style="font-size:0.95rem;margin-bottom:4px;">${st.title}</div>
+              <p style="margin:0;font-size:0.86rem;font-weight:600;color:#2c221e;">${st.body}</p>
+            </div>
+          </div>
+          <div class="actions" style="justify-content:space-between;margin-top:14px;">
+            <button class="btn btn-sm" ${idx === 0 ? 'disabled' : ''} onclick="window.TASKARI.prevTour()">← PREV</button>
+            <button class="btn btn-sm btn-primary" onclick="window.TASKARI.nextTour()">${isLast ? 'START TRAINING →' : 'NEXT →'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function getTutorialBlueprint(puz) {
+    const best = puz.bestPlan || {};
+    const hotId = puz.hotDestId;
+    const hotDest = DESTINATIONS.find(d => d.id === hotId) || DESTINATIONS[0];
+    const sBag = Array.isArray(best.bag) && best.bag.length ? best.bag : puz.activeMaalIds.filter(id => id !== puz.bannedMaalId && !puz.crackdown.includes(id)).slice(0, 3);
+    const aBag = puz.activeMaalIds.filter(id => id !== puz.bannedMaalId && !puz.crackdown.includes(id)).slice(0, 2);
+    const sDest = best.dest || hotId;
+    const aDest = (hotId === 'chor') ? 'dadar' : hotId;
+    const sT1 = best.t1 || (hotDest.water ? 'ferry' : 'bus');
+    const aT1 = 'bus';
+    const sT2 = best.t2 || 'local';
+    const aT2 = 'local';
+    const sSell = Array.isArray(best.sold) ? best.sold : [];
+    return { sBag, aBag, sDest, aDest, sT1, aT1, sT2, aT2, sSell };
+  }
+
+  function renderTutBadge(id, sSet, aSet, whyS = 'S-Tier route', whyA = 'A-Tier route') {
+    const inS = sSet.has(id);
+    const inA = aSet.has(id);
+    if (!inS && !inA) return { cls: '', html: '' };
+    const cls = (inS && inA) ? 'tut-sa' : (inS ? 'tut-s' : 'tut-a');
+    const pills = [
+      inS ? '<span class="tut-pill tut-pill-s">S-TIER</span>' : '',
+      inA ? '<span class="tut-pill tut-pill-a">A-TIER</span>' : ''
+    ].join('');
+    const why = inS ? whyS : whyA;
+    return { cls, html: `<div class="tut-pill-row">${pills}</div><div class="tut-why">${why}</div>` };
+  }
+
+  function renderMunnaCoach(r, puz) {
+    if (state.mode !== 'tutorial') return '';
+    const bp = getTutorialBlueprint(puz);
+    let prompt = '';
+    if (r.phase === 'clues') {
+      prompt = '“Check the 5 slips: 1 is gossip. Use ✓/✗ on Maal & Stops so you dodge the fielding pair.”';
+    } else if (r.phase === 'maal') {
+      prompt = `“Pink ring = S-Tier haul, Green = A-Tier. Ask yourself: does this fit ${DESTINATIONS.find(d=>d.id===puz.hotDestId).name} without maxing Heat?”`;
+    } else if (r.phase === 'shaan') {
+      prompt = '“Only pack 1× cards you’ll actually trigger. Extra rokda in your pocket still counts at Crawford.”';
+    } else if (r.phase === 'leg1') {
+      prompt = '“Pair your stop with a Sawari that avoids Paresh’s lane and keeps Chaal tight.”';
+    } else if (r.phase === 'nakabandi') {
+      prompt = r.copMeeting === 'paresh'
+        ? '“Paresh remembers every word—2/2 clean or no bribe. Match your Jhola, Sawari, and contact.”'
+        : '“Tawde is greedy. Bluffing clean keeps S-Tier alive; bribing works in A-Tier.”';
+    } else if (r.phase === 'stopover') {
+      prompt = `“You named ${r.contact || 'a contact'} on Leg 1. Offload dead weight to cool Heat, or hold for Naaji’s multiplier.”`;
+    } else if (r.phase === 'leg2') {
+      prompt = '“Last stretch—watch expiry counters on your Jhola and pick a Sawari that beats the clock.”';
+    }
+    if (!prompt) return '';
+    return `
+      <div class="munna-coach">
+        <div class="char-avatar">${SVG_CHARS.munna}</div>
+        <div style="flex:1;">
+          <div class="display" style="font-size:0.76rem;color:#8a1c55;">MUNNA KHABRI · TRAINING NOTE</div>
+          <div style="font-size:0.8rem;font-weight:700;margin-top:2px;">${prompt}</div>
+        </div>
+      </div>
+    `;
   }
 
   function renderPips(count, max, type, small = false) {
@@ -2114,14 +2372,32 @@
     }
     root.classList.remove('has-dock');
     if (state.screen === 'result') {
-      root.innerHTML = renderResult();
+      root.innerHTML = renderResult() + renderTourModal();
       const cv = document.getElementById('shareReceiptCanvas');
       if (cv && state.run) drawShareReceiptCanvas(cv, state.activePuzzle || state.puzzle, state.run);
       return;
     }
+    root.innerHTML = (root.innerHTML || '') + renderTourModal();
   }
 
   function renderWelcome() {
+    const activeId = state.selectedChar;
+    const icons = CHARACTER_CARDS.map(c => `
+      <button class="char-icon-btn ${activeId === c.id ? 'active' : ''}" onclick="window.TASKARI.selectChar('${c.id}')">
+        <div class="char-avatar ${c.cls}">${SVG_CHARS[c.id]}</div>
+        <div class="char-icon-name">${c.name}</div>
+      </button>
+    `).join('');
+    const sel = CHARACTER_CARDS.find(c => c.id === activeId);
+    const expandHtml = sel
+      ? `<div class="char-expand-card" style="text-align:left;">
+           <div class="char-avatar ${sel.cls}">${SVG_CHARS[sel.id]}</div>
+           <div style="flex:1;">
+             <div class="row-between"><h4>${sel.name}</h4><span class="badge ${sel.badge}">${sel.role}</span></div>
+             <p style="margin-top:4px;">${sel.desc}</p>
+           </div>
+         </div>`
+      : '';
     return `
       <div class="welcome-wrap">
         <div class="logo-box">
@@ -2133,6 +2409,10 @@
           </div>
         </div>
         <p class="tagline">Maal chhupa, Chaal sambhal aur rokda kamaa. Pakda gaya toh seedha tadipaar.</p>
+        <div class="welcome-roster">
+          <div class="char-icon-row">${icons}</div>
+          ${expandHtml}
+        </div>
         <div class="alias-form">
           <input id="aliasInput" class="alias-input" maxlength="24" placeholder="Naam kya hain chhote?" />
           <button class="btn btn-primary" onclick="window.TASKARI.lockAlias()">LOCK NAAM &amp; ENTER</button>
@@ -2234,7 +2514,6 @@
       ${renderTopNav(isTut ? 'TRAINING' : `AAJ KA DHANDA · TRY ${r.tryNum}/3`)}
       <div class="hud">
         <div class="hud-item"><span class="hud-label">Rokda</span><span class="hud-val">₹${r.rokda}</span></div>
-        <div class="hud-item"><span class="hud-label">Cutoffs</span><span class="hud-val">HIDDEN</span></div>
         <div class="hud-item"><span class="hud-label">Chaal</span><span>${renderPips(r.chaalUsed, r.maxChaal, 'chaal')}</span></div>
         <div class="hud-item ${r.heat >= 4 ? 'hud-danger' : ''}"><span class="hud-label">Heat</span><span>${renderPips(r.heat, 5, 'heat')}</span></div>
       </div>
@@ -2252,6 +2531,7 @@
       `;
     }
 
+    html += renderMunnaCoach(r, puz);
     if (r.phase === 'clues') html += renderCluesPage();
     else if (r.phase === 'maal') html += renderMaalPage();
     else if (r.phase === 'shaan') html += renderShaanPage();
@@ -2336,7 +2616,6 @@
     return `
       <div class="page-turn">
         ${renderPageStepper(0, 5, 'PAGE 1 OF 5 · KHABRI PARCHHI & HISAB-KITAAB')}
-        ${isTut ? renderCharacterRoster() : ''}
         <div class="panel panel-mustard char-strip">
           <div class="char-avatar">${SVG_CHARS.munna}</div>
           <div style="flex:1;">
@@ -2372,10 +2651,15 @@
       const disabled = isBanned || (!sel && (r.bag.length >= 3 || !canAfford));
       const expiryTxt = m.chaal < 99 ? `${m.chaal} Chaal` : 'No Expiry';
       return `
-        <button class="tcard ${sel ? 'selected' : ''} ${rec ? 'rec-pick' : ''} ${disabled ? 'disabled' : ''}"
+        ${(() => {
+          const bp = isTut ? getTutorialBlueprint(puz) : null;
+          const tb = isTut ? renderTutBadge(m.id, new Set(bp.sBag), new Set(bp.aBag), 'Fits S-haul', 'Fits A-haul') : { cls: '', html: '' };
+          return `<button class="tcard ${sel ? 'selected' : ''} ${tb.cls} ${disabled ? 'disabled' : ''}"
           onclick="window.TASKARI.toggleMaal('${m.id}')">
-          ${isBanned ? '<span class="rec-tag" style="background:#c9332b;">NO STOCK</span>' : (rec ? '<span class="rec-tag">Smart Pick</span>' : '')}
-          <div class="tcard-title">${m.name}</div>
+          ${isBanned ? '<span class="rec-tag" style="background:#c9332b;">NO STOCK</span>' : ''}
+          ${tb.html}
+          <div class="tcard-title">${m.name}</div>`;
+        })()}
           <div class="tcard-art">${maalSVG(m.id)}</div>
           <div class="tcard-meta">
             <span>Cost: <strong>₹${m.cost}</strong></span>
@@ -2384,7 +2668,7 @@
             <span>Heat: ${renderPips(m.heat, 4, 'heat', true)}</span>
             <span style="margin-top:3px;font-size:0.72rem;line-height:1.25;opacity:0.9;">${m.desc}</span>
           </div>
-        </button>
+        </button>` })()
       `;
     }).join('');
 
@@ -2411,12 +2695,15 @@
       const canAfford = r.rokda >= s.cost;
       const rec = isTut && s.id === 'cooler';
       return `
-        <button class="tcard ${sel ? 'selected' : ''} ${rec ? 'rec-pick' : ''} ${!sel && !canAfford ? 'disabled' : ''}"
+        ${(() => {
+          const tb = isTut ? renderTutBadge(s.id, new Set(['cooler']), new Set(['cooler', 'manifest']), 'Saves expiry', 'Safe backup') : { cls: '', html: '' };
+          return `<button class="tcard ${sel ? 'selected' : ''} ${tb.cls} ${!sel && !canAfford ? 'disabled' : ''}"
           onclick="window.TASKARI.toggleShaan('${s.id}')">
-          ${rec ? '<span class="rec-tag">Handy</span>' : ''}
+          ${tb.html}`;
+        })()}
           <div class="row-between"><span class="tcard-title">${s.name}</span><span class="badge badge-gold">₹${s.cost}</span></div>
           <div class="tcard-meta">${s.desc}</div>
-        </button>
+        </button>` })()
       `;
     }).join('');
 
@@ -2440,7 +2727,7 @@
     bus:   { auth: 'B.E.S.T.',     serial: '#BS-077', sub: 'STAGE 01 → 02',   note: '' },
     local: { auth: 'WESTERN RLY',  serial: '#WR-808', sub: 'II CLASS · FAST', note: '' },
     ferry: { auth: 'PORT TRUST',   serial: '#BPT-19', sub: 'JETTY PASS',      note: 'WATER ONLY' },
-    walk:  { auth: 'PAADAL PASS',  serial: '#0000',   sub: 'ON FOOT',         note: 'SLOW · ₹300 DRAG' }
+    walk:  { auth: 'PAIDAL PASS',  serial: '#0000',   sub: 'ON FOOT',         note: 'SLOW · ₹300 DRAG' }
   };
 
   function renderTransportTicket(t, { blocked, blockReason, selected, monsoonRoad }) {
@@ -2493,13 +2780,17 @@
       const sel = r.selectedDest === d.id;
       const rec = isTut && d.id === state.activePuzzle.hotDestId;
       return `
-        <button class="tcard ${sel ? 'selected' : ''} ${rec ? 'recommended' : ''}"
+        ${(() => {
+          const bp = isTut ? getTutorialBlueprint(state.activePuzzle) : null;
+          const tb = isTut ? renderTutBadge(d.id, new Set([bp.sDest]), new Set([bp.aDest]), 'Top buyer', 'Solid stop') : { cls: '', html: '' };
+          return `<button class="tcard ${sel ? 'selected' : ''} ${tb.cls}"
           onclick="window.TASKARI.pickDest('${d.id}')">
-          ${rec ? '<span class="rec-tag">Hot Seth</span>' : ''}
+          ${tb.html}`;
+        })()}
           <div class="tcard-art">${destSVG(d.id)}</div>
           <div class="tcard-title">${d.name}</div>
           <div class="tcard-meta"><span>${d.perk}</span><span>${d.water ? 'Ferry OK' : 'Road / Rail'}</span></div>
-        </button>
+        </button>` })()
       `;
     }).join('');
 
@@ -2639,6 +2930,12 @@
           <div class="mono" style="font-size:0.7rem;font-weight:700;margin-bottom:6px;">
             ONLY ONE ANSWER FITS YOUR JHOLA, ROUTE AND EARLIER STORY:
           </div>
+          <div class="anchor-recap">
+            <span>STOP: ${esc(destName)}</span>
+            <span>SAWARI: ${esc(transName)}</span>
+            <span>CONTACT: ${esc(r.contact || 'First pick sets it')}</span>
+            <span>OFFLOAD: ${r.soldInLeg1 ? 'Sold 1 at stop' : 'Sealed'}</span>
+          </div>
           <div style="display:flex;flex-direction:column;gap:8px;">${storyBtns}</div>
         </div>
         <div class="actions">
@@ -2687,7 +2984,7 @@
     // No multiplier giveaway!
     return `
       <div class="panel panel-mustard">
-        <div class="display" style="font-size:0.95rem;">STOPOVER: ${dest.name.toUpperCase()}</div>
+        <div class="row-between"><div class="display" style="font-size:0.95rem;">STOPOVER: ${dest.name.toUpperCase()}</div>${r.contact ? `<span class="badge badge-teal">CONTACT: ${esc(r.contact)}</span>` : ''}</div>
         <div style="font-size:0.82rem;font-weight:700;margin-top:4px;">Crawford Market is one leg away. Offload here to cool your Heat—or push your luck straight to Naaji.</div>
       </div>
       <div class="panel"><div class="section-title">LOCAL BUYER (OPTIONAL)</div><div class="card-grid">${bagCards || '<div class="mono">Bag empty!</div>'}</div></div>
@@ -2743,7 +3040,7 @@
       `${tierBadge} · "${r.tierMessage}" (${r.tryNum}/3)`,
       `${bagIcons} · ${rides} · 👮 ${cops}`,
       `Heat: ${heatRow} · Sikke: 🏅×${r.earnedSikke.length}`,
-      `Payout: ₹${r.finalPayout} / ₹${puz.targetRokda}`,
+      `Payout: ₹${r.finalPayout}`,
       `╚══ BALLARD PIER → CRAWFORD ══╝`
     ].join('\n');
   }
@@ -2907,7 +3204,7 @@
     ctx.fillText(`₹${r.finalPayout}`, cx + 44, botY + 38);
     ctx.fillStyle = '#f6eed6';
     ctx.font = 'bold 13px "IBM Plex Mono", monospace';
-    ctx.fillText(`TARGET: ₹${puz.targetRokda}`, cx + 44, botY + 60);
+    ctx.fillText('FINAL PAYOUT', cx + 44, botY + 60);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#e6a817';
@@ -2961,9 +3258,12 @@
         <div class="tier-stamp ${r.tier === 'S' ? 'tier-S' : (r.tier === 'A' ? 'tier-A' : 'tier-B')}">${r.tier === 'S' ? 'S-TIER' : (r.tier === 'A' ? 'A-TIER' : (r.tier === 'B' ? 'B-TIER' : 'TADIPAAR'))}</div>
         <div class="tier-tagline">"${r.tierMessage || 'those are rookie numbers'}"</div>
         <div class="mono" style="font-size:0.86rem;font-weight:700;">
-          Final Payout: ₹${r.finalPayout} / Target: ₹${puz.targetRokda} ${r.multiplier > 1 ? `(${r.multiplier.toFixed(2)}x bonus)` : ''}
+          Final Payout: ₹${r.finalPayout} ${r.multiplier > 1 ? `(${r.multiplier.toFixed(2)}x bonus)` : ''}
         </div>
         ${r.postMortem ? `<div class="panel" style="margin-top:10px;text-align:left;font-size:0.84rem;font-weight:600;">${r.postMortem}</div>` : ''}
+        ${isTut ? `<div class="panel panel-teal" style="margin-top:10px;text-align:left;font-size:0.8rem;font-weight:700;">
+          TRAINING DEBRIEF · Clean rounds: ${(r.nkResults||[]).filter(x=>x==='pass').length}/${(r.nkResults||[]).length || 2} · ${r.dirty || r.usedBribe ? 'Tip: skip bribes & R1 bluff cards for S-Tier.' : 'S-Tier discipline locked!'}
+        </div>` : ''}
         <div class="panel" style="margin-top:10px;text-align:left;font-size:0.8rem;font-weight:600;">
           <div class="display" style="font-size:0.82rem;margin-bottom:4px;">CASE FILE · AAJ KA SACH</div>
           <div>Paresh L1 Lane: <strong>${puz.pareshLaneLeg1 === 'road' ? 'Road' : 'Rail / Water'}</strong> · Twist: <strong>${puz.twist.name}</strong></div>
@@ -3151,7 +3451,7 @@
         r.leg = legNum;
         r.nk = null;
         const haftaMult = (state.activePuzzle.twist && state.activePuzzle.twist.id === 'hafta') ? 1.10 : 1.0;
-        r.bribeQuote = Math.max(150, Math.round(((bagVal * 0.22 + r.heat*45) * haftaMult)/10)*10);
+        r.bribeQuote = Math.max(150, Math.round(((bagVal * 0.22 + r.heat*70) * haftaMult)/10)*10);
         r.bluffRound = 1;
         r.bluffWon = 0;
         r.lastBluffAction = null;
@@ -3299,7 +3599,14 @@
       }
       window.TASKARI.downloadReceiptImage();
     },
-    copyShare(txt) { SFX.punch(); navigator.clipboard?.writeText(txt).then(() => showToast('Retro receipt text copied!')); }
+    copyShare(txt) { SFX.punch(); navigator.clipboard?.writeText(txt).then(() => showToast('Retro receipt text copied!')); },
+    nextTour() {
+      SFX.page();
+      if ((state.tourStep || 0) < TOUR_STEPS.length - 1) { state.tourStep += 1; render(); }
+      else { state.tourOpen = false; render(); }
+    },
+    prevTour() { SFX.page(); state.tourStep = Math.max(0, (state.tourStep || 0) - 1); render(); },
+    closeTour() { SFX.page(); state.tourOpen = false; render(); }
   };
 
   function confiscateCrackdown() {
@@ -3363,7 +3670,7 @@
     const reasons = [];
     if (r.confiscated.length) reasons.push(`Seized: ${r.confiscated.map(id=>MAAL_LIST.find(m=>m.id===id).name).join(', ')}.`);
     if (expired.length) reasons.push(`Spoiled: ${expired.join(', ')}.`);
-    if (!r.won) { if (r.finalPayout < puz.targetRokda) reasons.push(`Short by ₹${puz.targetRokda - r.finalPayout}.`); else if (r.confiscated.length) reasons.push('Confiscation blocked A-Tier.'); }
+    if (!r.won) { if (r.confiscated.length) reasons.push('Confiscation blocked A-Tier.'); else reasons.push('Haul fell short of Naaji’s top cut.'); }
     r.postMortem = reasons.join(' ');
 
     const sikke = [];
