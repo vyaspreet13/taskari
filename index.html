@@ -1408,6 +1408,39 @@
     color: var(--ink);
   }
 
+
+  /* === V52 TAWDE TYPED CHAI-PAANI INPUT & BARTER === */
+  .tawde-quote-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .tawde-input {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    width: 150px;
+    padding: 9px 12px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+  }
+  .tawde-riddle {
+    background: #fff3c4;
+    border: 2.5px dashed var(--ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
 </style>
 </head>
 <body>
@@ -1682,7 +1715,7 @@
 
   // === DATA ===
   const MAAL_LIST = [
-    { id: 'ghoda', name: 'Ghoda', cost: 240, value: 850, heat: 4, chaal: 99, tag: 'EXTREME', desc: 'Massive haul, extreme heat. Triggers Paresh Pandu on his lane unless masked.', clue: 'cold iron with a loud bark' },
+    { id: 'ghoda', name: 'Ghoda', cost: 240, value: 850, heat: 4, chaal: 99, tag: 'EXTREME', desc: 'Massive haul, extreme heat. Draws heavy checkpoint scrutiny unless masked.', clue: 'cold iron with a loud bark' },
     { id: 'kasturi', name: 'Kasturi Gold', cost: 260, value: 800, heat: 3, chaal: 99, tag: 'HIGH HEAT', desc: 'Heavy bullion margin, but draws sharp cop eyes.', clue: 'heavy yellow bricks' },
     { id: 'saffron', name: 'Irani Saffron', cost: 150, value: 760, heat: 1, chaal: 2, tag: 'EXPIRES 2C', desc: 'Strong margin only if you beat the 2-Chaal clock; spoils fast.', clue: 'crimson spice from the Gulf' },
     { id: 'watches', name: 'Radium Watches', cost: 170, value: 680, heat: 1, chaal: 99, tag: 'BALANCED', desc: 'Steady margin with moderate heat and no expiry.', clue: 'glowing dials that tick' },
@@ -1696,8 +1729,8 @@
 
   // ALL Shaanpati cards are strictly ONE-TIME USE (consumed when triggered)
   const SHAANPATI_POOL = [
-    { id: 'manifest', name: 'Fake Manifest', cost: 200, desc: '1× Use: hides your Ghoda from Paresh on one leg, or clears one nakabandi round. No Heat change.' },
-    { id: 'tipoff', name: 'Decoy Tip-Off', cost: 240, desc: '1× Use: clears one nakabandi round. Used in Round 1, it ends your shot at S.' },
+    { id: 'manifest', name: 'Fake Manifest', cost: 200, desc: '1× Use: hides your Ghoda on one leg so it draws less heat. No Heat change.' },
+    { id: 'tipoff', name: 'Decoy Tip-Off', cost: 240, desc: '1× Use: clears one nakabandi round. Using it in Round 1 draws extra scrutiny in Round 2.' },
     { id: 'cooler', name: 'Cooler Box', cost: 180, desc: '1× Use: Saves 1 perishable from spoiling.' },
     { id: 'switch', name: 'Back-Alley Switch', cost: 220, desc: '1× Use: Blocks 1 confiscation.' },
     { id: 'kurta', name: 'Babu Kurta', cost: 170, desc: '1× Use: -1 Heat on 1 Roadways leg.' },
@@ -1760,9 +1793,9 @@
     ['Chaal', 'Time pips ticking away. Move slow and perishables spoil.'],
     ['Sawari', 'Your ride for the leg—Kaali-Peeli, BEST Bus, Local Train, Harbour Ferry, or on foot.'],
     ['Heat', 'Cop attention pips. Every leg has a nakabandi. Thanda (0–1): 60s and a payout bonus. Garam (2–3): 45s. Laal (4–5): 30s, two right answers for either cop, heavy fine.'],
-    ['Nakabandi Puchhtaach', 'Timed roadblock grilling. Bluff Paresh, grease Tawde, or lose it all.'],
+    ['Nakabandi Puchhtaach', 'Timed roadblock grilling. Hold your story, weigh your options, or lose your haul.'],
     ['Fielding', 'Items the cops are specifically hunting for today at Nakabandi.'],
-    ['Kharcha-paani', 'Live cash bribe scaled to your bag. Works on Tawde, backfires on Paresh.'],
+    ['Kharcha-paani', 'Live cash bribe scaled to your bag. Not every badge plays along.'],
     ['Hafta', 'The regular cut a crooked cop expects to look the other way.'],
     ['Setting', 'An under-the-table arrangement with a thulla who plays ball.'],
     ['Shaanpati', 'Single-use street cards consumed the moment they trigger.'],
@@ -1781,12 +1814,6 @@
     ['Sikke', 'Eight hidden brass tokens earned for clever or gutsy runs.']
   ];
 
-  // === CONTEXTUAL 2-ROUND COVER STORIES ===
-  const COVER_STORIES = [
-    { id: 'merchant', label: 'Shaadi Ka Samaan (Merchant)', desc: 'Spice, scent & wedding gifts for a family function.' },
-    { id: 'babu', label: 'Daftar Ka Kaam (Babu / Clerk)', desc: 'Official parcels & paperwork for the customs yard.' },
-    { id: 'dockhand', label: 'Jetty / Mistri Parts (Dockhand)', desc: 'Spare hardware & tools shifted from the harbour.' }
-  ];
 
   // === STORAGE ===
   function getAlias() { return localStorage.getItem(LS_ALIAS) || ''; }
@@ -1809,9 +1836,9 @@
     if (t.lane === 'road' && cards.includes('kurta')) { lane -= 1; used.push('kurta'); }
     if (t.lane === 'railwater' && cards.includes('dockpass')) { lane -= 1; used.push('dockpass'); }
     lane = Math.max(0, lane) + (t.id === 'local' && bag.includes('tapes') ? 1 : 0);
-    let cover = 0; // concealment now comes off total Heat
-    if (bag.includes('masala') && bag.some(id => ['ghoda', 'kasturi', 'videshi'].includes(id))) cover += 1;
-    if (bag.includes('attar') && bag.includes('saffron')) cover += 1;
+    let cover = 0; // concealment caps at -1 Heat per leg so cover pairs don't erase route risk
+    if ((bag.includes('masala') && bag.some(id => ['ghoda', 'kasturi', 'videshi'].includes(id))) ||
+        (bag.includes('attar') && bag.includes('saffron'))) cover = 1;
     const heatAfter = h => Math.max(0, Math.min(5, Math.max(0, h + (leg === 1 ? dest.heatMod : 0)) + lane) - cover);
     const cop = (puz.pareshLaneLeg1 === t.lane) === (leg === 1) ? 'paresh' : 'tawde';
     let ghodaTrigger = cop === 'paresh' && bag.includes('ghoda');
@@ -1907,7 +1934,6 @@
     const effectiveSeed = seedPrefix + dateStr;
     const rng = mulberry32(hashStr(effectiveSeed));
     const pareshLaneLeg1 = rng() < 0.5 ? 'road' : 'railwater';
-    const tawdeLaneLeg1 = pareshLaneLeg1 === 'road' ? 'railwater' : 'road';
     const hotDest = DESTINATIONS[Math.floor(rng() * DESTINATIONS.length)];
     const coldPool = DESTINATIONS.filter(d => d.id !== hotDest.id);
     const coldDest = coldPool[Math.floor(rng() * coldPool.length)];
@@ -2091,7 +2117,6 @@
       targetRokda: 2950,
       tierCuts: { sCut: 3200, aCut: 2800, bCut: 2400 },
       pareshLaneLeg1,
-      tawdeLaneLeg1,
       crackdown: [xItem.id, yItem.id],
       hotDestId: hotDest.id,
       coldDestId: coldDest.id,
@@ -2338,14 +2363,56 @@
   }
 
   const TOUR_STEPS = [
-    { title: '1. WHO YOU ARE', char: 'naaji', body: 'Listen, chhote. You are my carrier: Ballard Pier to Crawford Market, two legs, maximum rokda. Your story must stay solid, or the dhanda is finished.' },
-    { title: '2. THE FIVE PARCHHI', char: 'naaji', body: 'All five slips are true, but none talks seedha. Together they give one answer only: Paresh’s lane, the rich stop, the miser, the hot maal and the day’s trouble. Mark ✓ and ✗ in Hisab-Kitaab.' },
-    { title: '3. PACK THE MAAL', char: 'naaji', body: 'Every maal has a catch: price, heat or expiry. Hot maal left in your jhola costs ₹220 per item. Wapas check the slips before you pay.' },
-    { title: '4. GARMI (HEAT)', char: 'naaji', body: 'Thanda 0–1: 60 seconds, small fine, bonus. Garam 2–3: 45 seconds, and above 2 your payout suffers. Laal 4–5: 30 seconds, heavy fine, and even Tawde wants two right answers.' },
-    { title: '5. PICK YOUR AADMI', char: 'naaji', body: 'The choice is final. Bada Aadmi pays 15% extra and is the only road to S, but has more to remember. Chhota Aadmi is simple, tops out at A. Check Special Branch: a watched big man can cost your whole jhola.' },
-    { title: '6. THE CODE WORD', char: 'naaji', body: 'The brief shows only once (training mein you may reopen it). Build the word from facts you solved. Example: rule says lane first, then trouble. Paresh on road = KAALA, hafta = CHAI, so the word is KAALA CHAI.' },
-    { title: '7. NAKABANDI', char: 'naaji', body: 'Two rounds on each leg, four answers, only one sahi. Check maal, place, ride, name, time and word. Paresh wants both right. Tawde takes one unless heat is Laal. One wrong answer and S is gone.' },
-    { title: '8. S, A AND B', char: 'naaji', body: 'S: 97% of the best possible haul, Bada Aadmi, every answer right, no bribe, no card in Round 1. A: 80% with nothing seized. B: 65%. Ab chalo, shuru karo.' }
+    {
+      title: '1. THE GOAL',
+      char: 'naaji',
+      body: 'You are my carrier. Move contraband (Maal) from Ballard Pier to Crawford Market in two legs—with a stopover in between—and bring back as much cash (Rokda) as possible without getting caught.'
+    },
+    {
+      title: '2. KHABRI TIMES (CLUES)',
+      char: 'munna',
+      body: 'Every day’s paper prints 5 Classified ads. All 5 are true, and together they point to one exact setup: Cop patrols (Road vs. Rail/Water), the rich buyer (Hot Stop), the miser (Cold Stop), the 2 hunted items (Fielding / hot maal), and the day’s twist. Mark ✓ and ✗ in Aaj Ki Paheli and jot your notes in Your Verdict.'
+    },
+    {
+      title: '3. PACK THE MAAL',
+      char: 'naaji',
+      body: 'Buy up to 3 items out of your starting Rokda. Each item balances cost, payout, Heat (Garmi), and expiry (Chaal limit). Hot maal (the 2 Fielding items cops are hunting today) carries a ₹220 penalty per item if it is still in your Jhola at final payout—so cross-check the Classifieds before you buy.'
+    },
+    {
+      title: '4. SHAANPATI CARDS',
+      char: 'munna',
+      body: 'Optional single-use street cards that burn the moment they trigger. Cooler Box saves 1 perishable from spoiling; Fake Manifest masks Ghoda on one leg; Decoy Tip-Off clears 1 checkpoint round; Back-Alley Switch blocks 1 seizure; Kurta and Port Pass shave 1 Heat off Road or Rail/Water. Saved Rokda still counts at the end, so buy only what your plan needs.'
+    },
+    {
+      title: '5. CHAAL (TIME) & EXPIRY',
+      char: 'naaji',
+      body: 'Every ticket (Sawari) burns Chaal pips. Perishables like Irani Saffron or Attar-e-Khas spoil if your total Chaal passes their limit—cutting their payout sharply unless you carry a Cooler Box. Monsoon Surge adds +1 Chaal on Road tickets. Use the floating Jhola dock anytime to watch remaining Chaal.'
+    },
+    {
+      title: '6. GARMI (HEAT)',
+      char: 'paresh',
+      body: 'Garmi is how loudly you draw police attention—from your Maal, your ticket, and your stop. It sets your Nakabandi questioning timer, fines, and payout swing. Thanda (0–1): 60s questioning clock, lighter fine, payout lift. Garam (2–3): 45s clock; above 2 your payout takes a hit. Laal (4–5): 30s clock, heavy fine, and both cops demand 2 straight answers.'
+    },
+    {
+      title: '7. STOP, AADMI & CODE WORD',
+      char: 'naaji',
+      body: 'Pick your Leg 1 stopover, then lock in your contact (final call). Bada Aadmi pays 15% extra but gives a one-time brief with a meeting time and a 2-word code built from Cop patrols + the day’s twist (e.g., Road = KAALA, Hafta = CHAI → KAALA CHAI). Chhota Aadmi is simpler—name only—at normal pay. Check Special Branch: a watched Bada Aadmi can lose your whole Jhola.'
+    },
+    {
+      title: '8. NAKABANDI (CHECKPOINTS)',
+      char: 'paresh',
+      body: 'You face a timed checkpoint on both legs (2 rounds per leg). Only 1 of the 4 statements matches your actual Jhola, stop, ride, contact name, time, and code word. If you offer Kharcha-paani and a badge actually plays along, they will rattle off an expense riddle—add the listed bills, add any Heat charge, apply Tight Ledger (+10%) if active, round to the nearest ₹10, and type it (within ±₹10 counts exact). Not every badge takes it, so learn who is who.'
+    },
+    {
+      title: '9. STOPOVER & DUSRA PADAAV',
+      char: 'tawde',
+      body: 'Between legs, you can sell items to the local buyer to raise cash and drop 1 Heat per sale—or buy a Shaanpati card for Leg 2. Remember: selling removes that item from your Jhola, so your Leg 2 checkpoint story must match what is left. Cops also swap patrols on Leg 2.'
+    },
+    {
+      title: '10. PAYOUT & FINISH',
+      char: 'naaji',
+      body: 'At Crawford Market, payout adds your remaining Rokda, held Maal value (times destination, heat, and contact bonuses), minus any ₹220 Fielding penalty, high-heat scrutiny, or Walk drag. Switching ride types on Leg 2 (no Walk) adds a variety bonus, and clean checkpoints earn extra rep. Ab chalo, shuru karo.'
+    }
   ];
 
   function renderTourModal() {
@@ -2365,6 +2432,9 @@
             <div style="flex:1;">
               <div class="display" style="font-size:0.95rem;margin-bottom:4px;">${st.title}</div>
               <p style="margin:0;font-size:0.86rem;font-weight:600;color:#2c221e;">${st.body}</p>
+              ${idx === 7 ? `<div class="panel panel-mustard" style="margin:8px 0 0;padding:8px 10px;font-size:0.78rem;font-weight:700;">
+                <strong>SAMPLE LEDGER MATH:</strong> 3 cutting teas × ₹20 (₹60) + ₹40 watchman + ₹40 Heat (2H) = ₹140. With Tight Ledger (+10%) → ₹154 → round to nearest ₹10 = <strong>₹150</strong>.
+              </div>` : ''}
             </div>
           </div>
           <div class="actions" style="justify-content:space-between;margin-top:14px;">
@@ -2398,8 +2468,8 @@
     if (!inS && !inA) return { cls: '', html: '' };
     const cls = (inS && inA) ? 'tut-sa' : (inS ? 'tut-s' : 'tut-a');
     const pills = [
-      inS ? '<span class="tut-pill tut-pill-s">S-TIER</span>' : '',
-      inA ? '<span class="tut-pill tut-pill-a">A-TIER</span>' : ''
+      inS ? '<span class="tut-pill tut-pill-s">BEST</span>' : '',
+      inA ? '<span class="tut-pill tut-pill-a">SOLID</span>' : ''
     ].join('');
     const why = inS ? whyS : whyA;
     return { cls, html: `<div class="tut-pill-row">${pills}</div><div class="tut-why">${why}</div>` };
@@ -2412,17 +2482,19 @@
     if (r.phase === 'clues') {
       prompt = 'All five slips are true, chhote. Start with the one that kills the most options, then mark ✓/✗. Jaldi nahi.';
     } else if (r.phase === 'maal') {
-      prompt = 'Pink ring is the S plan, green is the A plan. In the real dhanda nobody rings it for you, so ask why this maal fits.';
+      prompt = 'Pink ring marks the strongest haul, green marks a steady alternative. In the real dhanda nobody rings it for you, so ask why this maal fits.';
     } else if (r.phase === 'shaan') {
       prompt = 'Buy a Shaanpati only if you will use it. Saved rokda still counts at the end, samjha?';
     } else if (r.phase === 'leg1') {
       prompt = 'Choose the stop, then your aadmi, then the ride. Read the brief properly: in asli dhanda it comes only once.';
     } else if (r.phase === 'nakabandi') {
-      prompt = 'Don’t pick in a hurry. Check maal, place, ride and your contact details, ek ek karke.';
+      prompt = r.tawdeMode
+        ? 'Add the bills in the slip, tack on Garmi (₹20 per pip), apply +10% if Tight Ledger is active, then round to the nearest ₹10. Watch your Rokda too.'
+        : 'Don’t pick in a hurry. Check maal, place, ride and your contact details, ek ek karke.';
     } else if (r.phase === 'stopover') {
       prompt = 'Selling drops one heat and you keep the multiplier on the rest. But sold maal is gone, so your next story must change.';
     } else if (r.phase === 'leg2') {
-      prompt = 'Last leg, bhidu. Watch expiry, watch Paresh’s lane, he has switched now.';
+      prompt = 'Last leg, bhidu. Watch expiry, watch Cop patrols, he has switched now.';
     }
     if (!prompt) return '';
     if (r.coachNote) prompt += `<br>${esc(r.coachNote)}`;
@@ -2527,11 +2599,11 @@
     if (state.screen === 'game') {
       persistActiveRun();
       root.classList.add('has-dock');
-      return root.innerHTML = renderGame() + renderPaperModal() + renderBriefModal() + renderTourModal();
+      root.innerHTML = renderGame() + renderPaperModal() + renderBriefModal() + renderTourModal(); const ti = document.getElementById('tawdeQuoteInput'); if (ti) ti.focus(); return;
     }
     root.classList.remove('has-dock');
     if (state.screen === 'result') {
-      root.innerHTML = (state.mode === 'tutorial' ? '<div class="panel panel-mustard"><strong>NAAJI KAFTAAN:</strong> For S you need 97% of the best haul, the Bada Aadmi and a clean record. A needs 80% with nothing seized. B needs 65%.</div>' : '') + renderResult() + renderTourModal();
+      root.innerHTML = (state.mode === 'tutorial' ? '<div class="panel panel-mustard"><strong>NAAJI KAFTAAN:</strong> Your result stamp is revealed after each run—watch your payout, Heat, and clean checkpoints to push higher next time.</div>' : '') + renderResult() + renderTourModal();
       const cv = document.getElementById('shareReceiptCanvas');
       if (cv && state.run) drawShareReceiptCanvas(cv, state.activePuzzle || state.puzzle, state.run);
       return;
@@ -2631,10 +2703,14 @@
   }
 
   function renderTopNav(title) {
-    const keepBtn = (state.screen === 'game' && state.run && state.run.phase !== 'clues' && state.run.phase !== 'nakabandi')
+    const inNk = (state.screen === 'game' && state.run && state.run.phase === 'nakabandi');
+    const backBtn = inNk
+      ? `<button class="btn btn-sm" disabled title="Cannot leave during Nakabandi">← ADDA</button>`
+      : `<button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button>`;
+    const keepBtn = (state.screen === 'game' && state.run && state.run.phase !== 'clues' && !inNk)
       ? `<button class="btn btn-sm" onclick="window.TASKARI.openPaper()">📰 KEEP THE PAPER</button>`
       : '';
-    return `<div class="topbar"><button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button><div style="display:flex;align-items:center;gap:6px;">${keepBtn}<span class="badge badge-ink">${title}</span>${renderSfxBtn()}</div></div>`;
+    return `<div class="topbar">${backBtn}<div style="display:flex;align-items:center;gap:6px;">${keepBtn}<span class="badge badge-ink">${title}</span>${renderSfxBtn()}</div></div>`;
   }
 
   function playerFace(seed) {
@@ -2824,12 +2900,15 @@
       <div class="kt-verdict">
         <div class="row-between">
           <div class="display" style="font-size:0.86rem;">YOUR VERDICT (WORKING NOTES)</div>
-          <span class="badge badge-gold">CODE DRAFT: ${codeHint}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-gold">CODE DRAFT: ${codeHint}</span>
+            <button class="btn btn-sm" onclick="window.TASKARI.clearVerdict()">CLEAR</button>
+          </div>
         </div>
         <div class="mono" style="font-size:0.7rem;opacity:0.8;margin-top:2px;">No right/wrong check here—jot your deductions before packing.</div>
         <div class="kt-verdict-grid">
           <div class="kt-field">
-            <label>Paresh L1 Lane</label>
+            <label>Cop Patrols (Leg 1)</label>
             <select onchange="window.TASKARI.setVerdict('lane', this.value)">
               <option value="">—</option>
               <option value="road" ${v.lane==='road'?'selected':''}>Road (Kaala)</option>
@@ -2967,7 +3046,7 @@
       return `
         ${(() => {
           const bp = isTut ? getTutorialBlueprint(puz) : null;
-          const tb = isTut ? renderTutBadge(m.id, new Set(bp.sBag), new Set(bp.aBag), 'Fits S-haul', 'Fits A-haul') : { cls: '', html: '' };
+          const tb = isTut ? renderTutBadge(m.id, new Set(bp.sBag), new Set(bp.aBag), 'Top pick', 'Safe pick') : { cls: '', html: '' };
           return `<button class="tcard ${sel ? 'selected' : ''} ${tb.cls} ${disabled ? 'disabled' : ''}"
           onclick="window.TASKARI.toggleMaal('${m.id}')">
           ${isBanned ? '<span class="rec-tag" style="background:#c9332b;">NO STOCK</span>' : ''}
@@ -3004,7 +3083,7 @@
   function renderShaanPage() {
     const r = state.run;
     const isTut = state.mode === 'tutorial';
-    const shaanCards = SHAANPATI_POOL.slice(0, 4).map(s => {
+    const shaanCards = SHAANPATI_POOL.map(s => {
       const sel = r.shaanpati.includes(s.id);
       const canAfford = r.rokda >= s.cost;
       const rec = isTut && s.id === 'cooler';
@@ -3104,7 +3183,7 @@
     const [big, small] = STOP_CONTACTS[r.selectedDest];
     return `<div class="panel" id="contactPanel"><div class="section-title">WHO ARE YOU MEETING? (FINAL)</div><div class="card-grid">
       <button class="tcard" onclick="window.TASKARI.pickContact('bada')"><div class="tcard-title">BADA AADMI · ${big.name}</div><div class="tcard-meta">Pays 15% more. A time and a code word to carry.</div></button>
-      <button class="tcard" onclick="window.TASKARI.pickContact('chhota')"><div class="tcard-title">CHHOTA AADMI · ${small.name}</div><div class="tcard-meta">Normal rate. A name only. Cannot earn S.</div></button>
+      <button class="tcard" onclick="window.TASKARI.pickContact('chhota')"><div class="tcard-title">CHHOTA AADMI · ${small.name}</div><div class="tcard-meta">Normal rate. Just a name to remember.</div></button>
     </div></div>`;
   }
 
@@ -3113,8 +3192,8 @@
     if (!r || r.phase !== 'leg1') return '';
     if (r.briefOpen) {
       const c = contactFile(puz, r.selectedDest, r.contactPick);
-      const rule = c.flip ? 'first the word for today’s trouble, then the word for Paresh’s first-trip lane'
-        : 'first the word for Paresh’s first-trip lane, then the word for today’s trouble';
+      const rule = c.flip ? 'first the word for today’s trouble, then the word for where the cop patrols on the first trip'
+        : 'first the word for where the cop patrols on the first trip, then the word for today’s trouble';
       const table = `Lane: road = ${LANE_WORD.road}, rail/water = ${LANE_WORD.railwater}. Trouble: rain = CHHATRI, ferry strike = TAALA, hafta = CHAI, quiet day = CHUHA.`;
       return `<div style="position:fixed;inset:0;z-index:9000;background:rgba(26,20,18,.75);display:flex;align-items:center;justify-content:center;padding:16px;"><div class="panel panel-crimson" style="max-height:90vh;overflow:auto;margin:0;"><div class="section-title">YAAD RAKH · SHOWN ONLY ONCE</div>
         <p>Your man is <strong>${c.name}</strong>.${c.size === 'bada' ? ` Meet at <strong>${c.time}</strong>. Your code word: ${rule}.<br><small>${table}</small>` : ' Nothing else to remember.'}</p>
@@ -3194,9 +3273,6 @@
     const leg = r.leg, round = r.bluffRound;
     const destId = r.selectedDest || puz.hotDestId;
     const crowd = STOP_CONTACTS[destId] || STOP_CONTACTS.sassoon;
-    const otherCrowd = Object.entries(STOP_CONTACTS)
-      .filter(([k]) => k !== destId)
-      .flatMap(([, list]) => list);
     const seedKey = [puz.date, leg, round, destId, r.selectedTransport, r.soldInLeg1 ? 'sold' : 'held', ...r.bag].join('|');
     const rng = mulberry32(hashStr(seedKey));
     const shuffle = a => a.map(x => [rng(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
@@ -3243,21 +3319,125 @@
     return { key: `${leg}-${round}`, quote, options };
   }
 
+  function buildTawdeRiddle(puz, r) {
+    const rng = mulberry32(hashStr(puz.date + '|tawde|' + r.leg + '|' + r.heat));
+    const tpl = Math.floor(rng() * 4);
+    const heatAdd = Math.max(0, r.heat) * 20;
+    const haftaMult = (puz.twist && puz.twist.id === 'hafta') ? 1.10 : 1.0;
+    const twistNote = haftaMult > 1 ? ' Add 10% for today’s Tight Ledger hafta.' : '';
+    const heatNote = heatAdd > 0 ? ` Plus ₹${heatAdd} for the Garmi on your bag.` : '';
+    let base = 0, text = '';
+
+    if (tpl === 0) {
+      // Cutting & Chawl Ledger
+      const cups = [3, 4, 5][Math.floor(rng() * 3)];
+      const cupPrice = [15, 20, 25][Math.floor(rng() * 3)];
+      const chawl = [40, 50, 60][Math.floor(rng() * 3)];
+      base = cups * cupPrice + chawl;
+      text = `“Chawl tea tab is ${cups} cutting rounds at ₹${cupPrice}, plus ₹${chawl} for the evening watchman.${heatNote}${twistNote} Round to the nearest ₹10 and slide it over.”`;
+    } else if (tpl === 1) {
+      // Jetty & Hammal Dues
+      const crates = [2, 3][Math.floor(rng() * 2)];
+      const hammal = [30, 35, 40][Math.floor(rng() * 3)];
+      const stamp = [20, 30, 40][Math.floor(rng() * 3)];
+      base = crates * hammal + stamp;
+      text = `“${crates} hammals moved crates at ₹${hammal} each, and the jetty clerk took a ₹${stamp} stamp.${heatNote}${twistNote} Round to the nearest ₹10 and clear the ledger.”`;
+    } else if (tpl === 2) {
+      // Meter & Workshop Bill
+      const fix = [60, 80, 90][Math.floor(rng() * 3)];
+      const permit = [30, 40, 50][Math.floor(rng() * 3)];
+      base = fix + permit;
+      text = `“Scooter brake repair cost ₹${fix}, and the night-duty permit is ₹${permit}.${heatNote}${twistNote} Round to the nearest ₹10 and we’re even.”`;
+    } else {
+      // Split-Shift Cut (fees + fraction)
+      const fees = [40, 50, 60][Math.floor(rng() * 3)];
+      const feeCount = 2;
+      const pct = rng() < 0.5 ? 0.5 : 0.25;
+      const sub = fees * feeCount;
+      base = sub + Math.round(sub * pct);
+      text = `“Two fixed shift cuts at ₹${fees} each, plus ${pct === 0.5 ? 'half' : 'a quarter'} of that for the saheb.${heatNote}${twistNote} Round to the nearest ₹10.”`;
+    }
+
+    const raw = (base + heatAdd) * haftaMult;
+    const target = Math.max(60, Math.round(raw / 10) * 10);
+    return { target, text, base, heatAdd, haftaMult, tpl };
+  }
+
   function renderNakabandi() {
     const r = state.run;
     const isParesh = r.copMeeting === 'paresh';
     const copName = isParesh ? 'PARESH PANDU' : 'THULLA TAWDE';
     const transName = (TRANSPORTS.find(t => t.id === r.selectedTransport) || {}).name || 'foot';
     const destName = (DESTINATIONS.find(d => d.id === r.selectedDest) || {}).name || 'Crawford Market';
-    const crackHit = r.bag.some(id => state.activePuzzle.crackdown.includes(id));
-
-    if (!r.nk || r.nk.key !== `${r.leg}-${r.bluffRound}`) r.nk = buildQuestion(state.activePuzzle, r);
-    const quote = `${r.nk.quote}<br><small>GARMI ${r.heat}/5 · ${heatBand(r.heat).name}: ${heatBand(r.heat).note}</small>`;
-
-    const hasBluffShaan = r.shaanpati.some(id => id === 'manifest' || id === 'tipoff');
+    const hasBluffShaan = r.shaanpati.includes('tipoff');
     const pct = Math.max(0, (state.nkTimeLeft / state.nkTimeMax) * 100);
     const barColor = state.nkTimeLeft <= 10 ? '#c9332b' : (state.nkTimeLeft <= 20 ? '#e6a817' : '#1f8a4c');
 
+    if (!r.tawdeRiddle || r.tawdeRiddle.leg !== r.leg) {
+      r.tawdeRiddle = { ...buildTawdeRiddle(state.activePuzzle, r), leg: r.leg };
+    }
+    if (!isParesh && r.tawdeMode) {
+      const tr = r.tawdeRiddle;
+      const inBarter = !!r.tawdeBarter;
+      const barterCards = r.shaanpati.filter(id => ['kurta', 'dockpass', 'manifest'].includes(id));
+      const anyBarterCard = barterCards.length > 0;
+      const hasMasala = r.bag.includes('masala');
+      const escalated = !!r.heatOverflowed;
+      const extraFee = (r.bribeQuote || tr.target) + (escalated ? 100 : 50);
+      const bodyHtml = inBarter
+        ? `
+          <div class="tawde-riddle">
+            ${escalated
+              ? `“Garmi sir pe chadh gayi hai! Cheap talks closed. Pay ₹${extraFee} or lose the bag.”`
+              : `“Kam diya, pantar! My mood is off now (Heat +1). Pay ₹${extraFee}, hand over a Kurta / Port Pass / Manifest, or give me that Masala Dabba to walk.”`}
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" ${r.rokda < extraFee ? 'disabled' : ''} onclick="window.TASKARI.tawdeBarter('pay')">PAY ₹${extraFee}</button>
+            ${!escalated ? `<button class="btn btn-teal" ${!anyBarterCard ? 'disabled' : ''} onclick="window.TASKARI.tawdeBarter('card')">TRADE CARD (${barterCards.length})</button>` : ''}
+            ${!escalated ? `<button class="btn" ${!hasMasala ? 'disabled' : ''} onclick="window.TASKARI.tawdeBarter('masala')">TRADE MASALA DABBA</button>` : ''}
+            <button class="btn btn-danger" onclick="window.TASKARI.tawdeBarter('refuse')">REFUSE (RISK SEIZURE)</button>
+          </div>
+        `
+        : `
+          <div class="tawde-riddle">${tr.text}</div>
+          <div class="mono" style="font-size:0.72rem;font-weight:700;margin-top:8px;">TYPE YOUR FIGURE (ROUNDED TO NEAREST ₹10 · WITHIN ±₹10 COUNTS EXACT):</div>
+          <div class="tawde-quote-row">
+            <input id="tawdeQuoteInput" class="tawde-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="₹ e.g. ${tr.target}" />
+            <button class="btn btn-primary" onclick="window.TASKARI.submitTawdeQuote()">PUT IT IN HIS POCKET →</button>
+          </div>
+
+        `;
+      return `
+        <div class="panel panel-crimson nakabandi-live ${state.shakeNow ? 'shake' : ''}">
+          <div class="char-strip">
+            <div class="char-avatar cop-corrupt">${SVG_CHARS.tawde}</div>
+            <div style="flex:1;">
+              <div class="row-between">
+                <div class="display" style="font-size:1rem;">NAKABANDI PUCHHTAACH</div>
+                <span class="stamp">${copName}</span>
+              </div>
+              <div class="speech-bubble">GARMI ${r.heat}/5 · ${heatBand(r.heat).name}: ${heatBand(r.heat).note}</div>
+            </div>
+          </div>
+          <div class="timer-wrap">
+            <div id="nkTimerBar" class="timer-bar" style="width:${pct}%;background-color:${barColor};"></div>
+            <div id="nkTimerLabel" class="timer-label">TIME LEFT: ${state.nkTimeLeft}s</div>
+          </div>
+          <div class="anchor-recap">
+            <span>STOP: ${esc(destName)}</span>
+            <span>SAWARI: ${esc(transName)}</span>
+            <span>ROKDA: ₹${r.rokda}</span>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    if (!r.nk || r.nk.key !== `${r.leg}-${r.bluffRound}`) r.nk = buildQuestion(state.activePuzzle, r);
+    const subtleTawdeLine = (!isParesh && r.bluffRound === 1)
+      ? `<br><span style="opacity:0.85;font-size:0.78rem;">“Long shift, scooter’s running dry, and saheb’s in a foul mood… anyway, tell me straight.”</span>`
+      : '';
+    const quote = `${r.nk.quote}${subtleTawdeLine}<br><small>GARMI ${r.heat}/5 · ${heatBand(r.heat).name}: ${heatBand(r.heat).note}</small>`;
     const storyBtns = r.nk.options.map((c, idx) => `
         <button class="tcard" style="width:100%;" onclick="window.TASKARI.pickCoverStory(${idx})">
           <div class="tcard-meta" style="font-size:0.84rem;color:#1a1412;"><strong>${'ABCD'[idx]}.</strong> ${c.text}</div>
@@ -3286,18 +3466,15 @@
           <div class="anchor-recap">
             <span>STOP: ${esc(destName)}</span>
             <span>SAWARI: ${esc(transName)}</span>
-
             <span>OFFLOAD: ${r.soldInLeg1 ? 'Sold 1 at stop' : 'Sealed'}</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">${storyBtns}</div>
         </div>
         <div class="actions">
           <button class="btn btn-teal" ${!hasBluffShaan ? 'disabled' : ''} onclick="window.TASKARI.nakabandiAction('shaan')">
-            ${!hasBluffShaan ? 'USE SHAANPATI CARD (NONE LEFT)' : 'USE SHAANPATI CARD'}
+            ${!hasBluffShaan ? 'USE DECOY TIP-OFF (NONE)' : 'USE DECOY TIP-OFF'}
           </button>
-          ${!isParesh
-            ? `<button class="btn btn-danger" ${r.rokda < r.bribeQuote ? 'disabled' : ''} onclick="window.TASKARI.nakabandiAction('bribe')">KHARCHA-PAANI (₹${r.bribeQuote})</button>`
-            : `<button class="btn btn-danger" onclick="window.TASKARI.nakabandiAction('bribe')">TRY BRIBE (RISKY)</button>`}
+          <button class="btn btn-danger" onclick="window.TASKARI.nakabandiAction('bribe')">KHARCHA-PAANI</button>
         </div>
       </div>
     `;
@@ -3615,11 +3792,11 @@
         </div>
         ${r.postMortem ? `<div class="panel" style="margin-top:10px;text-align:left;font-size:0.84rem;font-weight:600;">${r.postMortem}</div>` : ''}
         ${isTut ? `<div class="panel panel-teal" style="margin-top:10px;text-align:left;font-size:0.8rem;font-weight:700;">
-          TRAINING DEBRIEF · Clean rounds: ${(r.nkResults||[]).filter(x=>x==='pass').length}/${(r.nkResults||[]).length || 2} · ${r.dirty || r.usedBribe ? 'Tip: skip bribes & R1 bluff cards for S-Tier.' : 'S-Tier discipline locked!'}
+          TRAINING DEBRIEF · Clean rounds: ${(r.nkResults||[]).filter(x=>x==='pass').length}/${(r.nkResults||[]).length || 2} · ${r.dirty || r.usedBribe ? 'Tip: clean checkpoints without bribes or R1 bluff cards pay better.' : 'Clean run discipline!'}
         </div>` : ''}
         <div class="panel" style="margin-top:10px;text-align:left;font-size:0.8rem;font-weight:600;">
           <div class="display" style="font-size:0.82rem;margin-bottom:4px;">CASE FILE · AAJ KA SACH</div>
-          <div>Paresh L1 Lane: <strong>${puz.pareshLaneLeg1 === 'road' ? 'Road' : 'Rail / Water'}</strong> · Twist: <strong>${puz.twist.name}</strong></div>
+          <div>Cop Patrols (Leg 1): <strong>${puz.pareshLaneLeg1 === 'road' ? 'Road' : 'Rail / Water'}</strong> · Twist: <strong>${puz.twist.name}</strong></div>
           <div>Hot Seth: <strong>${(DESTINATIONS.find(d=>d.id===puz.hotDestId)||{}).name}</strong> · Cold Stop: <strong>${(DESTINATIONS.find(d=>d.id===puz.coldDestId)||{}).name}</strong></div>
           <div>Fielding Pair: <strong>${puz.crackdown.map(id=>(MAAL_LIST.find(m=>m.id===id)||{}).name).join(' + ')}</strong></div>
           <div>Contact: <strong>${esc(r.contact || 'None')}</strong></div>
@@ -3735,11 +3912,11 @@
       state.screen = 'hub';
       render();
     },
-    openScreen(scr) { state.screen = scr; render(); },
+    openScreen(scr) { if (state.screen === 'game' && state.run && state.run.phase === 'nakabandi') return showToast('Finish the Nakabandi first!'); state.screen = scr; render(); },
     async openKhata() { state.screen = 'khata'; state.khataLoading = true; render(); state.khataData = await fetchKhata(); state.khataLoading = false; render(); },
     setKhataTab(tab) { state.khataTab = tab; render(); },
     toggleClue(idx) { state.checkedClues[idx] = !state.checkedClues[idx]; render(); },
-    setPhase(p) { SFX.page(); state.run.coachNote = ''; state.run.phase = p; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); },
+    setPhase(p) { if (state.run && state.run.phase === 'nakabandi') return showToast('Finish the Nakabandi first!'); SFX.page(); state.run.coachNote = ''; state.run.phase = p; window.scrollTo({ top: 0, behavior: 'smooth' }); render(); },
     setMurdleTab(t) { state.murdleTab = t; render(); },
     cycleMurdle(key) { SFX.punch(); state.murdle[key] = ((state.murdle[key] || 0) + 1) % 3; render(); },
     clearMurdleTab() {
@@ -3750,6 +3927,7 @@
     openDock(tab) { SFX.page(); state.dockOpen = true; state.dockTab = tab; render(); },
     setPeekSlip(idx) { SFX.punch(); state.peekSlip = idx; render(); },
     setVerdict(k, val) { SFX.punch(); state.verdict = { ...(state.verdict || {}), [k]: val }; persistActiveRun(); render(); },
+    clearVerdict() { SFX.punch(); state.verdict = { lane: '', hot: '', cold: '', pair: '', twist: '' }; persistActiveRun(); render(); },
     openPaper() { SFX.page(); state.paperOpen = true; render(); },
     closePaper() { SFX.page(); state.paperOpen = false; render(); },
     closeDock() { SFX.page(); state.dockOpen = false; render(); },
@@ -3821,6 +3999,10 @@
         r.copMeeting = cop;
         r.leg = legNum;
         r.nk = null;
+        r.tawdeRiddle = null;
+        r.tawdeBarter = false;
+        r.tawdeMode = false;
+        r.heatOverflowed = false;
         const haftaMult = (state.activePuzzle.twist && state.activePuzzle.twist.id === 'hafta') ? 1.10 : 1.0;
         r.bribeQuote = Math.max(150, Math.round(((bagVal * 0.22 + r.heat*70) * haftaMult)/10)*10);
         r.bluffRound = 1;
@@ -3858,8 +4040,16 @@
       } else {
         r.dirty = true;
         const heatHit = (r.bluffRound === 2 && r.usedShaanR1) ? 2 : 1;
+        const willOverflow = (r.heat + heatHit) > 5;
         r.heat = Math.min(5, r.heat + heatHit);
         SFX.bad(); triggerShake();
+        if (willOverflow && isParesh) {
+          r.heatOverflowed = true;
+          r.nkResults = r.nkResults || []; r.nkResults.push('fail');
+          showToast('HEAT OVERFLOW! Paresh ordered an immediate seizure!');
+          confiscateCrackdown();
+          return advanceAfterNakabandi();
+        }
         showToast(changedName
           ? `Caught changing your story! Heat +${heatHit}.`
           : `Cop spotted the flaw! Heat +${heatHit}.`);
@@ -3877,6 +4067,74 @@
         advanceAfterNakabandi();
       }
     },
+    cancelTawdeOffer() {
+      if (state.run && state.run.phase === 'nakabandi') return showToast('Nakabandi mein peeche jaana mana hai!');
+    },
+    submitTawdeQuote() {
+      const el = document.getElementById('tawdeQuoteInput');
+      const raw = (el ? el.value : '').replace(/[^0-9]/g, '');
+      const amt = parseInt(raw, 10);
+      if (!Number.isFinite(amt) || amt <= 0) return showToast('Number daal chhote!');
+      const r = state.run;
+      if (amt > r.rokda) return showToast('Itna Rokda haath mein nahi hai!');
+      stopNakabandiTimer();
+      const target = (r.tawdeRiddle && r.tawdeRiddle.target) || r.bribeQuote || 150;
+      const diff = amt - target;
+      if (Math.abs(diff) <= 10) {
+        r.rokda = Math.max(0, r.rokda - amt);
+        r.nkResults = r.nkResults || []; r.nkResults.push('pass');
+        SFX.coin(); showToast(`Exact hisaab (₹${amt})! Tawde smiled and waved you through.`);
+        return advanceAfterNakabandi();
+      }
+      if (diff > 10) {
+        r.rokda = Math.max(0, r.rokda - amt);
+        r.nkResults = r.nkResults || []; r.nkResults.push('pass');
+        SFX.coin(); showToast(`Overpaid by ₹${diff} (₹${amt} vs ₹${target}) — cash tax paid, clean record kept.`);
+        return advanceAfterNakabandi();
+      }
+      // Underpaid: insults Tawde -> +1 Heat and barter/leverage fallback (or overflow escalation)
+      if (r.heat + 1 > 5) r.heatOverflowed = true;
+      r.heat = Math.min(5, r.heat + 1);
+      r.dirty = true;
+      r.tawdeBarter = true;
+      SFX.bad(); triggerShake();
+      showToast(r.heatOverflowed ? 'HEAT OVERFLOW! Tawde locked cheap deals and raised the price.' : 'Underpaid! Tawde got angry — Heat +1.');
+      startNakabandiTimer(30);
+      render();
+    },
+    tawdeBarter(choice) {
+      stopNakabandiTimer();
+      const r = state.run;
+      r.tawdeBarter = false;
+      if (choice === 'pay') {
+        const fee = r.bribeQuote + (r.heatOverflowed ? 100 : 50);
+        if (r.rokda < fee) { startNakabandiTimer(25); return showToast('Rokda kam hai!'); }
+        r.rokda = Math.max(0, r.rokda - fee);
+        r.usedBribe = true; r.nkResults = r.nkResults || []; r.nkResults.push('bribe');
+        SFX.coin(); showToast(`Paid extra (₹${fee}). Tawde let you pass.`);
+        return advanceAfterNakabandi();
+      }
+      if (choice === 'card') {
+        const idx = r.shaanpati.findIndex(id => ['kurta', 'dockpass', 'manifest'].includes(id));
+        if (idx >= 0) {
+        const cardId = r.shaanpati.splice(idx, 1)[0];
+        const card = SHAANPATI_POOL.find(c => c.id === cardId);
+        r.nkResults = r.nkResults || []; r.nkResults.push('bribe');
+        SFX.punch(); showToast(`Traded ${card ? card.name : 'card'} to walk.`);
+        return advanceAfterNakabandi();
+        }
+      }
+      if (choice === 'masala' && r.bag.includes('masala')) {
+        r.bag = r.bag.filter(id => id !== 'masala');
+        r.sacrificed = true;
+        r.nkResults = r.nkResults || []; r.nkResults.push('bribe');
+        SFX.punch(); showToast('Handed over Masala Dabba. Tawde let you pass.');
+        return advanceAfterNakabandi();
+      }
+      r.nkResults = r.nkResults || []; r.nkResults.push('fail');
+      SFX.bad(); confiscateCrackdown();
+      advanceAfterNakabandi();
+    },
     nakabandiAction(act) {
       stopNakabandiTimer();
       const r = state.run;
@@ -3890,14 +4148,16 @@
           confiscateCrackdown();
           return advanceAfterNakabandi();
         }
-        r.rokda = Math.max(0, r.rokda - r.bribeQuote);
-        r.usedBribe = true; r.nkResults = r.nkResults || []; r.nkResults.push('bribe');
-        SFX.coin(); showToast(`Kharcha-paani diya (₹${r.bribeQuote}). Tawde ne aankh band kar li.`);
-        return advanceAfterNakabandi();
+        r.tawdeMode = true;
+        r.tawdeBarter = false;
+        r.bribeQuote = (r.tawdeRiddle && r.tawdeRiddle.target) || r.bribeQuote || 150;
+        startNakabandiTimer(Math.max(25, state.nkTimeLeft));
+        render();
+        return;
       }
 
       if (act === 'shaan') {
-        const used = consumeShaan('manifest', 'Fake Manifest used — discarded!') || consumeShaan('tipoff', 'Decoy Tip-Off used — discarded!');
+        const used = consumeShaan('tipoff', 'Decoy Tip-Off used — discarded!');
         if (!used) {
           startNakabandiTimer(Math.max(10, state.nkTimeLeft));
           return showToast('No bluff Shaanpati left!');
@@ -4000,7 +4260,7 @@
       r.heat = Math.min(5, r.heat + 1);
       r.dirty = true;
       r.nakabandiPenalty = (r.nakabandiPenalty || 0) + 220;
-      showToast(`Nakabandi mein phasa! ₹${fine} fine, Heat +1 & S-tier slip.`);
+      showToast(`Nakabandi mein phasa! ₹${fine} fine, Heat +1 & clean-record slip.`);
     }
   }
 
