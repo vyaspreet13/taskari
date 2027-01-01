@@ -1235,6 +1235,8 @@
     line-height: 1.25;
   }
   .toast { top: calc(12px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; }
+  .char-icon-row { display: flex !important; flex-wrap: wrap; justify-content: center; }
+  .char-icon-row .char-icon-btn { flex: 1 1 100px; max-width: 220px; }
 </style>
 </head>
 <body>
@@ -2420,6 +2422,13 @@
         <div class="display" style="font-size:1.5rem;">THE ADDA</div>
         <div class="mono" style="font-size:0.78rem;font-weight:700;">Solve the morning slips. Hit Crawford Market before the heat catches up.</div>
       </div>
+      <div style="margin-bottom:12px;display:flex;flex-direction:column;gap:12px;">
+        <button class="hub-card" style="width:100%;" aria-expanded="${!!state.pantarsOpen}" onclick="window.TASKARI.togglePantars()">
+          <div class="row-between"><h3>MEET THE PANTARS</h3><span aria-hidden="true">${state.pantarsOpen ? '▲' : '▼'}</span></div>
+          <p>Who’s who on these streets.</p>
+        </button>
+        ${state.pantarsOpen ? renderCharacterRoster() : ''}
+      </div>
       ${(() => {
         const isNewPlayer = !isTutorialDone();
         const trainCard = `<button class="hub-card ${isNewPlayer ? 'training-pop' : ''}" onclick="window.TASKARI.start('tutorial')">
@@ -2437,7 +2446,6 @@
           <button class="hub-card" onclick="window.TASKARI.openScreen('boli')"><h3>BOLI</h3><p>Street talk.</p></button>
         </div>`;
       })()}
-      ${renderCharacterRoster()}
     `;
   }
 
@@ -2450,6 +2458,28 @@
     return `<div class="topbar"><button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button><div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-ink">${title}</span>${renderSfxBtn()}</div></div>`;
   }
 
+  function playerFace(seed) {
+    const h = hashStr('face' + seed);
+    const pick = (list, shift) => list[(h >>> shift) % list.length];
+    const bg = pick(['#d4e8e6', '#fbe192', '#f2cf9e', '#e8c7c4', '#c9ecd6'], 0);
+    const skin = pick(['#d99f77', '#c68a62', '#e3b089', '#a9714d'], 3);
+    const cloth = pick(['#1f6f6b', '#c23b32', '#e6a817', '#3d5a99'], 6);
+    const top = pick([
+      '<path d="M18 30c2-20 42-20 44 0-10-8-32-8-44 0z" fill="#1a1412"/>',
+      `<path d="M17 30c0-22 46-22 46 0z" fill="${cloth}" stroke="#1a1412" stroke-width="3"/>`,
+      '<path d="M16 34c-2-26 40-32 48-6-14 2-30-2-36-10-2 8-6 12-12 16z" fill="#1a1412"/>'
+    ], 9);
+    const eyes = pick([
+      '<circle cx="31" cy="39" r="3" fill="#1a1412"/><circle cx="49" cy="39" r="3" fill="#1a1412"/>',
+      '<path d="M23 35h15v8H25zM42 35h15l-2 8H42zM38 37h4" fill="#1a1412" stroke="#1a1412" stroke-width="2"/>'
+    ], 12);
+    const mouth = pick([
+      '<path d="M31 53q9 7 18 0" fill="none" stroke="#1a1412" stroke-width="3"/>',
+      '<path d="M28 52q6-7 12-1 6-6 12 1-6 3-12 0-6 3-12 0z" fill="#1a1412"/>'
+    ], 15);
+    return `<svg viewBox="0 0 80 80" width="58" height="58" role="img" aria-label="Your character"><rect width="80" height="80" fill="${bg}"/><path d="M14 80c2-22 50-22 52 0z" fill="${cloth}" stroke="#1a1412" stroke-width="3"/><circle cx="40" cy="40" r="23" fill="${skin}" stroke="#1a1412" stroke-width="4"/>${top}${eyes}${mouth}</svg>`;
+  }
+
   function renderCharacterRoster() {
     const activeId = state.selectedChar;
     const icons = CHARACTER_CARDS.map(c => `
@@ -2460,10 +2490,10 @@
     `).join('');
 
     const myName = localStorage.getItem('taskari_name_v1') || '';
-    const me = { id: 'you', name: 'TU', cls: '', badge: 'badge-red', role: 'THE CARRIER',
+    const me = { id: 'you', name: 'YOU', cls: '', badge: 'badge-red', role: 'THE CARRIER',
       desc: `${myName ? esc(myName) + ', known on the street as ' : 'Known on the street as '}<strong>${esc(getAlias())}</strong>. You read the khabri’s slips, pack the maal, pick the route and talk your way past the pandus.` };
-    const face = '<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="15" r="8" fill="currentColor"/><path d="M6 38c1-10 8-14 14-14s13 4 14 14z" fill="currentColor"/></svg>';
-    const myIcon = `<button class="char-icon-btn ${activeId === 'you' ? 'active' : ''}" onclick="window.TASKARI.selectChar('you')"><div class="char-avatar">${face}</div><div class="char-icon-name">TU</div></button>`;
+    const face = playerFace(getAlias());
+    const myIcon = `<button class="char-icon-btn ${activeId === 'you' ? 'active' : ''}" onclick="window.TASKARI.selectChar('you')"><div class="char-avatar">${face}</div><div class="char-icon-name">YOU</div></button>`;
     const sel = activeId === 'you' ? me : CHARACTER_CARDS.find(c => c.id === activeId);
     const expandHtml = sel
       ? `
@@ -2481,8 +2511,7 @@
       : `<div class="mono" style="font-size: 0.75rem;margin-top:8px;opacity:0.78;">Tap any icon to see who's who.</div>`;
 
     return `
-      <div class="panel panel-teal">
-        <div class="section-title">MEET THE PANTARS</div>
+      <div class="panel panel-teal" style="margin:0;">
         <div class="char-icon-row">${myIcon}${icons}</div>
         ${expandHtml}
       </div>
@@ -3422,6 +3451,7 @@
     },
     openDock(tab) { SFX.page(); state.dockOpen = true; state.dockTab = tab; render(); },
     closeDock() { SFX.page(); state.dockOpen = false; render(); },
+    togglePantars() { state.pantarsOpen = !state.pantarsOpen; state.selectedChar = null; render(); },
     selectChar(id) { state.selectedChar = (state.selectedChar === id) ? null : id; render(); },
     start(mode) { startNewRun(mode); },
     toggleMaal(id) {
