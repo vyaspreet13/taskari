@@ -1697,6 +1697,7 @@
         if ((puz.twist.id === 'strike' && t1.id === 'ferry') || (t1.waterOnly && !d.water) || t1.cost > cash) continue;
         for (const hand of [[], [luckyCard(puz)]]) {
         const cardCost = hand.length ? SHAANPATI_POOL.find(c => c.id === hand[0]).cost : 0;
+        if (t1.cost + cardCost > cash) continue; // cards are paid for before leaving
         const a = legRules(puz, 1, bag, d.id, t1, hand);
         if (a.ghodaTrigger) continue;
         for (let mask = 0; mask < (1 << bag.length); mask++) { // every stopover sale choice
@@ -1711,6 +1712,7 @@
             if (hand.length && !lucky) continue;
             if (b.ghodaTrigger) continue;
             for (const cooler of [false, true]) {
+              if (cooler && t1.cost + cardCost + coolerCost > cash) continue;
               const left = afterSale - t2.cost - (cooler ? coolerCost : 0) - cardCost;
               if (left < 0) continue;
               const p = holdPayout(puz, kept, d.id, a.chaal + b.chaal, b.heatAfter(h1), cooler, [t1.id, t2.id], bonus * (lucky ? LUCKY_BONUS : 1));
