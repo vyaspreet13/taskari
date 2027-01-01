@@ -1237,6 +1237,177 @@
   .toast { top: calc(12px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; }
   .char-icon-row { display: flex !important; flex-wrap: wrap; justify-content: center; }
   .char-icon-row .char-icon-btn { flex: 1 1 100px; max-width: 220px; }
+
+  /* === KHABRI TIMES BROADSHEET (V49) === */
+  .kt-sheet {
+    background: #f5ecd3;
+    border: 3.5px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 14px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .kt-masthead {
+    border-top: 4px solid var(--ink);
+    border-bottom: 4px solid var(--ink);
+    padding: 8px 6px 6px;
+    text-align: center;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .kt-kicker-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .kt-title {
+    font-family: 'Shrikhand', 'Bungee', serif;
+    font-size: clamp(1.85rem, 6.5vw, 2.75rem);
+    line-height: 1.02;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+    margin: 0;
+  }
+  .kt-stamp {
+    display: inline-block;
+    margin-top: 4px;
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border: 2px dashed var(--crimson);
+    color: var(--crimson);
+    border-radius: 4px;
+    transform: rotate(-1.5deg);
+    background: rgba(255,248,231,0.85);
+  }
+  .kt-headline {
+    font-family: 'Rozha One', 'Space Grotesk', serif;
+    font-size: 1.05rem;
+    text-align: center;
+    border-bottom: 2px solid var(--ink);
+    padding: 6px 8px 8px;
+    margin-bottom: 10px;
+    color: #241b17;
+  }
+  .kt-classifieds-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .kt-ads-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 720px) {
+    .kt-ads-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kt-ad {
+    background: #fffaf0;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 8px 10px;
+    box-shadow: 2px 2px 0px var(--ink);
+  }
+  .kt-ad-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .kt-ad-num {
+    background: var(--ink);
+    color: var(--mustard);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .kt-paheli-box {
+    background: #fffdf5;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .kt-peek-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 6px 0 8px;
+  }
+  .kt-peek-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .kt-peek-btn.active { background: var(--mustard); }
+  .kt-peek-note {
+    background: #fbe192;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .kt-verdict {
+    background: #fff8e7;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .kt-verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .kt-field label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .kt-field select, .kt-field input {
+    width: 100%;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 6px 8px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+  }
+
 </style>
 </head>
 <body>
@@ -1997,7 +2168,10 @@
     selectedChar: null,
     shakeNow: false,
     tourOpen: false,
-    tourStep: 0
+    tourStep: 0,
+    peekSlip: null,
+    paperOpen: false,
+    verdict: { lane: '', hot: '', cold: '', pair: '', twist: '' }
   };
 
   function stopNakabandiTimer() {
@@ -2072,7 +2246,8 @@
       run: JSON.parse(JSON.stringify(state.run)),
       nkTimeLeft: state.nkTimeLeft,
       nkDeadline: state.nkDeadline,
-      murdle: { ...state.murdle }
+      murdle: { ...state.murdle },
+      verdict: { ...state.verdict }
     };
     saveDailyState(state.activePuzzle.date, daily);
   }
@@ -2111,6 +2286,7 @@
         state.activePuzzle = puz;
         state.run = daily.activeRun.run;
         state.murdle = daily.activeRun.murdle || {};
+        state.verdict = daily.activeRun.verdict || { lane: '', hot: '', cold: '', pair: '', twist: '' };
         state.screen = 'game';
         if (state.run.phase === 'nakabandi') startNakabandiTimer(Math.max(1, Math.ceil(((daily.activeRun.nkDeadline || 0) - Date.now()) / 1000)));
         showToast('Purana daav wapas chalu!');
@@ -2351,7 +2527,7 @@
     if (state.screen === 'game') {
       persistActiveRun();
       root.classList.add('has-dock');
-      return root.innerHTML = renderGame() + renderBriefModal() + renderTourModal();
+      return root.innerHTML = renderGame() + renderPaperModal() + renderBriefModal() + renderTourModal();
     }
     root.classList.remove('has-dock');
     if (state.screen === 'result') {
@@ -2455,7 +2631,10 @@
   }
 
   function renderTopNav(title) {
-    return `<div class="topbar"><button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button><div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-ink">${title}</span>${renderSfxBtn()}</div></div>`;
+    const keepBtn = (state.screen === 'game' && state.run && state.run.phase !== 'clues' && state.run.phase !== 'nakabandi')
+      ? `<button class="btn btn-sm" onclick="window.TASKARI.openPaper()">📰 KEEP THE PAPER</button>`
+      : '';
+    return `<div class="topbar"><button class="btn btn-sm" onclick="window.TASKARI.openScreen('hub')">← ADDA</button><div style="display:flex;align-items:center;gap:6px;">${keepBtn}<span class="badge badge-ink">${title}</span>${renderSfxBtn()}</div></div>`;
   }
 
   function playerFace(seed) {
@@ -2613,15 +2792,124 @@
     `;
   }
 
+  function renderPeekStrip(puz) {
+    const active = state.peekSlip;
+    const btns = puz.tips.map((_, i) => `
+      <button class="kt-peek-btn ${active === i ? 'active' : ''}" onclick="window.TASKARI.setPeekSlip(${i})">AD ${i + 1}</button>
+    `).join('');
+    const note = (active !== null && puz.tips[active] !== undefined)
+      ? `<div class="kt-peek-note">CLASSIFIED #${active + 1}: ${esc(puz.tips[active])}</div>`
+      : '';
+    return `
+      <div class="kt-peek-strip">
+        <span class="mono" style="font-size:0.7rem;font-weight:700;">PEEK:</span>
+        ${btns}
+        ${active !== null ? `<button class="kt-peek-btn" onclick="window.TASKARI.setPeekSlip(null)">✕</button>` : ''}
+      </div>
+      ${note}
+    `;
+  }
+
+  function renderVerdictBox(puz) {
+    const v = state.verdict || { lane: '', hot: '', cold: '', pair: '', twist: '' };
+    const destOpts = DESTINATIONS.map(d => `<option value="${d.id}" ${v.hot === d.id ? 'selected' : ''}>${d.name}</option>`).join('');
+    const coldOpts = DESTINATIONS.map(d => `<option value="${d.id}" ${v.cold === d.id ? 'selected' : ''}>${d.name}</option>`).join('');
+    const activeSet = new Set(puz.activeMaalIds || MAAL_LIST.map(m => m.id));
+    const maalOpts = MAAL_LIST.filter(m => activeSet.has(m.id) && m.id !== 'masala')
+      .map(m => `<option value="${m.id}" ${v.pair === m.id ? 'selected' : ''}>${m.name}</option>`).join('');
+    const codeHint = (v.lane && v.twist)
+      ? `${LANE_WORD[v.lane] || '?'} ${TWIST_WORD[v.twist] || '?'}`
+      : 'Pick lane &amp; trouble below';
+    return `
+      <div class="kt-verdict">
+        <div class="row-between">
+          <div class="display" style="font-size:0.86rem;">YOUR VERDICT (WORKING NOTES)</div>
+          <span class="badge badge-gold">CODE DRAFT: ${codeHint}</span>
+        </div>
+        <div class="mono" style="font-size:0.7rem;opacity:0.8;margin-top:2px;">No right/wrong check here—jot your deductions before packing.</div>
+        <div class="kt-verdict-grid">
+          <div class="kt-field">
+            <label>Paresh L1 Lane</label>
+            <select onchange="window.TASKARI.setVerdict('lane', this.value)">
+              <option value="">—</option>
+              <option value="road" ${v.lane==='road'?'selected':''}>Road (Kaala)</option>
+              <option value="railwater" ${v.lane==='railwater'?'selected':''}>Rail / Water (Neela)</option>
+            </select>
+          </div>
+          <div class="kt-field">
+            <label>Rich Seth (Hot Stop)</label>
+            <select onchange="window.TASKARI.setVerdict('hot', this.value)">
+              <option value="">—</option>
+              ${destOpts}
+            </select>
+          </div>
+          <div class="kt-field">
+            <label>Miser (Cold Stop)</label>
+            <select onchange="window.TASKARI.setVerdict('cold', this.value)">
+              <option value="">—</option>
+              ${coldOpts}
+            </select>
+          </div>
+          <div class="kt-field">
+            <label>Flagged Maal</label>
+            <select onchange="window.TASKARI.setVerdict('pair', this.value)">
+              <option value="">—</option>
+              ${maalOpts}
+            </select>
+          </div>
+          <div class="kt-field">
+            <label>Day’s Trouble</label>
+            <select onchange="window.TASKARI.setVerdict('twist', this.value)">
+              <option value="">—</option>
+              <option value="monsoon" ${v.twist==='monsoon'?'selected':''}>Rain (Chhatri)</option>
+              <option value="strike" ${v.twist==='strike'?'selected':''}>Strike (Taala)</option>
+              <option value="hafta" ${v.twist==='hafta'?'selected':''}>Hafta (Chai)</option>
+              <option value="quiet" ${v.twist==='quiet'?'selected':''}>Quiet (Chuha)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPaperModal() {
+    if (!state.paperOpen || !state.activePuzzle) return '';
+    const puz = state.activePuzzle;
+    const ads = puz.tips.map((t, i) => `
+      <div class="kt-ad">
+        <div class="kt-ad-head"><span class="kt-ad-num">NO. ${i + 1}</span><span>${esc((puz.tipTags && puz.tipTags[i] && puz.tipTags[i][0]) || 'CLASSIFIED')}</span></div>
+        <div style="font-size:0.8rem;font-weight:600;">${esc(t)}</div>
+      </div>
+    `).join('');
+    return `
+      <div style="position:fixed;inset:0;z-index:8500;background:rgba(26,20,18,.78);display:flex;align-items:center;justify-content:center;padding:14px;">
+        <div class="kt-sheet" style="max-width:760px;width:100%;max-height:88vh;overflow:auto;margin:0;">
+          <div class="kt-masthead">
+            <div class="kt-kicker-row"><span>${esc(puz.date)}</span><span>PRICE: 10 PAISE</span></div>
+            <h2 class="kt-title">KHABRI TIMES</h2>
+            <div class="kt-stamp">KEPT EDITION · MARKS INTACT</div>
+          </div>
+          <div class="kt-ads-grid">${ads}</div>
+          ${renderVerdictBox(puz)}
+          <div class="actions" style="justify-content:flex-end;">
+            <button class="btn btn-sm btn-primary" onclick="window.TASKARI.closePaper()">FOLD PAPER ✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderCluesPage() {
     const r = state.run;
     const puz = state.activePuzzle;
-    const isTut = state.mode === 'tutorial';
-    const tags = puz.tipTags || [['👮 Cops'], ['📍 Stop'], ['📦 Maal'], ['⚡ Twist']];
-    const tipsHtml = puz.tips.map((t, i) => `
-      <div class="clue-slip">
-        <div class="clue-tags">${(tags[i] || []).map(tag => `<span class="clue-tag">${tag}</span>`).join('')}</div>
-        <div style="font-size:0.84rem;font-weight:600;line-height:1.38;">${t}</div>
+    const tags = puz.tipTags || [['👮 Beat'], ['📍 Stop'], ['📦 Maal'], ['⚡ Twist']];
+    const adsHtml = puz.tips.map((t, i) => `
+      <div class="kt-ad">
+        <div class="kt-ad-head">
+          <span class="kt-ad-num">NO. ${i + 1}</span>
+          <span>${(tags[i] || []).map(tag => `<span class="clue-tag">${tag}</span>`).join(' ')}</span>
+        </div>
+        <div style="font-size:0.83rem;font-weight:600;line-height:1.38;">${t}</div>
       </div>
     `).join('');
     const intelHtml = r.intel.length
@@ -2629,19 +2917,29 @@
       : '';
     return `
       <div class="page-turn">
-        ${renderPageStepper(0, 5, 'PAGE 1 OF 5 · KHABRI PARCHHI & HISAB-KITAAB')}
-        <div class="panel panel-mustard char-strip">
-          <div class="char-avatar">${SVG_CHARS.munna}</div>
-          <div style="flex:1;">
-            <div class="display" style="font-size:0.86rem;">KHABRI PARCHHI</div>
-            <div class="herring-hint">Every slip is true, chhote — but none of them talks straight. Cross-check before you pack.</div>
-            <div class="clue-slips">${tipsHtml}</div>
-            <div class="herring-hint">NAAJI KA NIYAM: if Paresh opens on the road, the seth pays 12% extra to whoever <em>uses</em> a Port Pass. If he opens on rail or water, the Kurta earns it.</div>
-            <div class="herring-hint">SPECIAL BRANCH: ${puz.watched === puz.hotDestId ? 'they hold a photo of the big man where the money is loosest.' : puz.watched === puz.coldDestId ? 'they hold a photo of the big man where the fist is tightest.' : 'their camera has no film today.'}</div>
+        ${renderPageStepper(0, 5, 'FRONT PAGE · KHABRI TIMES')}
+        <div class="kt-sheet">
+          <div class="kt-masthead">
+            <div class="kt-kicker-row"><span>${esc(puz.date)}</span><span>VOL. XIX</span><span>PRICE: 10 PAISE</span></div>
+            <h1 class="kt-title">KHABRI TIMES</h1>
+            <div class="kt-stamp">MORNING DISPATCH</div>
           </div>
+          <div class="kt-headline">Docks whisper before dawn—read the paper, work the grid, then pack.</div>
+          <div class="kt-classifieds-title"><span>CLASSIFIEDS (1–5)</span><span class="mono" style="font-size:0.68rem;">ALL 5 TRUE</span></div>
+          <div class="kt-ads-grid">${adsHtml}</div>
+          <div class="kt-paheli-box">
+            <div class="row-between">
+              <div class="display" style="font-size:0.9rem;">AAJ KI PAHELI</div>
+              <span class="badge badge-teal">TAP TO MARK ✓ / ✗</span>
+            </div>
+            ${renderPeekStrip(puz)}
+            ${renderMurdleGrid()}
+          </div>
+          ${renderVerdictBox(puz)}
+          <div class="herring-hint" style="margin-top:10px;">NAAJI KA NIYAM: if Paresh opens on the road, the seth pays 12% extra to whoever <em>uses</em> a Port Pass. If he opens on rail or water, the Kurta earns it.</div>
+          <div class="herring-hint" style="margin-top:6px;">SPECIAL BRANCH: ${puz.watched === puz.hotDestId ? 'they hold a photo of the big man where the money is loosest.' : puz.watched === puz.coldDestId ? 'they hold a photo of the big man where the fist is tightest.' : 'their camera has no film today.'}</div>
         </div>
         ${intelHtml}
-        ${renderMurdleGrid()}
         <div class="actions" style="justify-content:flex-end;">
           <button class="btn btn-primary" onclick="window.TASKARI.setPhase('maal')">TURN PAGE: PACK MAAL →</button>
         </div>
@@ -3450,6 +3748,10 @@
       render();
     },
     openDock(tab) { SFX.page(); state.dockOpen = true; state.dockTab = tab; render(); },
+    setPeekSlip(idx) { SFX.punch(); state.peekSlip = idx; render(); },
+    setVerdict(k, val) { SFX.punch(); state.verdict = { ...(state.verdict || {}), [k]: val }; persistActiveRun(); render(); },
+    openPaper() { SFX.page(); state.paperOpen = true; render(); },
+    closePaper() { SFX.page(); state.paperOpen = false; render(); },
     closeDock() { SFX.page(); state.dockOpen = false; render(); },
     togglePantars() { state.pantarsOpen = !state.pantarsOpen; state.selectedChar = null; render(); },
     selectChar(id) { state.selectedChar = (state.selectedChar === id) ? null : id; render(); },
