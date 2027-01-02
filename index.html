@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>TASKARI · Daily</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22%23e6a817%22%20stroke%3D%22%231a1412%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M16%2022%20C17%2015%2C24%2014%2C35%2014%20L51%2014%20C55%2014%2C56%2019%2C53%2023%20C51%2025%2C47%2025%2C42%2025%20L36%2047%20C35%2051%2C38%2052%2C38%2054%20C38%2056%2C33%2056%2C28%2056%20C22%2056%2C19%2054%2C20%2050%20L27%2025%20L22%2025%20C17%2025%2C15%2024%2C16%2022%20Z%22%20fill%3D%22%231a1412%22%20transform%3D%22translate%283.5%2C3.5%29%22%2F%3E%3Cpath%20d%3D%22M16%2022%20C17%2015%2C24%2014%2C35%2014%20L51%2014%20C55%2014%2C56%2019%2C53%2023%20C51%2025%2C47%2025%2C42%2025%20L36%2047%20C35%2051%2C38%2052%2C38%2054%20C38%2056%2C33%2056%2C28%2056%20C22%2056%2C19%2054%2C20%2050%20L27%2025%20L22%2025%20C17%2025%2C15%2024%2C16%2022%20Z%22%20fill%3D%22%23fff8e7%22%20transform%3D%22translate%281.8%2C1.8%29%22%2F%3E%3Cpath%20d%3D%22M16%2022%20C17%2015%2C24%2014%2C35%2014%20L51%2014%20C55%2014%2C56%2019%2C53%2023%20C51%2025%2C47%2025%2C42%2025%20L36%2047%20C35%2051%2C38%2052%2C38%2054%20C38%2056%2C33%2056%2C28%2056%20C22%2056%2C19%2054%2C20%2050%20L27%2025%20L22%2025%20C17%2025%2C15%2024%2C16%2022%20Z%22%20fill%3D%22%23c9332b%22%20stroke%3D%22%231a1412%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@700&family=Rozha+One&family=Shrikhand&family=Space+Grotesk:wght@500;700&display=swap');
 
@@ -274,6 +275,18 @@
   }
   .notepad-entry { line-height: 32px; font-size: 0.88rem; font-weight: 600; margin: 0; }
   .notepad-term { font-family: 'Bungee', sans-serif; font-size: 0.78rem; color: var(--teal); margin-right: 6px; }
+  .notepad-note {
+    margin-top: 14px;
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #fbe192;
+    border: 2px dashed var(--ink);
+    padding: 4px 10px;
+    border-radius: 6px;
+    transform: rotate(-1.5deg);
+  }
 
   /* Khabri Times Broadsheet */
   .kt-sheet {
@@ -900,7 +913,7 @@
 
   const SCENARIOS = {
     trial1: {
-      id: 'trial1', isTrial: true, title: 'TRIAL 1 · WARM-UP (TUTORIAL)', diff: 'EASY · MON–TUE',
+      id: 'trial1', isTrial: true, title: 'TRIAL 1 · WARM-UP (TUTORIAL)', diff: 'EASY',
       maal: TRIAL_MAAL, stops: TRIAL_STOPS,
       hunted: ['watches', 'tapes'], stop: 'marine', pareshRide: 'ferry',
       itemPay: 650, bestTake: 1400, chai: 110,
@@ -913,7 +926,7 @@
       ]
     },
     trial2: {
-      id: 'trial2', isTrial: true, title: 'TRIAL 2 · STREET SMART', diff: 'MEDIUM · WED–FRI',
+      id: 'trial2', isTrial: true, title: 'TRIAL 2 · STREET SMART', diff: 'MEDIUM',
       maal: TRIAL_MAAL, stops: TRIAL_STOPS,
       hunted: ['saffron', 'tapes'], stop: 'sassoon', pareshRide: 'bus',
       itemPay: 650, bestTake: 1400, chai: 130,
@@ -926,7 +939,7 @@
       ]
     },
     trial3: {
-      id: 'trial3', isTrial: true, title: 'TRIAL 3 · BAMBAIYYA HARD', diff: 'HARD · SAT–SUN',
+      id: 'trial3', isTrial: true, title: 'TRIAL 3 · BAMBAIYYA HARD', diff: 'HARD',
       maal: TRIAL_MAAL, stops: TRIAL_STOPS,
       hunted: ['saffron', 'watches'], stop: 'chor', pareshRide: 'local',
       itemPay: 700, bestTake: 1500, chai: 140,
@@ -1242,7 +1255,7 @@
           <div class="logo-title">TASKARI</div>
           <div class="logo-scripts"><span class="script-hindi">तस्करी</span><span style="color:var(--crimson);">✦</span><span class="script-urdu">تسکری</span></div>
         </div>
-        <p style="font-weight:700;margin:0;max-width:420px;">Solve the morning slips, pack two maal, and talk your way past a single nakabandi. One shot a day.</p>
+        <p style="font-weight:700;margin:0;max-width:420px;">Khabri parchhi padh, jhola bhar, aur nakabandi se nikal. Pakda gaya toh seedha tadipaar, bhidu.</p>
         <input id="aliasInput" class="alias-input" maxlength="20" placeholder="Naam kya hai, chhote?" />
         <button class="btn btn-primary" style="width:100%;max-width:340px;" onclick="TK.lockAlias()">LOCK NAAM &amp; ENTER</button>
         ${renderFooter()}
@@ -1300,7 +1313,6 @@
       ${renderTopbar(DATE_STR, false)}
       <div class="panel panel-mustard" style="text-align:center;padding:12px;">
         <div class="display" style="font-size:1.35rem;">THE ADDA</div>
-        <div class="mono" style="font-size:0.76rem;font-weight:700;">BOMBAY · 1970s · DAILY DEDUCTION</div>
       </div>
       ${mandaliCard}
       ${!unlocked ? trainingCard + dailyCard : dailyCard + trainingCard}
@@ -1322,16 +1334,16 @@
         <p style="margin:4px 0 0;font-size:0.84rem;font-weight:600;">Trials never affect your daily streak or Khata. Daily difficulty ramps from Monday to Sunday—practice here anytime.</p>
       </div>
       <button class="hub-card ${!t1Done ? 'train-pop' : ''}" onclick="TK.startScenario('trial1')">
-        <div class="row-between"><h3>TRIAL 1 · TUTORIAL</h3><span class="badge badge-green">${t1Done ? 'DONE ✓' : 'UNLOCKS DAILY'}</span></div>
-        <p>Easy (Mon–Tue feel) · Floating Naaji Kaftaan head coaches you through solving the slips.</p>
+        <div class="row-between"><h3>TRIAL 1 · TUTORIAL</h3><span class="badge badge-green">${t1Done ? 'EASY' : 'UNLOCKS DAILY'}</span></div>
+        <p>Easy · Floating Naaji Kaftaan head coaches you through solving the slips.</p>
       </button>
       <button class="hub-card" onclick="TK.startScenario('trial2')">
-        <div class="row-between"><h3>TRIAL 2 · STREET SMART</h3><span class="badge badge-gold">MEDIUM · WED–FRI</span></div>
+        <div class="row-between"><h3>TRIAL 2 · STREET SMART</h3><span class="badge badge-gold">MEDIUM</span></div>
         <p>No hand-holding. Standard 4-slip daily puzzle with a sly cop-lane hint.</p>
       </button>
       <button class="hub-card" onclick="TK.startScenario('trial3')">
-        <div class="row-between"><h3>TRIAL 3 · BAMBAIYYA HARD</h3><span class="badge badge-red">HARD · SAT–SUN</span></div>
-        <p>Tighter relational deduction previewing weekend difficulty.</p>
+        <div class="row-between"><h3>TRIAL 3 · BAMBAIYYA HARD</h3><span class="badge badge-red">HARD</span></div>
+        <p>Tighter relational deduction for when the heat turns up.</p>
       </button>
     `;
   }
@@ -1397,6 +1409,7 @@
       <div class="notepad">
         <h2 class="notepad-title">Munna’s Pocket Diary</h2>
         ${BOLI.map(([t, d]) => `<p class="notepad-entry"><span class="notepad-term">${t}:</span>${d}</p>`).join('')}
+        <div class="notepad-note">PS: Don’t open this near Paresh Pandu.</div>
       </div>
     `;
   }
