@@ -1420,7 +1420,7 @@
           <div class="logo-title">TASKARI</div>
           <div class="logo-scripts"><span class="script-hindi">तस्करी</span><span style="color:var(--crimson);">✦</span><span class="script-urdu">تسکری</span></div>
         </div>
-        <p style="font-weight:700;margin:0;max-width:420px;">Khabri parchhi padh, jhola bhar, aur nakabandi se nikal. Pakda gaya toh seedha tadipaar, bhidu.</p>
+        <p style="font-weight:700;margin:0;max-width:420px;">Read the morning slips, pack your jhola, and bluff past the nakabandi—one slip-up and you’re straight tadipaar, bhidu.</p>
         <input id="aliasInput" class="alias-input" maxlength="20" placeholder="Naam kya hai, chhote?" aria-label="Enter your name" onkeydown="if(event.key==='Enter')TK.lockAlias()" />
         <button type="button" class="btn btn-primary" style="width:100%;max-width:340px;" onclick="TK.lockAlias()">LOCK NAAM &amp; ENTER</button>
         ${hasExisting ? `<button type="button" class="btn btn-sm" onclick="TK.go('adda')">← KEEP CURRENT ALIAS</button>` : ''}
@@ -1633,7 +1633,7 @@
           <div style="grid-column:1 / -1;"><label>Paying Seth</label><select onchange="TK.setVerdict('stop', this.value)"><option value="">—</option>${stopOpts.replace(`value="${S.verdict.stop}"`, `value="${S.verdict.stop}" selected`)}</select></div>
         </div>
       </div>
-      <button class="btn btn-primary btn-full" onclick="TK.goPlan()">PLAN THE RUN →</button>
+      <button class="btn btn-primary btn-full" onclick="TK.goPlan()">PACK JHOLA →</button>
     `;
   }
 
@@ -1644,7 +1644,7 @@
     const rideCards = Object.entries(RIDES).map(([id, r]) => `<button class="pick-card ${S.ride === id ? 'selected' : ''}" onclick="TK.pickRide('${id}')"><div class="pick-art">${RIDE_SVG[id]}</div><div class="pick-title">${r.name}</div><div class="pick-sub">${r.lane}</div></button>`).join('');
     const ready = S.bag.length === 2 && S.stop && S.ride;
     return `
-      ${renderTopbar('PLAN THE RUN')}
+      ${renderTopbar('PACK JHOLA')}
       <div class="panel"><div class="row-between" style="margin-bottom:8px;"><div class="display" style="font-size:0.9rem;">1. PACK TWO MAAL</div><span class="badge badge-teal">${S.bag.length}/2</span></div><div class="pick-grid">${maalCards}</div></div>
       <div class="panel"><div class="display" style="font-size:0.9rem;margin-bottom:8px;">2. PICK DESTINATION</div><div class="pick-grid">${stopCards}</div></div>
       <div class="panel"><div class="display" style="font-size:0.9rem;margin-bottom:8px;">3. PICK SAWARI (ALL ₹100)</div><div class="pick-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">${rideCards}</div></div>
@@ -1761,8 +1761,13 @@
     });
 
     rbox(70, 940, 150, 150, '#e8c7c4', 24);
+    txt('NK', 145, 1016, 48, '#1a1412', 'center', 'Bungee');
     const img = new Image();
-    img.onload = () => { c.drawImage(img, 76, 946, 138, 138); };
+    img.onload = () => {
+      c.fillStyle = '#e8c7c4';
+      c.beginPath(); c.roundRect(76, 946, 138, 138, 18); c.fill();
+      c.drawImage(img, 76, 946, 138, 138);
+    };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG_CHARS.naaji);
 
     rbox(258, 945, 758, 140, paper, 24);
@@ -1813,7 +1818,7 @@
             </div>
             <ol style="margin:0 0 12px;padding-left:18px;font-weight:600;font-size:0.88rem;line-height:1.5;">
               <li><strong>Khabri Times:</strong> Read the daily slips and use <em>Aaj Ki Paheli</em> to rule out hunted <em>Maal</em> and find the one paying <em>Seth</em>.</li>
-              <li><strong>Plan the Run:</strong> Pack <strong>2 Maal</strong>, pick <strong>1 Destination</strong>, and pick <strong>1 Sawari</strong> (all ₹100).</li>
+              <li><strong>Pack Jhola:</strong> Pack <strong>2 Maal</strong>, pick <strong>1 Destination</strong>, and pick <strong>1 Sawari</strong> (all ₹100).</li>
               <li><strong>Nakabandi:</strong> Hold your story with <em>Paresh</em> (3 checks), or handle <em>Thulla Tawde</em>—and if you slip him <em>Kharcha-paani</em>, solve his multi-bill ledger riddle.</li>
               <li><strong>Telegram:</strong> Share your spoiler-free result card and compare takes.</li>
             </ol>
