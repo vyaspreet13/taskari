@@ -1213,23 +1213,22 @@
   /* === THE SETTING: one money riddle a day, never the same kind two days running === */
   function buildRiddle() {
     const sc = activeScenario(), hot = sc.hunted, mine = sc.stops[S.stop];
-    const rng = mulberry32(hash(`${sc.id}|${ISO_DATE}|setting`));
-    const others = shuffleRng(Object.entries(sc.stops).filter(([id]) => id !== S.stop).map(([, st]) => st), rng);
     const hotOn = st => st.buys.filter(m => hot.includes(m)).length;
-    const mixed = others.find(st => hotOn(st) > 0);
+    const allStops = Object.values(sc.stops);
+    const tainted = allStops.filter(st => hotOn(st) > 0).length;
+    const clean = allStops.length - tainted;
     const kind = dayIndex(sc) % 3;
     if (kind === 0) {
-      const n = Object.values(sc.stops).filter(st => hotOn(st) > 0).length, off = mine.water ? 20 : 0;
-      return { due: 40 * n - off, ask: `“Forty rupees for every shop in this bazaar giving me a headache today. And if your Seth sits by the sea, knock off twenty. Sea air is good for me.”` };
+      const off = mine.water ? 20 : 0;
+      return { due: 40 * tainted - off, ask: `“Forty rupees for every shop in this bazaar giving me a headache today. And if your Seth sits by the sea, knock off twenty. Sea air is good for me.”` };
     }
     if (kind === 1) {
-      const pair = [mixed, others.find(st => st !== mixed)];
-      const items = pair.flatMap(st => st.buys), h = items.filter(m => hot.includes(m)).length;
-      const due = 50 * h + 20 * (items.length - h);
-      return { due, ask: `“Look at ${pair[0].seth} and ${pair[1].seth}. Fifty for each thing khaki wants on their shelves, twenty for each clean one. My munshi says ₹${due + 30}. He is a donkey. You tell me.”` };
+      const sideFee = mine.north ? 30 : 10;
+      const due = 50 * tainted + sideFee;
+      return { due, ask: `“Fifty rupees for every tainted shop in this bazaar. Add thirty if your Seth sits up in North Bombay, or ten if he is down South. My munshi says ₹${due + 30}. He is a donkey. You tell me.”` };
     }
-    const extra = mine.buys.filter(m => !mixed.buys.includes(m)).length;
-    return { due: 60 * hotOn(mixed) + 25 * extra, ask: `“Sixty for everything on ${mixed.seth}’s shelf that khaki wants. Twenty-five more for everything your Seth stocks that ${mixed.seth} does not.”` };
+    const seaFee = mine.water ? 15 : 0;
+    return { due: 35 * tainted + 25 * clean + seaFee, ask: `“Thirty-five for every shop on my headache list today, plus twenty-five for every clean shop in this bazaar. If your Seth gets sea spray on his shutters, tack on fifteen for my wet boots.”` };
   }
 
   function naajiTip() {
@@ -1619,7 +1618,7 @@
     const maalOpts = Object.entries(sc.maal).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join('');
     const stopOpts = Object.entries(sc.stops).map(([id, st]) => `<option value="${id}">${st.seth} (${st.name})</option>`).join('');
     return `
-      ${renderTopbar(sc.isTrial ? sc.diff : `LEVEL ${sc.level + 1}/7`)}
+      ${renderTopbar(sc.isTrial ? sc.diff : '')}
       <div class="kt-paper-wrap">
         <div class="kt-masthead">
           <div class="kt-kicker"><span>BOMBAY</span><span>${sc.isTrial ? sc.id.toUpperCase() : DATE_STR}</span><span>10 PAISE</span></div>
@@ -1699,7 +1698,6 @@
     }
 
     const q = S.setting ? { sum: true, ask: '“Setting? Arre, I thought you’d never ask. My knees hurt when I bend the law.” ' + buildRiddle().ask } : buildCopQuestion();
-    const board = `<div class="panel mono" style="font-size:0.78rem;"><strong>BAZAAR BOARD</strong>${Object.values(activeScenario().stops).map(st => `<div>${st.seth}: ${st.buys.map(b => activeScenario().maal[b].name).join(' + ')}${st.water ? ' · by the sea' : ''}</div>`).join('')}</div>`;
     const setBtn = (!S.setting && S.slips === 1) ? `<button type="button" class="btn btn-full" onclick="TK.askSetting()">“Saab, setting?”</button>` : '';
     const body = q.sum
       ? `<div class="panel"><div class="mono" style="font-size:0.76rem;font-weight:700;">HOW MUCH CHAI-PAANI?</div><div class="num-row"><input id="chaiInput" class="num-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="₹ ?" aria-label="Chai-paani amount in rupees" onkeydown="if(event.key==='Enter')TK.payTawde()" /><button class="btn btn-primary" onclick="TK.payTawde()">PAY HIM →</button></div></div>`
@@ -1718,7 +1716,6 @@
       ${LEVELS[activeScenario().level].secs ? '<div id="tleft" class="panel mono" style="text-align:center;font-weight:700;"></div>' : ''}
       ${body}
       ${setBtn}
-      ${board}
       ${departHtml}
       ${S.arriving ? `
         <button type="button" class="depart-overlay" aria-label="Reaching Crawford Market, tap to skip" onclick="TK.skipArrive()">
@@ -1896,31 +1893,12 @@
 
     const signY = tearY + 42;
     drawBox(cardX + 34, signY, 152, 152, '#e8c7c4', 4);
-    drawText('NK', cardX + 110, signY + 78, 52, ink, 'center', 'Bungee', 120);
-    const naajiImg = new Image();
-    naajiImg.onload = () => {
-      c.fillStyle = '#e8c7c4';
-      c.fillRect(cardX + 40, signY + 6, 140, 140);
-      c.drawImage(naajiImg, cardX + 40, signY + 6, 140, 140);
-    };
-    naajiImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG_CHARS.naaji);
+    drawText('NK', cardX + 110, signY + 78, 54, ink, 'center', 'Bungee', 120);
 
-    drawBox(cardX + 206, signY, 562, 152, paper, 4);
-    drawText('FROM: NAAJI KAFTAAN (RP VOUCHER)', cardX + 228, signY + 34, 18, crimson, 'left', 'Bungee', 510);
+    drawBox(cardX + 206, signY, 744, 152, paper, 4);
+    drawText('FROM: NAAJI KAFTAAN (RP VOUCHER)', cardX + 228, signY + 34, 18, crimson, 'left', 'Bungee', 700);
     const naajiLine = st === 'SHABAASH CHHOTE' ? 'Dil khush kar diya.' : (st === 'BACH GAYA' ? 'Jhola halka lag raha hai.' : (st === 'KHALI HAATH' ? 'Seth ne maal nahi liya, shaane.' : 'Kya gunda banega re tu?'));
-    drawText(`“${naajiLine}”`, cardX + 228, signY + 94, 31, ink, 'left', '"Space Grotesk"', 520);
-
-    // Active cop badge on right
-    const copId = copForRide(S.ride);
-    drawBox(cardX + 788, signY, 162, 152, copId === 'paresh' ? '#d4e8e6' : '#f2cf9e', 4);
-    drawText(copId === 'paresh' ? 'PARESH' : 'TAWDE', cardX + 869, signY + 134, 16, ink, 'center', '"IBM Plex Mono"', 146);
-    const copImg = new Image();
-    copImg.onload = () => {
-      c.fillStyle = copId === 'paresh' ? '#d4e8e6' : '#f2cf9e';
-      c.fillRect(cardX + 794, signY + 6, 150, 114);
-      c.drawImage(copImg, cardX + 818, signY + 10, 102, 102);
-    };
-    copImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG_CHARS[copId]);
+    drawText(`“${naajiLine}”`, cardX + 228, signY + 94, 31, ink, 'left', '"Space Grotesk"', 700);
 
     // Slammed red/emerald/gold telegraph stamp
     const stampFill = st === 'SHABAASH CHHOTE' ? emerald : (st === 'BACH GAYA' ? mustard : crimson);
