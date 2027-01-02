@@ -316,15 +316,17 @@
   }
   .kt-title { font-family: 'Shrikhand', 'Bungee', serif; font-size: 2rem; margin: 0; line-height: 1.05; }
   .kt-slip {
-    background: #fffaf0;
-    border: 2.5px solid var(--ink);
-    border-radius: 8px;
-    padding: 9px 11px;
-    margin-bottom: 8px;
-    box-shadow: 2px 2px 0 var(--ink);
-    font-size: 0.9rem;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px dashed rgba(26,20,18,0.35);
+    border-radius: 0;
+    padding: 8px 4px;
+    margin-bottom: 6px;
+    box-shadow: none;
+    font-size: 0.92rem;
     font-weight: 600;
   }
+  .kt-slip:last-child { border-bottom: none; }
   .kt-num {
     display: inline-block;
     background: var(--ink);
@@ -1127,7 +1129,7 @@
     return {
       scenarioId, phase: 'paper', marks: {}, verdict: { h1: '', h2: '', stop: '' },
       bag: [], stop: '', ride: '', q: 0, slips: 0, q1Text: '', paid: 0,
-      start: 0, end: 0, departing: false, arriving: false, tawdeRiddleReady: false, typedKey: '', revealOpen: false
+      start: 0, end: 0, departing: false, arriving: false, tawdeRiddleReady: false, tawdeBailout: false, typedKey: '', revealOpen: false
     };
   }
   function loadDaily() { try { return JSON.parse(localStorage.getItem(DAY_KEY) || 'null'); } catch { return null; } }
@@ -1152,7 +1154,8 @@
   /* === PAYOUT ENGINE (dynamic daily itemPay, equal ceiling for both cops) === */
   function calcTake(runObj = S) {
     const sc = activeScenario(runObj);
-    if (runObj.slips >= 2) return 0;
+    const bailoutSaved = runObj.tawdeBailout && runObj.paid === sc.chai;
+    if (runObj.slips >= 2 && !bailoutSaved) return 0;
     const stopObj = sc.stops[runObj.stop];
     if (!stopObj) return 0;
     const validCount = runObj.bag.filter(m => !sc.hunted.includes(m) && stopObj.buys.includes(m)).length;
@@ -1326,6 +1329,12 @@
       if (amt === sc.chai) { SFX.good(); showToast('Exact hisaab! Tawde stepped aside.'); }
       else if (amt > sc.chai) { SFX.good(); showToast(`Overpaid by ₹${amt - sc.chai} — comes off your take.`); }
       else { S.slips += 1; SFX.bad(); showToast('Lowballed Tawde! Heavy cut.'); }
+      if (S.tawdeBailout) {
+        S.arriving = true;
+        saveRun(); render();
+        setTimeout(() => { if (S && S.arriving) finalizeRun(); }, 1300);
+        return;
+      }
       advanceCop();
     },
     toggleReveal() { SFX.tap(); S.revealOpen = !S.revealOpen; render(); },
@@ -1378,8 +1387,15 @@
   function advanceCop() {
     S.q += 1;
     const cop = copForRide(S.ride);
+    if (cop === 'tawde' && S.slips >= 2 && !S.tawdeBailout && S.paid === 0) {
+      S.tawdeBailout = true;
+      S.tawdeRiddleReady = true;
+      showToast('Tawde cornered you! Last shot: settle his kharcha-paani ledger.');
+      saveRun(); render();
+      return;
+    }
     const totalQ = cop === 'paresh' ? 3 : (S.tawdeRiddleReady ? 3 : 2);
-    if (S.q >= totalQ || S.slips >= 2) {
+    if (S.q >= totalQ || (cop === 'paresh' && S.slips >= 2) || (cop === 'tawde' && S.slips >= 2 && S.paid > 0 && S.paid !== activeScenario().chai)) {
       S.arriving = true;
       saveRun(); render();
       setTimeout(() => { if (S && S.arriving) finalizeRun(); }, 1300);
@@ -1471,7 +1487,7 @@
     const dailyCard = `
       <button class="hub-card hero" ${!unlocked ? 'disabled' : ''} onclick="TK.startScenario('daily')">
         <div class="row-between"><h3>AAJ KA DHANDA</h3><span class="badge ${!unlocked ? 'badge-ink' : 'badge-red'}">${dailyStatus}</span></div>
-        <p>${!unlocked ? 'Locked until you complete Trial 1 in Dhande Ka Training.' : `Today’s 1-shot Bombay run (${dSc.diff}). Best take ₹${dSc.bestTake}.`}</p>
+        <p>${!unlocked ? 'Locked until you complete Trial 1 in Dhande Ka Training.' : `Today’s 1-shot Bombay run.`}</p>
       </button>
     `;
 
@@ -1496,20 +1512,21 @@
     return `
       ${renderTopbar('DHANDE KA TRAINING')}
       <div class="panel panel-mustard">
-        <div class="row-between"><div class="display" style="font-size:1rem;">PRACTICE RUNS (STATIC)</div><button type="button" class="btn btn-sm" onclick="TK.openGuide()">📖 HOW IT WORKS</button></div>
-        <p style="margin:4px 0 0;font-size:0.84rem;font-weight:600;">Trials never affect your daily streak or Khata. Daily difficulty ramps from Monday to Sunday—practice here anytime.</p>
+        <div class="row-between">
+          <div class="display" style="font-size:1rem;">PRACTICE RUNS</div>
+          <button type="button" class="btn btn-sm ${!t1Done ? 'btn-danger' : ''}" onclick="TK.openGuide()">📖 HOW TO PLAY</button>
+        </div>
+        <p style="margin:4px 0 0;font-size:0.84rem;font-weight:600;">Trials never affect your daily streak or Khata. New here? Tap <strong>How to Play</strong> for the objective.</p>
       </div>
       <button class="hub-card ${!t1Done ? 'train-pop' : ''}" onclick="TK.startScenario('trial1')">
-        <div class="row-between"><h3>TRIAL 1 · TUTORIAL</h3><span class="badge badge-green">${t1Done ? 'EASY' : 'UNLOCKS DAILY'}</span></div>
-        <p>Easy · Floating Naaji Kaftaan head coaches you through solving the slips.</p>
+        <div class="row-between"><h3>TRIAL 1 · TUTORIAL</h3><span class="badge badge-green">EASY</span></div>
+        <p>Floating Naaji Kaftaan head coaches you through solving the slips.</p>
       </button>
       <button class="hub-card" onclick="TK.startScenario('trial2')">
         <div class="row-between"><h3>TRIAL 2 · STREET SMART</h3><span class="badge badge-gold">MEDIUM</span></div>
-        <p>No hand-holding. Standard 4-slip daily puzzle with a sly cop-lane hint.</p>
       </button>
       <button class="hub-card" onclick="TK.startScenario('trial3')">
         <div class="row-between"><h3>TRIAL 3 · BAMBAIYYA HARD</h3><span class="badge badge-red">HARD</span></div>
-        <p>Tighter relational deduction for when the heat turns up.</p>
       </button>
     `;
   }
@@ -1610,10 +1627,10 @@
     const maalOpts = Object.entries(sc.maal).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join('');
     const stopOpts = Object.entries(sc.stops).map(([id, st]) => `<option value="${id}">${st.seth} (${st.name})</option>`).join('');
     return `
-      ${renderTopbar(sc.diff)}
+      ${renderTopbar(sc.isTrial ? sc.diff : 'KHABRI TIMES')}
       <div class="kt-paper-wrap">
         <div class="kt-masthead">
-          <div class="kt-kicker"><span>BOMBAY</span><span>${sc.isTrial ? sc.id.toUpperCase() : DATE_STR}</span><span>BEST ₹${sc.bestTake}</span></div>
+          <div class="kt-kicker"><span>BOMBAY</span><span>${sc.isTrial ? sc.id.toUpperCase() : DATE_STR}</span><span>10 PAISE</span></div>
           <h1 class="kt-title">KHABRI TIMES</h1>
         </div>
         ${sc.slips.map((t, i) => `<div class="kt-slip"><span class="kt-num">${i + 1}</span>${t}</div>`).join('')}
@@ -1725,63 +1742,171 @@
     const cv = document.getElementById('tgCanvas');
     if (!cv) return;
     const c = cv.getContext('2d'), sc = activeScenario();
-    const ink = '#1a1412', paper = '#fff8e7';
+    const ink = '#1a1412', cream = '#f6eed6', paper = '#fff8e7', mustard = '#e6a817', crimson = '#c9332b', teal = '#176b68', emerald = '#1f8a4c';
     const t = calcTake(), st = getStamp(), bust = t === 0;
     const isParesh = copForRide(S.ride) === 'paresh';
+    const alias = getAlias() || 'CARRIER';
 
-    const rbox = (x, y, w, h, fill, rad = 28) => {
-      c.fillStyle = ink; c.beginPath(); c.roundRect(x + 12, y + 12, w, h, rad); c.fill();
-      c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, rad); c.fill();
-      c.lineWidth = 7; c.strokeStyle = ink; c.stroke();
+    cv.width = 1080;
+    cv.height = 1260;
+
+    // 1. Background & subtle halftone/paper grain
+    c.fillStyle = cream;
+    c.fillRect(0, 0, cv.width, cv.height);
+    c.fillStyle = 'rgba(26,20,18,0.08)';
+    for (let y = 18; y < cv.height; y += 30) {
+      for (let x = 18; x < cv.width; x += 30) {
+        c.fillRect(x, y, 4, 4);
+      }
+    }
+
+    // Hard offset shadow + outer telegram slip
+    const cardX = 48, cardY = 48, cardW = 984, cardH = 1164;
+    c.fillStyle = ink;
+    c.beginPath(); c.roundRect(cardX + 12, cardY + 14, cardW, cardH, 18); c.fill();
+
+    const grad = c.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+    grad.addColorStop(0, '#f7ecc9');
+    grad.addColorStop(0.55, paper);
+    grad.addColorStop(1, '#efe1bc');
+    c.fillStyle = grad;
+    c.beginPath(); c.roundRect(cardX, cardY, cardW, cardH, 18); c.fill();
+    c.lineWidth = 7; c.strokeStyle = ink; c.stroke();
+
+    // Inner double-line wire border
+    c.lineWidth = 2.5;
+    c.strokeRect(cardX + 18, cardY + 18, cardW - 36, cardH - 36);
+
+    const drawBox = (x, y, w, h, fill = paper, lw = 4) => {
+      c.fillStyle = fill;
+      c.fillRect(x, y, w, h);
+      c.lineWidth = lw; c.strokeStyle = ink;
+      c.strokeRect(x, y, w, h);
     };
-    const txt = (s, x, y, size, col, align = 'center', font = 'Bungee') => {
-      c.font = `bold ${size}px ${font}, sans-serif`;
-      c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle';
-      c.fillText(s, x, y, 920);
+
+    const drawText = (s, x, y, size, col = ink, align = 'left', font = '"IBM Plex Mono"', maxW = 900) => {
+      c.font = `700 ${size}px ${font}, monospace`;
+      c.fillStyle = col;
+      c.textAlign = align;
+      c.textBaseline = 'middle';
+      c.fillText(s, x, y, maxW);
     };
 
-    c.fillStyle = '#f6eed6'; c.fillRect(0, 0, 1080, 1350);
-    c.fillStyle = '#ded2b0';
-    for (let y = 20; y < 1350; y += 34) for (let x = 20; x < 1080; x += 34) c.fillRect(x, y, 5, 5);
+    // 2. Top Telegram Header Strip (left class box, center TELEGRAM masthead, right SYMBOLS table)
+    const hdrY = cardY + 34, hdrH = 178;
+    drawBox(cardX + 34, hdrY, 206, hdrH, '#f1e2b8', 3.5);
+    drawText('CLASS OF WIRE', cardX + 137, hdrY + 26, 17, ink, 'center', '"IBM Plex Mono"', 186);
+    drawText(sc.isTrial ? 'TRIAL DISPATCH' : 'FULL-RATE', cardX + 137, hdrY + 62, 18, crimson, 'center', '"IBM Plex Mono"', 186);
+    drawText('BOMBAY HARBOUR', cardX + 137, hdrY + 98, 15, ink, 'center', '"IBM Plex Mono"', 186);
+    drawText('NO REPLY PAID', cardX + 137, hdrY + 128, 15, ink, 'center', '"IBM Plex Mono"', 186);
+    drawText('CRAWFORD 1970s', cardX + 137, hdrY + 156, 14, teal, 'center', '"IBM Plex Mono"', 186);
 
-    rbox(50, 48, 966, 204, '#e6a817', 28);
-    txt(sc.isTrial ? 'TASKARI TRIAL RUN' : 'TASKARI TELEGRAM', 533, 122, 62, ink);
-    txt(`BOMBAY  •  ${DATE_STR}`, 533, 200, 32, ink, 'center', '"IBM Plex Mono"');
+    // Center masthead
+    drawBox(cardX + 252, hdrY, 456, hdrH, mustard, 4);
+    drawText('TELEGRAM', cardX + 480, hdrY + 74, 72, crimson, 'center', '"Shrikhand", "Bungee"', 430);
+    c.beginPath(); c.moveTo(cardX + 278, hdrY + 126); c.lineTo(cardX + 682, hdrY + 126);
+    c.lineWidth = 2; c.strokeStyle = ink; c.stroke();
+    drawText(`TASKARI · ${sc.isTrial ? sc.id.toUpperCase() : 'AAJ KA DHANDA'}`, cardX + 480, hdrY + 152, 20, ink, 'center', '"IBM Plex Mono"', 420);
 
-    rbox(50, 290, 966, 610, bust ? '#2d3033' : '#176b68', 28);
-    const lines = [
-      bust ? 'MAAL SEIZED STOP' : 'MAAL PAHUNCHA STOP',
-      bust ? 'PANDU SMELT A RAT STOP' : (S.slips > 0 ? 'CLOSE SHAVE AT CHOWKI STOP' : (isParesh ? 'PANDU SWALLOWED STORY STOP' : 'TAWDE SETTLED LEDGER STOP')),
-      `TAKE RS ${t} STOP`,
-      bust ? 'SEND BAIL STOP' : `TIME ${fmtSec(getElapsedSec())} STOP`
-    ];
-    lines.forEach((line, i) => {
-      rbox(90, 335 + i * 138, 886, 105, paper, 20);
-      txt(line, 126, 388 + i * 138, 34, ink, 'left', '"IBM Plex Mono"');
+    // Right SYMBOLS box
+    const symX = cardX + 720, symW = 230;
+    drawBox(symX, hdrY, symW, hdrH, '#f1e2b8', 3.5);
+    drawText('CODES', symX + symW / 2, hdrY + 24, 17, ink, 'center', '"IBM Plex Mono"', 210);
+    const codes = ['STOP = Full Stop', 'TAKE = Net Cash', 'TIME = Run Clock'];
+    codes.forEach((line, i) => {
+      const ly = hdrY + 56 + i * 38;
+      c.beginPath(); c.moveTo(symX, ly - 16); c.lineTo(symX + symW, ly - 16);
+      c.lineWidth = 1.8; c.strokeStyle = ink; c.stroke();
+      drawText(line, symX + 12, ly + 2, 15, ink, 'left', '"IBM Plex Mono"', symW - 24);
     });
 
-    rbox(70, 940, 150, 150, '#e8c7c4', 24);
-    txt('NK', 145, 1016, 48, '#1a1412', 'center', 'Bungee');
-    const img = new Image();
-    img.onload = () => {
-      c.fillStyle = '#e8c7c4';
-      c.beginPath(); c.roundRect(76, 946, 138, 138, 18); c.fill();
-      c.drawImage(img, 76, 946, 138, 138);
-    };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG_CHARS.naaji);
-
-    rbox(258, 945, 758, 140, paper, 24);
-    txt('NAAJI KAFTAAN', 292, 985, 24, '#c9332b', 'left', 'Bungee');
-    const naajiLine = st === 'SHABAASH CHHOTE' ? 'Dil khush kar diya.' : (st === 'BACH GAYA' ? 'Bach gaya, par hisaab kam hai.' : 'Bail kaun dega, shaane?');
-    txt(naajiLine, 292, 1038, 30, ink, 'left', '"Space Grotesk"');
-
+    // Filing metadata bar + red telegraph date box
+    const metaY = hdrY + hdrH + 18;
+    drawText(`TO: NAAJI KAFTAAN, CRAWFORD MARKET   FROM: ${alias.toUpperCase()}`, cardX + 36, metaY + 22, 19, ink, 'left', '"IBM Plex Mono"', 610);
+    drawBox(cardX + 668, metaY - 4, 282, 54, paper, 3);
+    drawText('FILED:', cardX + 682, metaY + 23, 16, ink, 'left', '"IBM Plex Mono"', 80);
     c.save();
-    c.translate(533, 1218);
-    c.rotate(-0.045);
-    const stampFill = st === 'SHABAASH CHHOTE' ? '#1f8a4c' : (st === 'BACH GAYA' ? '#e6a817' : '#c9332b');
-    rbox(-440, -76, 880, 152, stampFill, 24);
-    txt(st, 0, 2, 62, st === 'BACH GAYA' ? ink : paper, 'center', 'Bungee');
+    c.translate(cardX + 845, metaY + 24);
+    c.rotate(-0.025);
+    drawText(DATE_STR, 0, 0, 27, crimson, 'center', '"IBM Plex Mono"', 165);
     c.restore();
+
+    c.beginPath(); c.moveTo(cardX + 34, metaY + 64); c.lineTo(cardX + cardW - 34, metaY + 64);
+    c.lineWidth = 3; c.strokeStyle = ink; c.stroke();
+
+    // 3. Wire Body (classic spaced-out teleprinter lines with STOP markers)
+    const bodyY = metaY + 86, bodyH = 445;
+    drawBox(cardX + 34, bodyY, cardW - 68, bodyH, '#fbf4df', 3.5);
+
+    const headline = bust ? 'MAAL SEIZED' : 'MAAL PAHUNCHA';
+    const noteLine = bust
+      ? 'PANDU SMELT A RAT'
+      : (S.slips > 0 ? 'CLOSE SHAVE AT CHOWKI' : (isParesh ? 'PANDU SWALLOWED STORY' : 'TAWDE SETTLED LEDGER'));
+    const tailLine = bust ? 'SEND BAIL' : `TIME ${fmtSec(getElapsedSec())}`;
+
+    const wireLines = [
+      `URGENT — ${headline} STOP`,
+      `${noteLine} STOP`,
+      `NET TAKE RS ${t} STOP`,
+      `${tailLine} STOP`
+    ];
+    wireLines.forEach((line, i) => {
+      const y = bodyY + 66 + i * 96;
+      // Subtle teleprinter paper strip highlight
+      c.fillStyle = i === 2 ? 'rgba(230,168,23,0.22)' : 'rgba(23,107,104,0.06)';
+      c.fillRect(cardX + 54, y - 34, cardW - 108, 68);
+      drawText(line, cardX + 74, y, 36, i === 2 ? crimson : ink, 'left', '"IBM Plex Mono"', cardW - 148);
+    });
+
+    // 4. Sign-off row + Naaji & Cop portraits + Tilted Rubber Stamp
+    const signY = bodyY + bodyH + 34;
+    drawBox(cardX + 34, signY, 152, 152, '#e8c7c4', 4);
+    drawText('NK', cardX + 110, signY + 78, 52, ink, 'center', 'Bungee', 120);
+    const naajiImg = new Image();
+    naajiImg.onload = () => {
+      c.fillStyle = '#e8c7c4';
+      c.fillRect(cardX + 40, signY + 6, 140, 140);
+      c.drawImage(naajiImg, cardX + 40, signY + 6, 140, 140);
+    };
+    naajiImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG_CHARS.naaji);
+
+    drawBox(cardX + 206, signY, 562, 152, paper, 4);
+    drawText('REMARKS · NAAJI KAFTAAN', cardX + 228, signY + 34, 19, crimson, 'left', 'Bungee', 510);
+    const naajiLine = st === 'SHABAASH CHHOTE' ? 'Dil khush kar diya.' : (st === 'BACH GAYA' ? 'Bach gaya, par hisaab kam hai.' : 'Bail kaun dega, shaane?');
+    drawText(`“${naajiLine}”`, cardX + 228, signY + 94, 31, ink, 'left', '"Space Grotesk"', 520);
+
+    // Active cop badge on right
+    const copId = copForRide(S.ride);
+    drawBox(cardX + 788, signY, 162, 152, copId === 'paresh' ? '#d4e8e6' : '#f2cf9e', 4);
+    drawText(copId === 'paresh' ? 'PARESH' : 'TAWDE', cardX + 869, signY + 134, 16, ink, 'center', '"IBM Plex Mono"', 146);
+    const copImg = new Image();
+    copImg.onload = () => {
+      c.fillStyle = copId === 'paresh' ? '#d4e8e6' : '#f2cf9e';
+      c.fillRect(cardX + 794, signY + 6, 150, 114);
+      c.drawImage(copImg, cardX + 818, signY + 10, 102, 102);
+    };
+    copImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG_CHARS[copId]);
+
+    // Slammed red/emerald/gold telegraph stamp
+    const stampFill = st === 'SHABAASH CHHOTE' ? emerald : (st === 'BACH GAYA' ? mustard : crimson);
+    const stampText = st === 'BACH GAYA' ? ink : paper;
+    c.save();
+    c.translate(cardX + cardW / 2, signY + 266);
+    c.rotate(-0.045);
+    c.fillStyle = ink;
+    c.beginPath(); c.roundRect(-416, -68, 832, 136, 16); c.fill();
+    c.fillStyle = stampFill;
+    c.beginPath(); c.roundRect(-424, -74, 832, 136, 16); c.fill();
+    c.lineWidth = 6; c.strokeStyle = ink; c.stroke();
+    c.setLineDash([12, 8]);
+    c.lineWidth = 3; c.strokeStyle = stampText;
+    c.strokeRect(-408, -60, 800, 108);
+    c.setLineDash([]);
+    drawText(st, 0, 2, 56, stampText, 'center', 'Bungee', 770);
+    c.restore();
+
+    // Bottom wire footer
+    drawText(`TRANSMITTED VIA BOMBAY P&T · ${DATE_STR} · ${fmtSec(getElapsedSec())}`, cardX + cardW / 2, cardY + cardH - 42, 18, '#463a35', 'center', '"IBM Plex Mono"', cardW - 80);
   }
 
   function stopTypeTimer() {
